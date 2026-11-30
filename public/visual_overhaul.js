@@ -221,3 +221,53 @@
     socket.on('svBattleEnd', (res) => { if (res && res.won) { window.launchSammuFireworks(4); window.spawnFloatingEmoji('👑', 8); } });
   }, 600);
 })();
+
+  // Fix duplicate Castaway Island (and Raid/Heist/Bluff) UI bars appearing twice!
+  (function fixDuplicatePartyBars() {
+    const st = document.createElement('style');
+    st.id = 'fixDupPartyBarsCSS';
+    st.textContent = `
+      /* Hide legacy baked-in duplicate bars when clean bars are active */
+      body:has(#cleanIslandBar[style*="block"]), body:has(#cleanIslandBar[style*="flex"]) #islandBar {
+        display: none !important;
+      }
+      body:has(#cleanRaidBar[style*="block"]), body:has(#cleanRaidBar[style*="flex"]) #raidBar {
+        display: none !important;
+      }
+      body:has(#cleanHeistBar[style*="block"]), body:has(#cleanHeistBar[style*="flex"]) #heistBar {
+        display: none !important;
+      }
+      body:has(#cleanBluffBar[style*="block"]), body:has(#cleanBluffBar[style*="flex"]) #bluffBar {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(st);
+
+    function enforceSinglePartyBar() {
+      const pairs = [
+        ['cleanIslandBar', 'islandBar'],
+        ['cleanRaidBar', 'raidBar'],
+        ['cleanHeistBar', 'heistBar'],
+        ['cleanBluffBar', 'bluffBar']
+      ];
+      pairs.forEach(([cleanId, oldId]) => {
+        // Remove any extra duplicate nodes with the exact same ID
+        const cleanNodes = document.querySelectorAll('#' + cleanId);
+        for (let i = 1; i < cleanNodes.length; i++) cleanNodes[i].remove();
+        const oldNodes = document.querySelectorAll('#' + oldId);
+        for (let i = 1; i < oldNodes.length; i++) oldNodes[i].remove();
+
+        const cleanEl = document.getElementById(cleanId);
+        const oldEl = document.getElementById(oldId);
+        if (cleanEl && oldEl) {
+          const isCleanVisible = cleanEl.style.display && cleanEl.style.display !== 'none';
+          if (isCleanVisible) {
+            oldEl.style.setProperty('display', 'none', 'important');
+          }
+        }
+      });
+    }
+
+    enforceSinglePartyBar();
+    setInterval(enforceSinglePartyBar, 350);
+  })();
