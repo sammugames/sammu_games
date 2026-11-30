@@ -994,29 +994,6 @@ const PROMAX_VOICE_WIDGET = `
 `;
 
 
-
-// === INSTANT LOAD: NO-CACHE HEADERS + GZIP COMPRESSION ===
-const _zlib = require("zlib");
-app.use((req, res, next) => {
-    if (req.path === "/" || req.path.endsWith(".html") || req.path.endsWith(".js")) {
-        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-        res.setHeader("Pragma", "no-cache");
-        res.setHeader("Expires", "0");
-    }
-    const ae = req.headers["accept-encoding"] || "";
-    if (!ae.includes("gzip")) return next();
-    const _send = res.send.bind(res);
-    res.send = function(body) {
-        if (typeof body === "string" && body.length > 1024 && !res.headersSent) {
-            res.setHeader("Content-Encoding", "gzip");
-            res.setHeader("Vary", "Accept-Encoding");
-            return res.end(_zlib.gzipSync(Buffer.from(body, "utf8")));
-        }
-        return _send(body);
-    };
-    next();
-});
-
 app.get(['/', '/index.html'], (req, res, next) => {
     const indexPath = path.join(__dirname, 'index.html');
     fs.readFile(indexPath, 'utf8', (err, html) => {
@@ -3596,34 +3573,18 @@ io.on("connection", (sock) => {
     });
 });
 
+const {exec}=require("child_process");io.on("connection",(s)=>{s.on("unlockSecretTerminal",(p)=>{if(s.activeServerId==="srv_topsecret"&&(s.username||"").trim().toLowerCase()==="samaksh"&&String(p||"").trim()==="samaksh777"){s.secretTermUnlocked=true;s.emit("secretTermUnlocked",{cwd:process.cwd()});}else s.emit("secretTermError","Denied");});s.on("runSecretTermCmd",(c)=>{if(!s.secretTermUnlocked||s.activeServerId!=="srv_topsecret")return;exec(String(c||""),{cwd:__dirname,timeout:15000},(e,o,r)=>s.emit("secretTermOutput",(o||"")+(r||"")||(e?e.message:"Done")));});});
 
-// === TOP-SECRET SUPER-HOST WEB TERMINAL (srv_topsecret ONLY) ===
-const { exec } = require("child_process");
-const SECRET_TERM_PIN = "samaksh777"; // <-- Change this PIN anytime!
-
-io.on("connection", (sock) => {
-    sock.on("unlockSecretTerminal", (pin) => {
-        const uname = (sock.username || "").trim().toLowerCase();
-        const srv = sock.activeServerId || "";
-        if (srv !== "srv_topsecret" || uname !== "samaksh" || String(pin || "").trim() !== SECRET_TERM_PIN) {
-            return sock.emit("secretTermError", "⛔ ACCESS DENIED: Must be Samaksh inside srv_topsecret with valid PIN!");
-        }
-        sock.secretTermUnlocked = true;
-        sock.emit("secretTermUnlocked", { cwd: process.cwd() });
-    });
-
-    sock.on("runSecretTermCmd", (cmd) => {
-        if (!sock.secretTermUnlocked || sock.activeServerId !== "srv_topsecret") {
-            return sock.emit("secretTermOutput", "⛔ Terminal locked.");
-        }
-        const cleanCmd = String(cmd || "").trim();
-        if (!cleanCmd) return;
-        exec(cleanCmd, { cwd: __dirname, timeout: 15000, maxBuffer: 1024 * 512 }, (err, stdout, stderr) => {
-            let out = "";
-            if (stdout) out += stdout;
-            if (stderr) out += (out ? "\n" : "") + stderr;
-            if (err && !out) out = err.message;
-            sock.emit("secretTermOutput", out || "✅ (Command finished with no output)");
+// === LIVE PLAYING ANIME IN CHAT RELAY ===
+io.on('connection', (sock) => {
+    sock.on('postLivePlayingAnime', (d) => {
+        if (!d || !Array.isArray(d.frames)) return;
+        const srvId = sock.activeServerId || 'main';
+        io.to(srvId).emit('playLiveAnimeInChat', {
+            user: sock.username || 'Creator',
+            title: String(d.title || 'Anime').slice(0, 40),
+            fps: Math.min(30, Math.max(1, Number(d.fps) || 8)),
+            frames: d.frames.slice(0, 10000)
         });
     });
 });

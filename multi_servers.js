@@ -3659,7 +3659,7 @@ module.exports = function initMultiServers(app, io) {
       function bindIsland() {
         if (typeof socket === 'undefined' || window._islandBound) return;
         window._islandBound = true;
-        socket.on('islandSync_disabled', (d) => {
+        socket.on('islandSync', (d) => {
           if (d._serverId && d._serverId !== window.selectedServerId) return;
           document.getElementById('islandBar').style.display = 'flex';
           document.getElementById('islDay').textContent = '🏝️ CASTAWAY ISLAND (DAY ' + d.day + '/4)';
@@ -3984,7 +3984,7 @@ module.exports = function initMultiServers(app, io) {
         });
         socket.on('bluffEnd', () => { document.getElementById('cleanBluffBar').style.display = 'none'; });
 
-        socket.on('islandSync_disabled', (d) => {
+        socket.on('islandSync', (d) => {
           if (d._serverId && d._serverId !== window.selectedServerId) return;
           document.getElementById('cleanIslandBar').style.display = 'flex';
           document.getElementById('cIslDay').textContent = '🏝️ CASTAWAY ISLAND (DAY ' + d.day + '/4)';
@@ -4197,7 +4197,7 @@ module.exports = function initMultiServers(app, io) {
         });
         socket.on('bluffEnd', () => { const el = document.getElementById('cleanBluffBar'); if (el) el.style.display = 'none'; });
 
-        socket.on('islandSync_disabled', (d) => {
+        socket.on('islandSync', (d) => {
           if (d._serverId && d._serverId !== window.selectedServerId) return;
           document.getElementById('cleanIslandBar').style.display = 'flex';
           document.getElementById('cIslDay').textContent = '🏝️ CASTAWAY ISLAND (DAY ' + d.day + '/4)';
