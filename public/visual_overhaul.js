@@ -285,3 +285,21 @@
   purge();
   new MutationObserver(purge).observe(document.body, { childList: true, subtree: true });
 })();
+
+// Permanently hide & remove any leftover Food/Campfire/Castaway Island DOM bars
+(function nukeCastawayIslandCompletely() {
+  const st = document.createElement('style');
+  st.textContent = '#islandBar, #cleanIslandBar { display: none !important; visibility: hidden !important; height: 0 !important; }';
+  document.head.appendChild(st);
+
+  function wipe() {
+    document.querySelectorAll('#islandBar, #cleanIslandBar').forEach(el => el.remove());
+    document.querySelectorAll('div').forEach(el => {
+      if (el.children.length <= 4 && /Campfire:\s*\d+%/.test(el.textContent || '') && /Food:\s*\d+%/.test(el.textContent || '')) {
+        el.remove();
+      }
+    });
+  }
+  wipe();
+  setInterval(wipe, 800);
+})();
