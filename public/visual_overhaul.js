@@ -352,3 +352,46 @@
   cleanButtons();
   setInterval(cleanButtons, 800);
 })();
+
+// Strictly hide/remove AI Console for everyone, and lock HK button (🔘) to Samaksh ONLY!
+(function strictHostHkAndNoAiConsole() {
+  const st = document.createElement('style');
+  st.id = 'strictHkAndAiRemovalCSS';
+  st.textContent = `
+    #aiConsoleBtn, #aiConsoleModal, [id*="aiConsole" i], [class*="ai-console" i] {
+      display: none !important; visibility: hidden !important; pointer-events: none !important;
+    }
+  `;
+  document.head.appendChild(st);
+
+  function enforce() {
+    const curUser = (document.getElementById('usernameInput')?.value || window.myUsername || '').trim().toLowerCase();
+    const isSamaksh = (curUser === 'samaksh');
+
+    document.querySelectorAll('button, div, a, span').forEach(el => {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+
+      // 1. Completely remove AI Console button/pill for everyone
+      if (txt === '🤖 AI Console' || txt === 'AI Console') {
+        const targetBtn = el.closest('button') || el;
+        targetBtn.remove();
+        return;
+      }
+
+      // 2. Lock HK button strictly to Samaksh ONLY + keep it tiny 🔘 size
+      if (txt === '👑 HK' || txt === 'HK' || el.id === 'hkCreatorBtn' || el.title === 'Host Console (HK)') {
+        const btn = el.closest('button') || el;
+        if (!isSamaksh) {
+          btn.style.setProperty('display', 'none', 'important');
+        } else {
+          btn.textContent = '👑';
+          btn.title = 'Host Console (HK)';
+          btn.style.cssText = 'width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;border-radius:50%!important;padding:0!important;font-size:16px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;position:fixed!important;bottom:68px!important;right:10px!important;left:auto!important;z-index:999980!important;background:linear-gradient(135deg,#f59e0b,#9333ea)!important;border:2px solid #fde047!important;box-shadow:0 3px 12px rgba(0,0,0,0.6)!important;';
+        }
+      }
+    });
+  }
+
+  enforce();
+  setInterval(enforce, 600);
+})();
