@@ -1,15 +1,7 @@
-require('events').EventEmitter.defaultMaxListeners = 100;
 process.on('uncaughtException', (err) => console.error('Prevented Crash:', err));
 process.on('unhandledRejection', (err) => console.error('Prevented Rejection:', err));
 const express = require('express');
 const app = express();
-
-// === 📉 BANDWIDTH SAVER (GZIP + BROWSER CACHE + IMAGE CAP) ===
-const compression = require('compression');
-app.use(compression({ level: 6, threshold: 512 }));
-app.use('/sammu_widgets.js', express.static(process.cwd() + "/" + ( 'public/sammu_widgets.js'), { maxAge: 0, etag: false }));
-app.use('/sammu_widgets.css', express.static(process.cwd() + "/" + ( 'public/sammu_widgets.css'), { maxAge: 0, etag: false }));
-
 const http = require('http').createServer(app);
 const io = require('socket.io')(http, { maxHttpBufferSize: 5e6 });
 const path = require('path');
@@ -54,7 +46,7 @@ io.on('connection', (socket) => {
         }
         // Block oversized payloads (> 350 KB) that try to crash RAM
         const rawSize = JSON.stringify(packet || '').length;
-        if (rawSize > 140000) {
+        if (rawSize > 350000) {
             return;
         }
         next();
@@ -100,7 +92,7 @@ function roomTimeout(fn, ms) {
 app.use((req, res, next) => {
     const _send = res.send;
     res.send = function(body) {
-        if (false && typeof body === 'string') {
+        if (typeof body === 'string' && body.includes('</body>')) {
             const clientFix = `<script>
             window.loadCustomMemePhoto = function(e) {
                 const input = e && e.target ? e.target : document.getElementById('memeFileInputFixed');
@@ -1003,7 +995,7 @@ const PROMAX_VOICE_WIDGET = `
 
 
 app.get(['/', '/index.html'], (req, res, next) => {
-    const indexPath = process.cwd() + "/" + ( 'index.html');
+    const indexPath = path.join(__dirname, 'index.html');
     fs.readFile(indexPath, 'utf8', (err, html) => {
         if (err) return next();
         const allWidgets = new Array(MAKEUP_STUDIO_WIDGET, DIDI_PROMO_WIDGET, MASTERCHEF_STUDIO_WIDGET, NEW_ARENAS_WIDGET, PROMAX_VOICE_WIDGET, app.locals.AVATAR_RPG_UI || '').join('\n');
@@ -1014,7 +1006,7 @@ app.get(['/', '/index.html'], (req, res, next) => {
 
 
 app.use(express.static(__dirname));
-app.use(express.static(process.cwd() + "/" + ( 'public')));
+app.use(express.static(path.join(__dirname, 'public')));
 io.engine.pingTimeout = 60000;
 io.engine.pingInterval = 25000;
 
@@ -3198,7 +3190,7 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('skincareStepComplete', (data) => {
+    socket.on('_off_skincare', (data) => {
         if (!skincareSession || !skincareSession.active) return;
         if (data && data.step === 4) {
             skincareSession.active = false;
@@ -3317,7 +3309,7 @@ initServerAds(app, io);
 app.get('/avatar_widget', (req, res) => res.send(app.locals.AVATAR_RPG_UI || ''));
 
 // === 🧠 PERSISTENT AI BANK UPGRADER (GROWS MAIN BANKS & SAVES TO DISK) ===
-const AI_CACHE_FILE = process.cwd() + "/" + ( 'ai_banks_cache.json');
+const AI_CACHE_FILE = path.join(__dirname, 'ai_banks_cache.json');
 
 global.EXTRA_SCRAMBLE_WORDS = [
     'DRAGON', 'GALAXY', 'ROCKET', 'PLANET', 'NINJA', 'TROPHY', 'THUNDER', 'DIAMOND',
@@ -3487,40 +3479,4 @@ setInterval(upgradeMainGameBanks, 8 * 60 * 1000); // Auto-expand banks every 8 m
 
 
 const PORT = process.env.PORT || 3000;
-
-// === 🧠 TERMUX RAM GUARDIAN & LIVE HEALTH MONITOR ===
-const os = require('os');
-setInterval(() => {
-    // 1. Prune expired mutes & old session memory for offline sockets
-    const now = Date.now();
-    for (const [u, exp] of mutedUsers.entries()) {
-        if (now > exp) mutedUsers.delete(u);
-    }
-    for (const sid of Object.keys(sessionMemory)) {
-        if (!io.sockets.sockets.has(sid)) delete sessionMemory[sid];
-    }
-    // 2. Cap legendary gallery & trigger V8 garbage collection if exposed
-    if (botMemory.legendaryGallery.length > 8) botMemory.legendaryGallery.length = 8;
-    if (global.gc && process.memoryUsage().rss > 180 * 1024 * 1024) {
-        global.gc();
-    }
-}, 5 * 60 * 1000);
-
-io.on('connection', (socket) => {
-    socket.on('chatMessage', (payload) => {
-        const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
-        if (typeof raw === 'string' && (raw.trim().toLowerCase() === '!ram' || raw.trim().toLowerCase() === '/ram')) {
-            const nodeMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
-            const freeMb = Math.round(os.freemem() / 1024 / 1024);
-            const totalMb = Math.round(os.totalmem() / 1024 / 1024);
-            const upMins = Math.floor(process.uptime() / 60);
-            socket.emit('message', {
-                username: '🖥️ Termux Monitor',
-                text: `🧠 **Node RAM:** ${nodeMb} MB | 📱 **Phone Free RAM:** ${freeMb} MB / ${totalMb} MB | ⏱️ **Uptime:** ${upMins}m`,
-                _serverId: socket.activeServerId
-            });
-        }
-    });
-});
-
 http.listen(PORT, () => console.log('Sammu Games Running on Port ' + PORT));

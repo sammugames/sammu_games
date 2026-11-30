@@ -13,3 +13,8 @@ sammuverse_stats.json
 sammu_economy.json
 sammuverse_logs.json
 node_modules/
+*.log
+.cf_log
+*.bak
+*_bak
+*.pyyy*
