@@ -1,200 +1,97 @@
 (function() {
-  if (window._sammuCyberLabLoaded) return;
-  window._sammuCyberLabLoaded = true;
+  if (window._sammuCyberLabV32) return;
+  window._sammuCyberLabV32 = true;
 
+  // 1. Fullscreen 5-Second Matrix Rain Takeover (usable from !cyberlab OR room-wide !cmatrix in chat!)
+  let matrixTimer = null, matrixAutoStop = null;
+  window.triggerMatrixRain = function(durationMs, triggeredBy) {
+    let ov = document.getElementById('cmatrixOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'cmatrixOverlay';
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999999;display:none;pointer-events:none;';
+      ov.innerHTML =
+        '<canvas id="cmatrixCanvas" style="width:100%;height:100%;display:block;"></canvas>' +
+        '<div id="cmatrixBanner" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(2,6,23,0.9);border:2px solid #00ff41;color:#00ff41;padding:7px 16px;border-radius:999px;font-family:monospace;font-weight:900;font-size:13px;box-shadow:0 0 20px #00ff41;white-space:nowrap;"></div>' +
+        '<button id="cmatrixExitBtn" style="position:fixed;top:14px;right:12px;pointer-events:auto;width:auto!important;padding:6px 12px!important;background:#ef4444!important;color:#fff!important;border:1px solid #fff!important;border-radius:8px!important;font-weight:900!important;font-size:12px!important;">✕</button>';
+      document.body.appendChild(ov);
+      document.getElementById('cmatrixExitBtn').onclick = () => window.stopMatrixRain();
+    }
+    const c = document.getElementById('cmatrixCanvas');
+    const banner = document.getElementById('cmatrixBanner');
+    banner.textContent = triggeredBy ? `🟩 MATRIX OVERRIDE BY ${triggeredBy.toUpperCase()}` : '🟩 MATRIX DIGITAL RAIN';
+    ov.style.display = 'block';
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    const ctx = c.getContext('2d');
+    const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF#$%&@';
+    const fontSize = 15;
+    const cols = Math.floor(c.width / fontSize);
+    const drops = Array(cols).fill(1);
+    if (matrixTimer) clearInterval(matrixTimer);
+    if (matrixAutoStop) clearTimeout(matrixAutoStop);
+    matrixTimer = setInterval(() => {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.07)';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#00ff41';
+      ctx.font = fontSize + 'px monospace';
+      for (let i = 0; i < drops.length; i++) {
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > c.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }, 40);
+    if (durationMs > 0) {
+      matrixAutoStop = setTimeout(() => window.stopMatrixRain(), durationMs);
+    }
+  };
+
+  window.stopMatrixRain = function() {
+    if (matrixTimer) clearInterval(matrixTimer);
+    if (matrixAutoStop) clearTimeout(matrixAutoStop);
+    const ov = document.getElementById('cmatrixOverlay');
+    if (ov) ov.style.display = 'none';
+  };
+
+  // 2. Cyber-Lab Modal UI
   const modal = document.createElement('div');
   modal.id = 'cyberLabModal';
-  modal.style.cssText = 'position:fixed;inset:0;height:100dvh;width:100vw;background:#02060d;color:#22c55e;font-family:monospace;z-index:9999999;display:none;flex-direction:column;';
-  modal.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#06111c;border-bottom:1px solid #22c55e;flex-shrink:0;">
-      <span style="font-weight:900;font-size:13px;color:#4ade80;">🛡️ SAMMU CYBER-LAB v2.0</span>
-      <div style="display:flex;gap:6px;">
-        <button onclick="document.getElementById('clOut').textContent=''" style="width:auto!important;padding:4px 8px!important;background:#0f172a!important;color:#94a3b8!important;border:1px solid #334155!important;border-radius:6px!important;font-size:11px!important;">Clear</button>
-        <button onclick="document.getElementById('cyberLabModal').style.display='none'" style="width:auto!important;padding:4px 10px!important;background:#ef4444!important;color:#fff!important;border:none!important;border-radius:6px!important;font-weight:900!important;font-size:11px!important;">✕</button>
-      </div>
-    </div>
-    <div style="display:flex;gap:5px;padding:6px 8px;background:#040b14;border-bottom:1px solid #1e293b;overflow-x:auto;flex-shrink:0;">
-      <button class="cl-btn" onclick="runCyberCmd('help')">📖 help</button>
-      <button class="cl-btn" onclick="runCyberCmd('scan 10.0.42.99')">📡 scan</button>
-      <button class="cl-btn" onclick="runCyberCmd('crack mainframe')">🔐 crack</button>
-      <button class="cl-btn" onclick="runCyberCmd('dns mugames.dpdns.org')">🌐 dns</button>
-      <button class="cl-btn" onclick="runCyberCmd('hash sha256 sammu')">#️⃣ hash</button>
-      <button class="cl-btn" onclick="runCyberCmd('passgen 16')">🔑 passgen</button>
-    </div>
-    <pre id="clOut" style="flex:1;margin:0;padding:10px;overflow-y:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;color:#4ade80;">🛡️ SAMMU CYBER-LAB SANDBOX READY.
-Type "help" to view real crypto/DNS tools & simulated pentest missions.\n</pre>
-    <div style="display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom)) 8px;background:#06111c;border-top:1px solid #22c55e;flex-shrink:0;">
-      <input id="clInput" type="text" placeholder="Type command (help, scan, crack, dns, hash, passgen)..." style="flex:1;background:#010409;color:#4ade80;border:1px solid #22c55e;border-radius:8px;padding:9px 10px;font-family:monospace;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter')submitCyberInput()" />
-      <button onclick="submitCyberInput()" style="width:auto!important;padding:9px 16px!important;background:#22c55e!important;color:#022c22!important;font-weight:900!important;border:none!important;border-radius:8px!important;">EXEC ▶</button>
-    </div>
-  `;
+  modal.style.cssText = 'position:fixed;inset:0;height:100dvh;width:100vw;background:#02060d;color:#22c55e;font-family:monospace;z-index:9999998;display:none;flex-direction:column;';
+  modal.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#06111c;border-bottom:1px solid #22c55e;flex-shrink:0;">' +
+      '<span style="font-weight:900;font-size:13px;color:#4ade80;">🛡️ SAMMU CYBER-LAB v3.3</span>' +
+      '<div style="display:flex;gap:6px;">' +
+        '<button id="clClearBtn" style="width:auto!important;padding:4px 8px!important;background:#0f172a!important;color:#94a3b8!important;border:1px solid #334155!important;border-radius:6px!important;font-size:11px!important;">Clear</button>' +
+        '<button id="clCloseBtn" style="width:auto!important;padding:4px 10px!important;background:#ef4444!important;color:#fff!important;border:none!important;border-radius:6px!important;font-weight:900!important;font-size:11px!important;">✕</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="clQuickBar" style="display:flex;gap:5px;padding:6px 8px;background:#040b14;border-bottom:1px solid #1e293b;overflow-x:auto;flex-shrink:0;"></div>' +
+    '<pre id="clOut" style="flex:1;margin:0;padding:10px;overflow-y:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;color:#4ade80;">🛡️ SAMMU CYBER-LAB v3.3 READY.\nTap any tool above or type "help" / "cmatrix" below.\n</pre>' +
+    '<div style="display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom)) 8px;background:#06111c;border-top:1px solid #22c55e;flex-shrink:0;">' +
+      '<input id="clInput" type="text" placeholder="Type help, cmatrix, subdomains, whois, trace, sniff..." style="flex:1;background:#010409;color:#4ade80;border:1px solid #22c55e;border-radius:8px;padding:9px 10px;font-family:monospace;font-size:13px;outline:none;" />' +
+      '<button id="clExecBtn" style="width:auto!important;padding:9px 16px!important;background:#22c55e!important;color:#022c22!important;font-weight:900!important;border:none!important;border-radius:8px!important;">EXEC ▶</button>' +
+    '</div>';
   document.body.appendChild(modal);
 
-  const st = document.createElement('style');
-  st.textContent = '.cl-btn{width:auto!important;padding:5px 9px!important;background:#0a192f!important;color:#38bdf8!important;border:1px solid #38bdf8!important;border-radius:6px!important;font-size:11px!important;font-weight:800!important;flex-shrink:0!important;}';
-  document.head.appendChild(st);
-
-  function printCl(txt) {
-    const out = document.getElementById('clOut');
-    if (!out) return;
-    out.textContent += txt + '\n';
-    out.scrollTop = out.scrollHeight;
-  }
-
-  let activePin = null, attemptsLeft = 0;
-
-  window.runCyberCmd = async function(raw) {
-    const line = String(raw || '').trim();
-    if (!line) return;
-    printCl(`\nroot@cyberlab:~# ${line}`);
-    const parts = line.split(/\s+/);
-    const cmd = (parts[0] || '').toLowerCase();
-    const arg1 = parts[1] || '';
-    const rest = parts.slice(1).join(' ');
-
-    if (cmd === 'clear' || cmd === 'cls') {
-      document.getElementById('clOut').textContent = '';
-      return;
-    }
-
-    if (cmd === 'help') {
-      printCl(
-`=== AVAILABLE CYBER-LAB COMMANDS ===
-  help                  Show this command manual
-  dns <domain>          Real DNS record lookup (e.g. dns google.com)
-  hash sha256 <text>    Real SHA-256 cryptographic digest
-  encode b64 <text>     Real Base64 encoder
-  decode b64 <str>      Real Base64 decoder
-  passgen [len]         Generate high-entropy password + entropy bits
-  scan <ip>             Simulated Nmap port & service recon on virtual host
-  crack <target>        Start simulated 4-digit firewall cipher challenge (+250🪙)
-  pin <4-digits>        Submit guess for active firewall crack challenge
-  clear                 Clear terminal output`
-      );
-      return;
-    }
-
-    if (cmd === 'hash') {
-      const textToHash = parts.slice(2).join(' ') || arg1;
-      if (!textToHash) return printCl('Usage: hash sha256 <text>');
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(textToHash));
-      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      printCl(`SHA-256("${textToHash}"):\n${hex}`);
-      return;
-    }
-
-    if (cmd === 'encode' && arg1.toLowerCase() === 'b64') {
-      printCl(btoa(unescape(encodeURIComponent(parts.slice(2).join(' ')))));
-      return;
-    }
-    if (cmd === 'decode' && arg1.toLowerCase() === 'b64') {
-      try { printCl(decodeURIComponent(escape(atob(parts.slice(2).join(' '))))); }
-      catch (e) { printCl('❌ Invalid Base64 string'); }
-      return;
-    }
-
-    if (cmd === 'passgen') {
-      const len = Math.min(64, Math.max(8, parseInt(arg1, 10) || 16));
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-+=';
-      const arr = new Uint32Array(len);
-      crypto.getRandomValues(arr);
-      const pw = Array.from(arr, x => chars[x % chars.length]).join('');
-      printCl(`Generated (${len} chars, ~${Math.floor(len * 6.1)} bits entropy):\n${pw}`);
-      return;
-    }
-
-    if (cmd === 'dns') {
-      const dom = (arg1 || 'mugames.dpdns.org').replace(/^https?:\/\//, '').split('/');
-      printCl(`Querying Cloudflare 1.1.1.1 DNS for ${dom}...`);
-      try {
-        const res = await fetch(`https://cloudflare-dns.com{encodeURIComponent(dom)}&type=A`, {
-          headers: { Accept: 'application/dns-json' }
-        });
-        const data = await res.json();
-        if (data.Answer && data.Answer.length) {
-          data.Answer.forEach(a => printCl(`  [A] ${a.name} -> ${a.data} (TTL ${a.TTL}s)`));
-        } else {
-          printCl('  No A records found.');
-        }
-      } catch (e) {
-        printCl('❌ DNS lookup error: ' + e.message);
-      }
-      return;
-    }
-
-    if (cmd === 'scan') {
-      const host = arg1 || '10.0.42.99';
-      printCl(`Starting Virtual Nmap 7.95 scan on ${host}...`);
-      setTimeout(() => {
-        printCl(
-`HOST: ${host} [SIMULATED LAB TARGET] (0.014s latency)
-PORT     STATE    SERVICE       VERSION
-22/tcp   open     ssh           OpenSSH 9.6p1
-80/tcp   open     http          Cloudflare Edge Proxy
-443/tcp  open     ssl/https     TLSv1.3 (ECDSA)
-8080/tcp filtered vault-admin   Cipher-Lock v4`
-        );
-      }, 450);
-      return;
-    }
-
-    if (cmd === 'crack') {
-      const target = rest || 'VAULT-NODE-01';
-      activePin = String(Math.floor(1000 + Math.random() * 9000));
-      attemptsLeft = 6;
-      printCl(`🔐 ENGAGING SIMULATED CIPHER LOCK ON [${target}]...`);
-      printCl(`4-digit PIN generated. Attempts left: ${attemptsLeft}. Type: pin 1234`);
-      return;
-    }
-
-    if (cmd === 'pin') {
-      if (!activePin) return printCl('No active cipher lock. Run "crack mainframe" first!');
-      if (!/^\d{4}$/.test(arg1)) return printCl('Enter a 4-digit code (e.g. pin 4821)');
-      attemptsLeft--;
-      if (arg1 === activePin) {
-        printCl(`✅ ACCESS GRANTED! Cipher [${activePin}] cracked! (+250🪙 Sandbox Bounty)`);
-        activePin = null;
-        if (window.launchSammuFireworks) window.launchSammuFireworks(3);
-      } else if (attemptsLeft <= 0) {
-        printCl(`🚨 TRACE COMPLETE! Connection dropped. The PIN was [${activePin}].`);
-        activePin = null;
-      } else {
-        const hint = Number(arg1) < Number(activePin) ? 'HIGHER ▲' : 'LOWER ▼';
-        printCl(`❌ Invalid PIN (${arg1}). Target is ${hint} | Attempts left: ${attemptsLeft}`);
-      }
-      return;
-    }
-
-    printCl(`Unknown command "${cmd}". Type "help" to see all available tools.`);
-  };
-
-  window.submitCyberInput = function() {
-    const inp = document.getElementById('clInput');
-    if (!inp || !inp.value.trim()) return;
-    const v = inp.value.trim();
-    inp.value = '';
-    runCyberCmd(v);
-  };
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
-    const inp = e.target;
-    if (!inp || inp.tagName !== 'INPUT') return;
-    const val = (inp.value || '').trim().toLowerCase();
-    if (val.startsWith('!cyberlab') || val.startsWith('!sammuterm')) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      inp.value = '';
-      document.getElementById('cyberLabModal').style.display = 'flex';
-    }
-  }, true);
-})();
-
-
-// === CYBER-LAB OP++ UPGRADE: TRACE, AUDIT, CIPHER, LIVE PACKET SNIFFER & 5-STAGE CTF ===
-(function() {
-  if (window._cyberLabOpLoaded) return;
-  window._cyberLabOpLoaded = true;
+  const qbar = document.getElementById('clQuickBar');
+  [
+    ['📖 help', 'help'],
+    ['🟩 cmatrix', 'cmatrix'],
+    ['🌐 subdomains', 'subdomains dpdns.org'],
+    ['📋 whois', 'whois google.com'],
+    ['🛰️ trace', 'trace mugames.dpdns.org'],
+    ['🦈 sniff', 'sniff'],
+    ['#️⃣ hash', 'hash sammu_pro'],
+    ['🧩 cipher', 'cipher Vdpxp Jdphv'],
+    ['🚩 ctf', 'ctf']
+  ].forEach(([label, cmd]) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.style.cssText = 'width:auto!important;padding:5px 9px!important;background:#0a192f!important;color:#38bdf8!important;border:1px solid #38bdf8!important;border-radius:6px!important;font-size:11px!important;font-weight:800!important;flex-shrink:0!important;';
+    b.onclick = () => window.runCyberCmd(cmd);
+    qbar.appendChild(b);
+  });
 
   function outLine(txt) {
     const out = document.getElementById('clOut');
@@ -203,52 +100,38 @@ PORT     STATE    SERVICE       VERSION
     out.scrollTop = out.scrollHeight;
   }
 
-  // Add OP++ quick buttons to Cyber-Lab bar
-  const qbar = document.querySelector('#cyberLabModal .cl-btn')?.parentElement;
-  if (qbar) {
-    [
-      ['🛰️ trace', 'trace mugames.dpdns.org'],
-      ['🛡️ audit', 'audit https://dpdns.org'],
-      ['🧩 cipher', 'cipher Vdpxp Jdphv'],
-      ['🦈 sniff', 'sniff'],
-      ['🚩 ctf', 'ctf start']
-    ].forEach(([label, cmd]) => {
-      const b = document.createElement('button');
-      b.className = 'cl-btn';
-      b.style.cssText = 'background:#1e1b4b!important;color:#c084fc!important;border-color:#a855f7!important;';
-      b.textContent = label;
-      b.onclick = () => window.runCyberCmd(cmd);
-      qbar.appendChild(b);
-    });
-  }
+  document.getElementById('clClearBtn').onclick = () => { document.getElementById('clOut').textContent = ''; };
+  document.getElementById('clCloseBtn').onclick = () => { modal.style.display = 'none'; };
 
-  let sniffing = false, ctfLevel = 0;
-  const CTF_STAGES = [
-    { q: 'LVL 1/5 [BASE64]: Decode this intercepted key -> U0FNTVVfS0lORw==', ans: 'SAMMU_KING' },
-    { q: 'LVL 2/5 [ROT-3 CAESAR]: Shift back by 3 -> KDFNHU_SUR', ans: 'HACKER_PRO' },
-    { q: 'LVL 3/5 [HEX TO ASCII]: Decode -> 43 59 42 45 52', ans: 'CYBER' },
-    { q: 'LVL 4/5 [NETWORK PORT]: Which standard port runs HTTPS TLS?', ans: '443' },
-    { q: 'LVL 5/5 [FINAL VAULT]: Type "flag SHADOW_ROOT_99" to claim +1000 Coins!', ans: 'SHADOW_ROOT_99' }
+  let sniffing = false, ctfStage = 0;
+  const CTF = [
+    { q: 'LVL 1/4 [BASE64]: Decode -> U0FNTVVfS0lORw==', a: 'SAMMU_KING' },
+    { q: 'LVL 2/4 [ROT-3]: Shift back 3 -> KDFNHU_SUR', a: 'HACKER_PRO' },
+    { q: 'LVL 3/4 [HEX]: Decode -> 43 59 42 45 52', a: 'CYBER' },
+    { q: 'LVL 4/4 [VAULT]: Type "flag ROOT_ACCESS_99" to win!', a: 'ROOT_ACCESS_99' }
   ];
 
-  // Hook Live Socket.IO Packet Sniffer (Wireshark-lite)
-  const hookSniff = setInterval(() => {
-    if (typeof socket === 'undefined' || window._clSniffHooked) return;
-    window._clSniffHooked = true;
-    clearInterval(hookSniff);
+  const bindSock = setInterval(() => {
+    if (typeof socket === 'undefined' || window._clSockBound) return;
+    window._clSockBound = true;
+    clearInterval(bindSock);
+
+    // Room-wide 5-second Matrix Rain event
+    socket.on('roomCmatrixRain', (d) => {
+      window.triggerMatrixRain(5000, (d && d.user) || 'Hacker');
+    });
+
+    // Live Socket.IO Packet Sniffer
     const origOnevent = socket.onevent;
-    socket.onevent = function(packet) {
-      if (sniffing && packet && packet.data) {
-        const evName = packet.data;
-        const size = JSON.stringify(packet.data).length;
+    socket.onevent = function(pkt) {
+      if (sniffing && pkt && pkt.data) {
         const ts = new Date().toTimeString().split(' ');
-        outLine(`[${ts}] IN  <-- ${evName} (${size} bytes)`);
+        outLine(`[${ts}] PKT <-- ${pkt.data} (${JSON.stringify(pkt.data).length}B)`);
       }
       return origOnevent.apply(this, arguments);
     };
-  }, 600);
+  }, 500);
 
-  const _prevRun = window.runCyberCmd;
   window.runCyberCmd = async function(raw) {
     const line = String(raw || '').trim();
     if (!line) return;
@@ -257,102 +140,176 @@ PORT     STATE    SERVICE       VERSION
     const arg1 = parts || '';
     const rest = parts.slice(1).join(' ');
 
+    if (cmd === 'clear' || cmd === 'cls') {
+      document.getElementById('clOut').textContent = '';
+      return;
+    }
+
+    if (cmd === 'cmatrix' || cmd === 'matrix') {
+      window.triggerMatrixRain(0, '');
+      return;
+    }
+
+    outLine(`\nroot@cyberlab:~# ${line}`);
+
     if (cmd === 'help') {
-      if (_prevRun) await _prevRun(raw);
       outLine(
-`=== OP++ ADVANCED MODULES ===
-  trace <domain/ip>     Real DNS + ASN / Geo-Location & ISP tracer
-  audit <url>           Live HTTP latency & reachability security probe
-  cipher <text>         Brute-force all 25 Caesar/ROT shifts instantly
-  sniff                 Toggle live Wireshark-style Socket.IO packet sniffer
-  ctf start             Launch 5-Stage Hacker Capture-The-Flag (+1000🪙)
-  flag <answer>         Submit flag for current CTF stage`
+`=== REAL OSINT & SECURITY RECON TOOLS ===
+  cmatrix               Full-screen Matrix digital rain (or !cmatrix in chat for 5s room-wide!)
+  subdomains <domain>   Real SSL Certificate Transparency subdomain finder
+  whois <domain>        Real RDAP domain registrar, creation & expiry lookup
+  trace <domain/ip>     Real DNS A/NS records + ASN / ISP / Geo-Location
+  jwt <token>           Decode real JWT header & payload claims
+  hash <text>           Real SHA-256 + SHA-1 cryptographic hashes
+  encode <text>         Real Base64 encoder  |  decode <b64> : decoder
+  cipher <text>         Brute-force Caesar / ROT shifts
+  sniff                 Toggle live Socket.IO network packet sniffer
+  ctf                   Start 4-stage Hacker CTF challenge (flag <ans>)`
       );
       return;
     }
 
-    if (cmd === 'trace') {
-      outLine(`\nroot@cyberlab:~# ${line}`);
-      const target = (arg1 || 'mugames.dpdns.org').replace(/^https?:\/\//, '').split('/');
-      outLine(`Tracing route & ASN metadata for ${target}...`);
+    if (cmd === 'subdomains') {
+      const dom = (arg1 || 'dpdns.org').replace(/^https?:\/\//, '').split('/');
+      outLine(`Querying crt.sh Certificate Transparency logs for *.${dom}...`);
       try {
-        let ip = target;
-        if (!/^\d+\.\d+\.\d+\.\d+$/.test(target)) {
-          const dnsRes = await fetch(`https://cloudflare-dns.com{encodeURIComponent(target)}&type=A`, { headers: { Accept: 'application/dns-json' } });
-          const dnsJson = await dnsRes.json();
-          ip = dnsJson.Answer?.[0]?.data || target;
-        }
-        const geoRes = await fetch(`https://ipapi.co{encodeURIComponent(ip)}/json/`);
-        const g = await geoRes.json();
-        outLine(`  Target IP : ${ip}\n  ASN / ISP : ${g.asn || 'AS13335'} (${g.org || 'Cloudflare Edge'})\n  Location  : ${g.city || 'Anycast'}, ${g.country_name || 'Global'}`);
+        const r = await fetch(`https://crt.sh{encodeURIComponent(dom)}&output=json`);
+        const rows = await r.json();
+        const subs = [...new Set(rows.map(x => (x.name_value || '').split('\n')).flat().filter(s => s && !s.startsWith('*')))].slice(0, 15);
+        outLine(subs.length ? `Found ${subs.length} live subdomains:\n  ` + subs.join('\n  ') : 'No public CT subdomains found.');
       } catch (e) {
-        outLine(`  [Edge Node] ${target} -> Routed via Cloudflare Anycast`);
+        outLine('❌ crt.sh query error: ' + e.message);
       }
       return;
     }
 
-    if (cmd === 'audit') {
-      outLine(`\nroot@cyberlab:~# ${line}`);
-      const url = arg1.startsWith('http') ? arg1 : 'https://' + (arg1 || 'mugames.dpdns.org');
-      const t0 = performance.now();
+    if (cmd === 'whois') {
+      const dom = (arg1 || 'google.com').replace(/^https?:\/\//, '').split('/');
+      outLine(`Fetching RDAP WHOIS record for ${dom}...`);
       try {
-        await fetch(url, { mode: 'no-cors', cache: 'no-store' });
-        const ms = Math.round(performance.now() - t0);
-        outLine(`✅ TARGET REACHABLE: ${url}\n  TLS Handshake + RTT : ${ms}ms\n  Grade               : ${ms < 250 ? 'A+ (Ultra-Fast Edge)' : 'B (Standard)'}`);
+        const r = await fetch(`https://rdap.org{encodeURIComponent(dom)}`);
+        const d = await r.json();
+        const events = (d.events || []).map(ev => `${ev.eventAction}: ${ev.eventDate}`).join('\n  ');
+        const ns = (d.nameservers || []).map(n => n.ldhName).join(', ');
+        outLine(`Domain: ${d.ldhName || dom}\n  Status: ${(d.status || []).join(', ')}\n  Nameservers: ${ns || 'N/A'}\n  ${events}`);
       } catch (e) {
-        outLine(`❌ Probe failed: ${e.message}`);
+        outLine('❌ RDAP lookup failed for ' + dom);
       }
       return;
     }
+
+    if (cmd === 'trace') {
+      const dom = (arg1 || 'mugames.dpdns.org').replace(/^https?:\/\//, '').split('/');
+      outLine(`Resolving DNS & ASN routing for ${dom}...`);
+      try {
+        const dnsR = await fetch(`https://cloudflare-dns.com{encodeURIComponent(dom)}&type=A`, { headers: { Accept: 'application/dns-json' } });
+        const dnsJ = await dnsR.json();
+        const ips = (dnsJ.Answer || []).filter(a => a.type === 1).map(a => a.data);
+        outLine(`  A Records: ${ips.join(', ') || 'None'}`);
+        if (ips) {
+          const geo = await (await fetch(`https://ipapi.co{ips}/json/`)).json();
+          outLine(`  ASN / ISP: ${geo.asn || 'AS13335'} (${geo.org || 'Cloudflare'})\n  Location : ${geo.city || 'Anycast'}, ${geo.country_name || 'Global'}`);
+        }
+      } catch (e) {
+        outLine('❌ Trace error: ' + e.message);
+      }
+      return;
+    }
+
+    if (cmd === 'jwt') {
+      try {
+        const segs = arg1.split('.');
+        const hdr = JSON.parse(atob(segs.replace(/-/g, '+').replace(/_/g, '/')));
+        const pay = JSON.parse(atob(segs.replace(/-/g, '+').replace(/_/g, '/')));
+        outLine('JWT HEADER:\n' + JSON.stringify(hdr, null, 2) + '\nJWT PAYLOAD:\n' + JSON.stringify(pay, null, 2));
+      } catch (e) {
+        outLine('❌ Invalid JWT format (expected header.payload.sig)');
+      }
+      return;
+    }
+
+    if (cmd === 'hash') {
+      if (!rest) return outLine('Usage: hash <text>');
+      const enc = new TextEncoder().encode(rest);
+      const s256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', enc))).map(b => b.toString(16).padStart(2, '0')).join('');
+      const s1 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', enc))).map(b => b.toString(16).padStart(2, '0')).join('');
+      outLine(`SHA-256: ${s256}\nSHA-1  : ${s1}`);
+      return;
+    }
+
+    if (cmd === 'encode') { outLine(btoa(unescape(encodeURIComponent(rest)))); return; }
+    if (cmd === 'decode') { try { outLine(decodeURIComponent(escape(atob(rest)))); } catch (e) { outLine('❌ Invalid Base64'); } return; }
 
     if (cmd === 'cipher') {
-      outLine(`\nroot@cyberlab:~# ${line}`);
       const txt = rest || 'Vdpxp Jdphv';
-      outLine(`Brute-forcing all 25 Caesar shifts for "${txt}":`);
-      for (let s = 1; s <= 25; s++) {
+      [1, 3, 5, 7, 13, 19, 23][1, 3, 5, 7, 13, 23].forEach(s => {
         const dec = txt.replace(/[a-zA-Z]/g, c => {
           const base = c <= 'Z' ? 65 : 97;
           return String.fromCharCode(((c.charCodeAt(0) - base - s + 26) % 26) + base);
         });
-        if ([1, 3, 5, 7, 13, 19, 23].includes(s)) outLine(`  ROT-${String(s).padStart(2, '0')}: ${dec}`);
-      }
+        outLine(`  ROT-${String(s).padStart(2, '0')}: ${dec}`);
+      });
       return;
     }
 
     if (cmd === 'sniff') {
-      outLine(`\nroot@cyberlab:~# ${line}`);
       sniffing = !sniffing;
-      outLine(sniffing ? '🦈 LIVE PACKET SNIFFER STARTED (Watching real Socket.IO frames... type "sniff" to stop)' : '🛑 Packet sniffer stopped.');
+      outLine(sniffing ? '🦈 LIVE PACKET SNIFFER ON (watching Socket.IO traffic...)' : '🛑 Packet sniffer stopped.');
       return;
     }
 
     if (cmd === 'ctf') {
-      outLine(`\nroot@cyberlab:~# ${line}`);
-      ctfLevel = 1;
-      outLine(`🚩 CTF CAMPAIGN STARTED!\n${CTF_STAGES.q}\nSubmit with: flag <answer>`);
+      ctfStage = 1;
+      outLine(`🚩 HACKER CTF STARTED!\n${CTF.q}\nSubmit answer with: flag <answer>`);
       return;
     }
 
     if (cmd === 'flag') {
-      outLine(`\nroot@cyberlab:~# ${line}`);
-      if (!ctfLevel) return outLine('Start a CTF first with: ctf start');
-      const cur = CTF_STAGES[ctfLevel - 1];
-      if (arg1.toUpperCase() === cur.ans) {
-        if (ctfLevel >= CTF_STAGES.length) {
-          ctfLevel = 0;
-          outLine(`🏆🏆 ALL 5 CTF STAGES CRACKED! (+1000🪙 CYBER MASTER!)`);
-          if (window.launchSammuFireworks) window.launchSammuFireworks(5);
-          if (typeof socket !== 'undefined') socket.emit('chatMessage', '🚩💻 **CYBER-LAB MASTER!** Someone just cracked all 5 Hacker CTF stages!');
+      if (!ctfStage) return outLine('Type "ctf" first to start!');
+      const cur = CTF[ctfStage - 1];
+      if (arg1.toUpperCase() === cur.a) {
+        if (ctfStage >= CTF.length) {
+          ctfStage = 0;
+          outLine('🏆 ALL 4 CTF STAGES CRACKED! CYBER MASTER!');
+          if (window.launchSammuFireworks) window.launchSammuFireworks(4);
         } else {
-          ctfLevel++;
-          outLine(`✅ STAGE CLEARED! Next:\n${CTF_STAGES[ctfLevel - 1].q}`);
+          ctfStage++;
+          outLine(`✅ CLEARED! Next:\n${CTF[ctfStage - 1].q}`);
         }
       } else {
-        outLine(`❌ Wrong flag! Try again: ${cur.q}`);
+        outLine(`❌ Incorrect! ${cur.q}`);
       }
       return;
     }
 
-    if (_prevRun) return _prevRun(raw);
+    outLine(`Unknown command "${cmd}". Type "help".`);
   };
+
+  function submitBox() {
+    const inp = document.getElementById('clInput');
+    if (!inp || !inp.value.trim()) return;
+    const v = inp.value.trim();
+    inp.value = '';
+    window.runCyberCmd(v);
+  }
+  document.getElementById('clExecBtn').onclick = submitBox;
+  document.getElementById('clInput').onkeydown = (e) => { if (e.key === 'Enter') submitBox(); };
+
+  // Chat command interceptor for !cyberlab AND room-wide 5-second !cmatrix
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const inp = e.target;
+    if (!inp || inp.tagName !== 'INPUT' || inp.id === 'clInput') return;
+    const val = (inp.value || '').trim().toLowerCase();
+    if (val === '!cyberlab' || val.startsWith('!cyberlab ')) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      inp.value = '';
+      modal.style.display = 'flex';
+    } else if (val === '!cmatrix') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      inp.value = '';
+      if (typeof socket !== 'undefined') socket.emit('triggerRoomCmatrix');
+      else window.triggerMatrixRain(5000, 'You');
+    }
+  }, true);
 })();
