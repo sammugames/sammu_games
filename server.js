@@ -994,6 +994,29 @@ const PROMAX_VOICE_WIDGET = `
 `;
 
 
+
+// === INSTANT LOAD: NO-CACHE HEADERS + GZIP COMPRESSION ===
+const _zlib = require("zlib");
+app.use((req, res, next) => {
+    if (req.path === "/" || req.path.endsWith(".html") || req.path.endsWith(".js")) {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+        res.setHeader("Pragma", "no-cache");
+        res.setHeader("Expires", "0");
+    }
+    const ae = req.headers["accept-encoding"] || "";
+    if (!ae.includes("gzip")) return next();
+    const _send = res.send.bind(res);
+    res.send = function(body) {
+        if (typeof body === "string" && body.length > 1024 && !res.headersSent) {
+            res.setHeader("Content-Encoding", "gzip");
+            res.setHeader("Vary", "Accept-Encoding");
+            return res.end(_zlib.gzipSync(Buffer.from(body, "utf8")));
+        }
+        return _send(body);
+    };
+    next();
+});
+
 app.get(['/', '/index.html'], (req, res, next) => {
     const indexPath = path.join(__dirname, 'index.html');
     fs.readFile(indexPath, 'utf8', (err, html) => {
