@@ -3502,3 +3502,73 @@ io.on("connection", (sock) => {
         io.emit("runnerTop10Sync", runnerTop10);
     });
 });
+
+
+// === SAMMU RUNNER 1V1 LIVE RACE ENGINE ===
+const activeRunnerRaces = new Map(); // raceId -> { p1, p2, s1, s2, done }
+let waitingRacer = null;
+
+io.on("connection", (sock) => {
+    sock.on("joinRunner1v1", () => {
+        const uname = (sock.username || "Runner").trim();
+        if (waitingRacer && waitingRacer.id !== sock.id && waitingRacer.connected) {
+            const p1 = waitingRacer;
+            const p2 = sock;
+            waitingRacer = null;
+            const raceId = "race_" + Date.now();
+            const race = { id: raceId, p1Id: p1.id, p1Name: p1.username || "Player 1", p2Id: p2.id, p2Name: uname, s1: 0, s2: 0, done: false };
+            activeRunnerRaces.set(raceId, race);
+            p1.currentRaceId = raceId;
+            p2.currentRaceId = raceId;
+            p1.emit("runnerRaceStart", { raceId, you: race.p1Name, rival: race.p2Name, side: 1 });
+            p2.emit("runnerRaceStart", { raceId, you: race.p2Name, rival: race.p1Name, side: 2 });
+            const srvId = p2.activeServerId || "main";
+            io.to(srvId).emit("message", {
+                username: "Sammu's Bot",
+                text: `🚄⚔️ **1V1 RUNNER RACE!** **${race.p1Name}** vs **${race.p2Name}** just started! Winner takes **+300🪙**!`,
+                _serverId: srvId
+            });
+        } else {
+            waitingRacer = sock;
+            sock.emit("runnerRaceWaiting");
+            const srvId = sock.activeServerId || "main";
+            io.to(srvId).emit("message", {
+                username: "Sammu's Bot",
+                text: `🚄🔥 **${uname}** is waiting for a **1v1 Runner Race**! Open **Sammu Runner 3D** and tap **⚔️ 1v1 Race** to accept!`,
+                _serverId: srvId
+            });
+        }
+    });
+
+    sock.on("runnerRaceProgress", (dist) => {
+        const race = activeRunnerRaces.get(sock.currentRaceId);
+        if (!race || race.done) return;
+        if (sock.id === race.p1Id) race.s1 = Math.floor(dist || 0);
+        else if (sock.id === race.p2Id) race.s2 = Math.floor(dist || 0);
+        io.to(race.p1Id).emit("runnerRaceSync", { youDist: race.s1, rivalDist: race.s2 });
+        io.to(race.p2Id).emit("runnerRaceSync", { youDist: race.s2, rivalDist: race.s1 });
+    });
+
+    sock.on("runnerRaceCrashed", (finalDist) => {
+        const race = activeRunnerRaces.get(sock.currentRaceId);
+        if (!race || race.done) return;
+        race.done = true;
+        const p1Won = sock.id === race.p2Id;
+        const winName = p1Won ? race.p1Name : race.p2Name;
+        const loseName = p1Won ? race.p2Name : race.p1Name;
+        if (typeof addCoins === "function") addCoins(winName, 300);
+        io.to(race.p1Id).emit("runnerRaceResult", { won: p1Won, winner: winName, loser: loseName });
+        io.to(race.p2Id).emit("runnerRaceResult", { won: !p1Won, winner: winName, loser: loseName });
+        const srvId = sock.activeServerId || "main";
+        io.to(srvId).emit("message", {
+            username: "Sammu's Bot",
+            text: `🏆🚄 **1V1 RACE WINNER!** **${winName}** defeated **${loseName}** in Sammu Runner 3D and won **+300🪙**!`,
+            _serverId: srvId
+        });
+        activeRunnerRaces.delete(race.id);
+    });
+
+    sock.on("disconnect", () => {
+        if (waitingRacer && waitingRacer.id === sock.id) waitingRacer = null;
+    });
+});

@@ -368,3 +368,105 @@
       });
     }, 600);
   })();
+
+  // === V3 CLIENT 1V1 LIVE RACE MODE ===
+  (function initRunner1v1Client() {
+    let in1v1Race = false;
+
+    // 1. Add Live 1v1 Rival Progress Bar inside Runner Header & 1v1 Button on Overlay
+    const header = document.getElementById('srHeader');
+    const overlay = document.getElementById('srOverlay');
+    const startBtn = document.getElementById('srStartBtn');
+
+    if (header && !document.getElementById('srRaceBar')) {
+      const rBar = document.createElement('div');
+      rBar.id = 'srRaceBar';
+      rBar.style.cssText = 'display:none;background:#1e1b4b;border:1px solid #a855f7;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:900;color:#facc15;';
+      rBar.innerHTML = '⚔️ You: <b id="srYouM">0</b>m vs <span id="srRivalName">Rival</span>: <b id="srRivalM">0</b>m';
+      header.insertBefore(rBar, header.lastElementChild);
+    }
+
+    if (overlay && startBtn && !document.getElementById('sr1v1Btn')) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;';
+      startBtn.parentNode.insertBefore(row, startBtn);
+      row.appendChild(startBtn);
+
+      const btn1v1 = document.createElement('button');
+      btn1v1.id = 'sr1v1Btn';
+      btn1v1.textContent = '⚔️ 1V1 LIVE RACE (+300🪙)';
+      btn1v1.style.cssText = 'width:auto!important;padding:11px 16px!important;font-size:13px!important;font-weight:900!important;background:linear-gradient(90deg,#a855f7,#ec4899)!important;color:#fff!important;border:none!important;border-radius:12px!important;cursor:pointer;';
+      btn1v1.onclick = () => {
+        if (typeof socket === 'undefined') return;
+        btn1v1.textContent = '⏳ Finding Rival...';
+        socket.emit('joinRunner1v1');
+      };
+      row.appendChild(btn1v1);
+    }
+
+    // 2. Sync live score every 400ms during 1v1 Race + notify server on crash
+    setInterval(() => {
+      if (in1v1Race && typeof socket !== 'undefined') {
+        const curM = parseInt(document.getElementById('srScoreTxt')?.textContent || '0', 10);
+        socket.emit('runnerRaceProgress', curM);
+      }
+    }, 400);
+
+    const _origSubmit = window.submitSrScore;
+    window.submitSrScore = function(score, coins) {
+      if (in1v1Race && typeof socket !== 'undefined') {
+        in1v1Race = false;
+        socket.emit('runnerRaceCrashed', score);
+      }
+      if (_origSubmit) _origSubmit(score, coins);
+    };
+
+    // 3. Socket listeners for 1v1 matchmaking & live rival distance
+    const bindRaceSock = setInterval(() => {
+      if (typeof socket === 'undefined' || window._srRaceSockBound) return;
+      window._srRaceSockBound = true;
+      clearInterval(bindRaceSock);
+
+      socket.on('runnerRaceWaiting', () => {
+        const msg = document.getElementById('srFinalMsg');
+        if (msg) msg.innerHTML = '⏳ <b>Waiting for an opponent...</b> Tell anyone in chat to tap <b>⚔️ 1V1 LIVE RACE</b>!';
+      });
+
+      socket.on('runnerRaceStart', (data) => {
+        in1v1Race = true;
+        const btn1v1 = document.getElementById('sr1v1Btn');
+        if (btn1v1) btn1v1.textContent = '⚔️ 1V1 LIVE RACE (+300🪙)';
+        const rBar = document.getElementById('srRaceBar');
+        if (rBar) rBar.style.display = 'block';
+        const rName = document.getElementById('srRivalName');
+        if (rName) rName.textContent = data.rival || 'Rival';
+        if (window.openSammuRunner) window.openSammuRunner();
+        if (window.startSammuRunner) window.startSammuRunner();
+      });
+
+      socket.on('runnerRaceSync', (d) => {
+        const yEl = document.getElementById('srYouM');
+        const rEl = document.getElementById('srRivalM');
+        if (yEl) yEl.textContent = d.youDist || 0;
+        if (rEl) rEl.textContent = d.rivalDist || 0;
+      });
+
+      socket.on('runnerRaceResult', (res) => {
+        in1v1Race = false;
+        const rBar = document.getElementById('srRaceBar');
+        if (rBar) rBar.style.display = 'none';
+        if (res && res.won && window.launchSammuFireworks) {
+          window.launchSammuFireworks(4);
+          if (window.spawnFloatingEmoji) window.spawnFloatingEmoji('🏆', 8);
+        }
+        const msg = document.getElementById('srFinalMsg');
+        if (msg) {
+          msg.innerHTML = res.won
+            ? `🏆 <b>YOU WON THE 1V1 RACE (+300🪙)!</b> ${res.loser} crashed first!`
+            : `💀 <b>${res.winner} won the 1v1 Race!</b> Hit <b>⚔️ 1V1 LIVE RACE</b> for a rematch!`;
+        }
+        const ov = document.getElementById('srOverlay');
+        if (ov) ov.style.display = 'flex';
+      });
+    }, 600);
+  })();
