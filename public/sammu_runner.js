@@ -343,3 +343,28 @@
   }
   setInterval(injectRunnerLauncher, 1000);
 })();
+
+  // === V2 MULTIPLAYER GLOBAL TOP 10 + OVERDRIVE MODE ===
+  (function upgradeRunnerGlobalTop10() {
+    const _origSubmit = window.submitSrScore;
+    window.submitSrScore = function(score, coins) {
+      const uname = (document.getElementById('usernameInput')?.value || window.myUsername || 'Runner').trim() || 'Runner';
+      if (typeof socket !== 'undefined') {
+        socket.emit('submitRunnerScore', { name: uname, score, coins });
+      }
+      if (_origSubmit) _origSubmit(score, coins);
+    };
+
+    const bindSock = setInterval(() => {
+      if (typeof socket === 'undefined' || window._srSockBound) return;
+      window._srSockBound = true;
+      clearInterval(bindSock);
+      socket.emit('getRunnerTop10');
+      socket.on('runnerTop10Sync', (top10) => {
+        if (Array.isArray(top10) && top10.length) {
+          localStorage.setItem('sammu_runner_top10_v1', JSON.stringify(top10));
+          if (window.renderSrTop10) window.renderSrTop10();
+        }
+      });
+    }, 600);
+  })();

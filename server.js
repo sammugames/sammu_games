@@ -3480,3 +3480,25 @@ setInterval(upgradeMainGameBanks, 8 * 60 * 1000); // Auto-expand banks every 8 m
 
 const PORT = process.env.PORT || 3000;
 http.listen(PORT, () => console.log('Sammu Games Running on Port ' + PORT));
+
+
+// === SAMMU RUNNER GLOBAL TOP 10 ===
+const RUNNER_LB_FILE = require("path").join(__dirname, "runner_leaderboard.json");
+let runnerTop10 = [];
+try { runnerTop10 = JSON.parse(require("fs").readFileSync(RUNNER_LB_FILE, "utf8")); } catch (e) {
+    runnerTop10 = [{ name: "Samaksh 👑", score: 1850, coins: 94 }];
+}
+io.on("connection", (sock) => {
+    sock.on("getRunnerTop10", () => sock.emit("runnerTop10Sync", runnerTop10));
+    sock.on("submitRunnerScore", (d) => {
+        if (!d || !d.name || typeof d.score !== "number") return;
+        const cleanName = String(d.name).slice(0, 22);
+        const ex = runnerTop10.find(x => x.name.toLowerCase() === cleanName.toLowerCase());
+        if (ex) { if (d.score > ex.score) { ex.score = Math.floor(d.score); ex.coins = Math.floor(d.coins || 0); } }
+        else { runnerTop10.push({ name: cleanName, score: Math.floor(d.score), coins: Math.floor(d.coins || 0) }); }
+        runnerTop10.sort((a, b) => b.score - a.score);
+        runnerTop10 = runnerTop10.slice(0, 10);
+        try { require("fs").writeFileSync(RUNNER_LB_FILE, JSON.stringify(runnerTop10, null, 2)); } catch (e) {}
+        io.emit("runnerTop10Sync", runnerTop10);
+    });
+});
