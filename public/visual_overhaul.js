@@ -303,3 +303,52 @@
   wipe();
   setInterval(wipe, 800);
 })();
+
+// Remove AI Console button & turn huge HK bar into a tiny compact circular badge (🔘)
+(function compactHkAndRemoveAiConsole() {
+  const st = document.createElement('style');
+  st.id = 'compactHkAiFix';
+  st.textContent = `
+    #hkFloatingBtn, .hk-floating-btn, button[id*="hk" i] {
+      width: 40px !important;
+      height: 40px !important;
+      min-width: 40px !important;
+      max-width: 40px !important;
+      border-radius: 50% !important;
+      padding: 0 !important;
+      font-size: 16px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      position: fixed !important;
+      bottom: 68px !important;
+      right: 10px !important;
+      left: auto !important;
+      z-index: 999980 !important;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.55) !important;
+      overflow: hidden !important;
+    }
+  `;
+  document.head.appendChild(st);
+
+  function cleanButtons() {
+    document.querySelectorAll('button, div').forEach(el => {
+      const txt = (el.textContent || '').trim();
+      // Remove AI Console button completely
+      if (txt === '🤖 AI Console' || txt === 'AI Console') {
+        el.remove();
+      }
+      // Shrink HK button into a clean 🔘 crown circle
+      if (txt === '👑 HK' || txt === 'HK') {
+        if (el.tagName === 'BUTTON') {
+          el.textContent = '👑';
+          el.title = 'Host Console (HK)';
+          el.style.cssText = 'width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;border-radius:50%!important;padding:0!important;font-size:17px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;position:fixed!important;bottom:68px!important;right:10px!important;left:auto!important;z-index:999980!important;background:linear-gradient(135deg,#f59e0b,#9333ea)!important;border:2px solid #fde047!important;box-shadow:0 3px 12px rgba(0,0,0,0.6)!important;';
+        }
+      }
+    });
+  }
+
+  cleanButtons();
+  setInterval(cleanButtons, 800);
+})();
