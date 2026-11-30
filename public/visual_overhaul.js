@@ -74,3 +74,46 @@
     }));
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+
+// === FORCE MINI HK CIRCLE & ZERO AI CONSOLE ===
+(function() {
+  const st = document.createElement('style');
+  st.textContent = `
+    #aiConsoleBtn, [id*="aiConsole" i] { display: none !important; }
+    #hkCreatorBtn, #hkFloatingBtn, .sammu-hk-mini-circle {
+      width: 36px !important; height: 36px !important;
+      min-width: 36px !important; max-width: 36px !important;
+      border-radius: 50% !important; padding: 0 !important;
+      font-size: 16px !important; position: fixed !important;
+      bottom: 74px !important; right: 10px !important; left: auto !important;
+      z-index: 999980 !important; overflow: hidden !important;
+    }
+  `;
+  document.head.appendChild(st);
+
+  function lockHk() {
+    const u = (document.getElementById('usernameInput')?.value || window.myUsername || '').trim().toLowerCase();
+    document.querySelectorAll('button').forEach(b => {
+      const t = (b.textContent || '').trim();
+      if (t.includes('AI Console')) { b.remove(); return; }
+      if (t === '👑 HK' || t === 'HK' || b.id === 'hkCreatorBtn' || b.id === 'hkFloatingBtn') {
+        if (u && u !== 'samaksh') {
+          b.style.setProperty('display', 'none', 'important');
+        } else {
+          if (b.textContent !== '👑') b.textContent = '👑';
+          b.style.setProperty('width', '36px', 'important');
+          b.style.setProperty('min-width', '36px', 'important');
+          b.style.setProperty('max-width', '36px', 'important');
+          b.style.setProperty('height', '36px', 'important');
+          b.style.setProperty('border-radius', '50%', 'important');
+          b.style.setProperty('padding', '0', 'important');
+          b.style.setProperty('left', 'auto', 'important');
+          b.style.setProperty('right', '10px', 'important');
+        }
+      }
+    });
+  }
+  lockHk();
+  new MutationObserver(lockHk).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+})();

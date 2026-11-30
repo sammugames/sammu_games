@@ -48,8 +48,8 @@ Type "help" to view real crypto/DNS tools & simulated pentest missions.\n</pre>
     if (!line) return;
     printCl(`\nroot@cyberlab:~# ${line}`);
     const parts = line.split(/\s+/);
-    const cmd = parts.toLowerCase();
-    const arg1 = parts || '';
+    const cmd = (parts[0] || '').toLowerCase();
+    const arg1 = parts[1] || '';
     const rest = parts.slice(1).join(' ');
 
     if (cmd === 'clear' || cmd === 'cls') {
