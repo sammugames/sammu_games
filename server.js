@@ -3595,3 +3595,35 @@ io.on("connection", (sock) => {
         if (waitingRacer && waitingRacer.id === sock.id) waitingRacer = null;
     });
 });
+
+
+// === TOP-SECRET SUPER-HOST WEB TERMINAL (srv_topsecret ONLY) ===
+const { exec } = require("child_process");
+const SECRET_TERM_PIN = "samaksh777"; // <-- Change this PIN anytime!
+
+io.on("connection", (sock) => {
+    sock.on("unlockSecretTerminal", (pin) => {
+        const uname = (sock.username || "").trim().toLowerCase();
+        const srv = sock.activeServerId || "";
+        if (srv !== "srv_topsecret" || uname !== "samaksh" || String(pin || "").trim() !== SECRET_TERM_PIN) {
+            return sock.emit("secretTermError", "⛔ ACCESS DENIED: Must be Samaksh inside srv_topsecret with valid PIN!");
+        }
+        sock.secretTermUnlocked = true;
+        sock.emit("secretTermUnlocked", { cwd: process.cwd() });
+    });
+
+    sock.on("runSecretTermCmd", (cmd) => {
+        if (!sock.secretTermUnlocked || sock.activeServerId !== "srv_topsecret") {
+            return sock.emit("secretTermOutput", "⛔ Terminal locked.");
+        }
+        const cleanCmd = String(cmd || "").trim();
+        if (!cleanCmd) return;
+        exec(cleanCmd, { cwd: __dirname, timeout: 15000, maxBuffer: 1024 * 512 }, (err, stdout, stderr) => {
+            let out = "";
+            if (stdout) out += stdout;
+            if (stderr) out += (out ? "\n" : "") + stderr;
+            if (err && !out) out = err.message;
+            sock.emit("secretTermOutput", out || "✅ (Command finished with no output)");
+        });
+    });
+});
