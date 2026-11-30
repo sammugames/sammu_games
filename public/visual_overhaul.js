@@ -271,3 +271,17 @@
     enforceSinglePartyBar();
     setInterval(enforceSinglePartyBar, 350);
   })();
+
+// Instant MutationObserver killer so duplicate Castaway Island never flashes or re-renders
+(function killDuplicateIslandForever() {
+  function purge() {
+    const clean = document.getElementById('cleanIslandBar');
+    document.querySelectorAll('#islandBar').forEach(el => {
+      if (clean) el.remove();
+    });
+    const cleans = document.querySelectorAll('#cleanIslandBar');
+    for (let i = 1; i < cleans.length; i++) cleans[i].remove();
+  }
+  purge();
+  new MutationObserver(purge).observe(document.body, { childList: true, subtree: true });
+})();
