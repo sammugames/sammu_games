@@ -1,17 +1,12 @@
-Prevented Crash: Error: listen EADDRINUSE: address already in use :::3000
-    at Server.setupListenHandle [as _listen2] (node:net:2390:16)
-    at listenInCluster (node:net:2499:12)
-    at Server.listen (node:net:2624:7)
-    at Object.<anonymous> (/data/data/com.termux/files/home/sammu_games/server.js:3482:6)
-    at Module._compile (node:internal/modules/cjs/loader:1968:14)
-    at Module._extensions..js (node:internal/modules/cjs/loader:2108:10)
-    at Module.load (node:internal/modules/cjs/loader:1690:32)
-    at Module._load (node:internal/modules/cjs/loader:1480:12)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
-    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5) {
-  code: 'EADDRINUSE',
-  errno: -98,
-  syscall: 'listen',
-  address: '::',
-  port: 3000
-}
+📦 Loaded cached AI game banks from disk!
+Sammu Games Running on Port 3000
+(node:22112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
+(node:22112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
+(node:22112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
+✅ Banks Upgraded! Quiz: 250, Anime: 250, Movies: 250, Songs: 109, Roast: 250, Shayari: 250, Truth: 250, Dare: 250, Riddle: 151, Bluff: 250, Imposter: 250, MultiAnime: 250
+(node:22112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
+(node:22112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
+(node:22112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
+(node:22112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit

@@ -3001,7 +3001,7 @@ module.exports = function initMultiServers(app, io) {
         socket.on('chatMessage', (payload) => {
             const txt = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
-            if (!srvId || typeof txt !== 'string' || txt.trim().toLowerCase() !== '!zombie') return;
+            return;
             if (zombieByServer.has(srvId)) return;
             syncArenaPlayers(srvId);
             const arena = getArena(srvId);
@@ -3343,7 +3343,7 @@ module.exports = function initMultiServers(app, io) {
             if (!srvId || typeof txt !== 'string') return;
             const cmd = txt.trim().toLowerCase();
 
-            if (cmd === '!boss' && !raidByServer.has(srvId)) {
+            if (false) {
                 const players = getFullRoomPlayers(srvId);
                 if (players.length < 2) return io.to(srvId).emit('message', { username: "Sammu's Bot", text: '⚠️ Need at least **2 players** for **🐉 Dragon Raid**!', _serverId: srvId });
                 const maxBossHp = players.length * 1100;
@@ -3360,7 +3360,7 @@ module.exports = function initMultiServers(app, io) {
                 broadcastRaid(srvId);
             }
 
-            if (cmd === '!heist' && !heistByServer.has(srvId)) {
+            if (false) {
                 const players = getFullRoomPlayers(srvId);
                 if (players.length < 2) return io.to(srvId).emit('message', { username: "Sammu's Bot", text: '⚠️ Need at least **2 players** for **🏦 Bank Heist**!', _serverId: srvId });
                 const st = { players, round: 1, loot: 0, heat: 15, timeLeft: 12, acted: new Set(), personalLoot: {}, interval: null };
@@ -3580,7 +3580,7 @@ module.exports = function initMultiServers(app, io) {
         socket.on('chatMessage', (payload) => {
             const txt = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
-            if (!srvId || typeof txt !== 'string' || txt.trim().toLowerCase() !== '!bluff') return;
+            return;
             if (bluffByServer.has(srvId)) return;
 
             const players = getFullRoomPlayers(srvId);
@@ -3761,7 +3761,7 @@ module.exports = function initMultiServers(app, io) {
         socket.on('chatMessage', (payload) => {
             const txt = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
-            if (!srvId || typeof txt !== 'string' || txt.trim().toLowerCase() !== '!island') return;
+            return;
             if (islandByServer.has(srvId)) return;
 
             const players = getFullRoomPlayers(srvId);
@@ -3878,10 +3878,10 @@ module.exports = function initMultiServers(app, io) {
         if (oldIsl) oldIsl.remove();
 
         const games = [
-          { id: 'cBtn30', label: '30. 🐉 Dragon Raid', cmd: '!boss' },
-          { id: 'cBtn31', label: '31. 🏦 Bank Heist', cmd: '!heist' },
-          { id: 'cBtn32', label: '32. 🎭 Bluff Master', cmd: '!bluff' },
-          { id: 'cBtn33', label: '33. 🏝️ Castaway Island', cmd: '!island' }
+          
+          
+          
+          
         ];
 
         games.forEach(g => {
@@ -4117,10 +4117,10 @@ module.exports = function initMultiServers(app, io) {
             const oldIsl = document.getElementById('btnLaunchIsland');
             if (oldIsl) oldIsl.remove();
             [
-              { id: 'cBtn30', label: '30. 🐉 Dragon Raid', cmd: '!boss' },
-              { id: 'cBtn31', label: '31. 🏦 Bank Heist', cmd: '!heist' },
-              { id: 'cBtn32', label: '32. 🎭 Bluff Master', cmd: '!bluff' },
-              { id: 'cBtn33', label: '33. 🏝️ Castaway Island', cmd: '!island' }
+              
+              
+              
+              
             ].forEach(g => {
               if (!document.getElementById(g.id)) {
                 const btn = anchor.cloneNode(true);
@@ -4842,7 +4842,7 @@ module.exports = function initMultiServers(app, io) {
         socket.on('chatMessage', (payload) => {
             const txt = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
-            if (!srvId || typeof txt !== 'string' || txt.trim().toLowerCase() !== '!court') return;
+            return;
             if (courtByServer.has(srvId)) return;
 
             const roomPlayers = getFullRoomPlayers(srvId);

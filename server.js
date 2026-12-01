@@ -3588,3 +3588,647 @@ io.on('connection', (sock) => {
         });
     });
 });
+
+// ============================================================================
+// 🔐 PIECE 2: DEVICE-ID CREATOR HOST LOCK (IMMUNE TO NAME SPOOFING)
+// ============================================================================
+const CREATOR_DEV_FILE = path.join(__dirname, 'creator_device.json');
+let trustedCreatorDevices = new Set();
+try { if (fs.existsSync(CREATOR_DEV_FILE)) trustedCreatorDevices = new Set(JSON.parse(fs.readFileSync(CREATOR_DEV_FILE, 'utf8'))); } catch (e) {}
+
+function saveTrustedDevices() {
+  try { fs.writeFileSync(CREATOR_DEV_FILE, JSON.stringify(Array.from(trustedCreatorDevices), null, 2)); } catch (e) {}
+}
+
+function isCreatorDevice(socket) {
+  try {
+    if (!socket) return false;
+    const dev = socket.deviceId || socket.trackedDeviceId;
+    if (!dev) return false;
+    const uname = (socket.username || '').trim().toLowerCase();
+    if (trustedCreatorDevices.size === 0 && (uname === 'samaksh' || uname === 'sammu')) {
+      trustedCreatorDevices.add(dev); saveTrustedDevices();
+    }
+    return trustedCreatorDevices.has(dev);
+  } catch (e) { return false; }
+}
+
+io.on('connection', (socket) => {
+  socket.on('registerCreatorDevice', (devId) => {
+    if (!devId) return;
+    socket.deviceId = String(devId);
+    socket.emit('creatorDeviceStatus', isCreatorDevice(socket));
+  });
+  socket.prependListener('chatMessage', (payload) => {
+    const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
+    if (typeof raw === 'string' && raw.trim() === ADMIN_SECRET_KEY) {
+      const dev = socket.deviceId || socket.trackedDeviceId;
+      if (dev) { trustedCreatorDevices.add(dev); saveTrustedDevices(); }
+      socket.isServerHost = true;
+      socket.emit('creatorDeviceStatus', true);
+      socket.emit('initRole', { isHost: true, gameData });
+    }
+  });
+});
+
+// ============================================================================
+// 🦵 PIECE 3: 1-HOUR DEMOCRATIC VOTE-KICK
+// ============================================================================
+const activeVoteKicks = new Map();
+const kickedCooldowns = new Map();
+
+io.on('connection', (socket) => {
+  socket.prependListener('verifyServerAccess', (data) => {
+    const srvId = data && data.serverId, uname = (socket.username || '').trim().toLowerCase();
+    if (srvId && uname) {
+      const until = kickedCooldowns.get(`${srvId}:${uname}`);
+      if (until && Date.now() < until) socket.emit('serverAccessDenied', `🦵 Vote-Kicked! Wait ${Math.ceil((until - Date.now()) / 60000)} min(s) to rejoin.`);
+    }
+  });
+
+  socket.on('getRoomPlayersForKick', () => {
+    const srvId = socket.activeServerId;
+    if (!srvId) return;
+    const list = [];
+    for (const sid of (io.sockets.adapter.rooms.get(srvId) || new Set())) {
+      const s = io.sockets.sockets.get(sid);
+      if (s && s.username && sid !== socket.id) list.push({ id: sid, username: s.username });
+    }
+    socket.emit('roomPlayersKickList', list);
+  });
+
+  socket.on('startVoteKick', (targetId) => {
+    const srvId = socket.activeServerId, voter = socket.username || 'Player';
+    const tSock = io.sockets.sockets.get(targetId);
+    if (!srvId || !tSock || tSock.activeServerId !== srvId) return;
+    const tName = tSock.username || 'Player';
+    if (isCreatorDevice(tSock) || ['samaksh','sammu'].includes(tName.toLowerCase()) || (typeof isWhitelisted === 'function' && isWhitelisted(tName))) {
+      return socket.emit('message', { username: "Sammu's Bot", text: `🛡️ **${tName}** is protected and cannot be vote-kicked!`, _serverId: srvId });
+    }
+    if (activeVoteKicks.has(srvId)) return;
+    const roomSize = (io.sockets.adapter.rooms.get(srvId) || new Set()).size;
+    const needed = Math.max(2, Math.floor(roomSize / 2) + 1);
+    const timer = setTimeout(() => { activeVoteKicks.delete(srvId); io.to(srvId).emit('voteKickEnd', { _serverId: srvId }); }, 25000);
+    activeVoteKicks.set(srvId, { targetId, targetName: tName, yesVoters: new Set([socket.id]), needed, timer });
+    io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🦵🚨 **VOTE KICK:** **${voter}** voted to kick **${tName}** (**1/${needed}** votes)!`, _serverId: srvId });
+    io.to(srvId).emit('voteKickSync', { targetName: tName, votes: 1, needed, _serverId: srvId });
+  });
+
+  socket.on('castVoteKick', () => {
+    const srvId = socket.activeServerId, vk = srvId ? activeVoteKicks.get(srvId) : null;
+    if (!vk || socket.id === vk.targetId || vk.yesVoters.has(socket.id)) return;
+    vk.yesVoters.add(socket.id);
+    if (vk.yesVoters.size >= vk.needed) {
+      clearTimeout(vk.timer); activeVoteKicks.delete(srvId);
+      io.to(srvId).emit('voteKickEnd', { _serverId: srvId });
+      kickedCooldowns.set(`${srvId}:${vk.targetName.trim().toLowerCase()}`, Date.now() + 60 * 60 * 1000);
+      const tSock = io.sockets.sockets.get(vk.targetId);
+      if (tSock) { tSock.emit('bannedNotice', '🦵 Vote-Kicked for 1 hour!'); tSock.disconnect(true); }
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🦵💥 **${vk.targetName}** was vote-kicked for **1 hour**!`, _serverId: srvId });
+    } else {
+      io.to(srvId).emit('voteKickSync', { targetName: vk.targetName, votes: vk.yesVoters.size, needed: vk.needed, _serverId: srvId });
+    }
+  });
+});
+
+// ============================================================================
+// 🤖 PIECE 4: AFK TOGGLE & AUTO-1V1 MATCHMAKER (NON-INVASIVE)
+// ============================================================================
+const afkSet = new Set();
+const autoBotState = new Map();
+const liveArcade = new Map();
+
+function getReadyFighters(srvId) {
+  const list = [];
+  for (const sid of (io.sockets.adapter.rooms.get(srvId) || new Set())) {
+    if (afkSet.has(sid)) continue;
+    const s = io.sockets.sockets.get(sid);
+    if (s && s.username) list.push({ id: sid, username: s.username, avatar: s.avatar || '🥷' });
+  }
+  return list;
+}
+
+setInterval(() => {
+  for (const [srvId] of io.sockets.adapter.rooms.entries()) {
+    if (!srvId || (!srvId.startsWith('srv_') && !srvId.startsWith('custom_'))) continue;
+    if (autoBotState.get(srvId) === false || liveArcade.has(srvId)) continue;
+    const ready = getReadyFighters(srvId);
+    if (ready.length < 2) continue;
+    runInServerRoom(srvId, () => {
+      if (gameData.gameState && gameData.gameState !== 'lobby') return;
+      const sh = [...ready].sort(() => Math.random() - 0.5);
+      const pA = sh.at(0), pB = sh.at(1);
+      gameData.captainA = pA; gameData.captainB = pB; gameData.fighterA = pA.id; gameData.fighterB = pB.id; gameData.teamA = [pA]; gameData.teamB = [pB];
+      if (ready.length >= 3 && Math.random() < 0.25) {
+        const s = io.sockets.sockets.get(pA.id);
+        if (s) s.onevent({ type: 2, nsp: '/', data: ['chatMessage', ['!royale', '!imposter', '!mafia'][Math.floor(Math.random() * 3)]] });
+      } else {
+        const _safePool = TOURNEY_GAME_POOL.filter(x => !/Hoop|Fruit|Lightning/i.test(x.name || ''));
+        const g = (_safePool.length ? _safePool : TOURNEY_GAME_POOL)[Math.floor(Math.random() * (_safePool.length || TOURNEY_GAME_POOL.length))];
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🤖⚔️ **AUTO 1v1:** 🔴 **${pA.username}** vs 🔵 **${pB.username}** -> **${g.name}**!`, _serverId: srvId });
+        g.start(pA, pB);
+      }
+    });
+  }
+}, 16000);
+
+io.on('connection', (socket) => {
+  socket.on('toggleAfkMode', () => {
+    const srvId = socket.activeServerId;
+    const afk = !afkSet.has(socket.id);
+    if (afk) afkSet.add(socket.id); else afkSet.delete(socket.id);
+    socket.emit('afkStateSync', afk);
+    if (srvId) io.to(srvId).emit('message', { username: "Sammu's Bot", text: afk ? `😴💬 **${socket.username || 'Player'}** is now **AFK (Chat Only)**!` : `⚔️ **${socket.username || 'Player'}** is now **READY**!`, _serverId: srvId });
+  });
+  socket.on('disconnect', () => afkSet.delete(socket.id));
+});
+
+// ============================================================================
+// 🎮 PIECE 5A: ARCADE LAUNCHERS (UNIFIED UNDER SAMMU'S BOT)
+// ============================================================================
+const EMOJI_POOL = ['🐉','⚡','👑','🔥','💎','🥷','🎯','🦁','🛸','🍀','🎃','🦊','🚀','⚔️','🌊','❄️','🍕','🎮','🏆','👻'];
+const ANIME_BANK = [
+  { em: '👒🏴‍☠️🍖', ans: ['one piece'] }, { em: '🍥🦊🍜', ans: ['naruto'] }, { em: '📓🍎✍️', ans: ['death note'] },
+  { em: '🤞♾️🕶️', ans: ['jujutsu kaisen', 'jjk'] }, { em: '⚔️🧱巨人', ans: ['attack on titan', 'aot'] },
+  { em: '🗡️🌊👹', ans: ['demon slayer'] }, { em: '🐉🟠⭐', ans: ['dragon ball', 'dbz'] },
+  { em: '👊🧑‍🦲🦸', ans: ['one punch man'] }, { em: '⛓️🪚🐶', ans: ['chainsaw man'] },
+  { em: '⚽🔒ego', ans: ['blue lock'] }, { em: '🕶️🌑🗡️', ans: ['solo leveling'] },
+  { em: '🕵️‍♀️🥜👧', ans: ['spy x family'] }, { em: '👻⚔️🍊', ans: ['bleach'] },
+  { em: '🦸‍♂️🥦💥', ans: ['my hero academia', 'mha'] }, { em: '⚡🐭🧢', ans: ['pokemon'] }
+];
+
+function endArcade(srvId) {
+  const st = liveArcade.get(srvId);
+  if (st && st.timer) clearTimeout(st.timer);
+  liveArcade.delete(srvId);
+  io.to(srvId).emit('pyArcadeEnd', { _serverId: srvId });
+}
+
+function launchArcade(srvId, cmd, sock) {
+  if (!srvId || liveArcade.has(srvId)) return;
+  const ready = getReadyFighters(srvId);
+  const pA = (sock && ready.find(p => p.id === sock.id)) || ready.at(0) || { id: sock?.id, username: sock?.username || 'Player' };
+  const pB = ready.find(p => p.id !== pA.id) || ready.at(1) || null;
+
+  if (cmd === '!slots2') {
+    const r = Array.from({ length: 3 }, () => ['🐉','💎','👑','🔥','🍒','💣'][Math.floor(Math.random() * 6)]);
+    const win = (r.at(0) === r.at(1) && r.at(1) === r.at(2)) ? (r.at(0) === '💣' ? -100 : 300) : ((r.at(0) === r.at(1) || r.at(1) === r.at(2) || r.at(0) === r.at(2)) ? 80 : 0);
+    if (win !== 0 && typeof addCoins === 'function') addCoins(pA.username, win);
+    return io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🎰 **${pA.username}** spun **[ ${r.join(' | ')} ]** -> ${win > 0 ? `**+${win}🪙!**` : (win < 0 ? `**${win}🪙!**` : 'No match!')}`, _serverId: srvId });
+  }
+  if (cmd === '!wheel') {
+    const [lbl, c] = [["💰 +200 COINS!", 200], ["🔥 +100 COINS!", 100], ["🍀 +50 COINS!", 50], ["🤡 BANKRUPT -50!", -50], ["👑 +250 COINS!", 250]][Math.floor(Math.random() * 5)];
+    if (typeof addCoins === 'function') addCoins(pA.username, c);
+    return io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🎡 **${pA.username}** spun Chaos Wheel -> **${lbl}**`, _serverId: srvId });
+  }
+  if (cmd === '!emojiseq') {
+    const seq = [...EMOJI_POOL].sort(() => Math.random() - 0.5).slice(0, 5).join('');
+    const timer = setTimeout(() => { endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⏰ 5-Emoji Race ended! Answer: **${seq}**`, _serverId: srvId }); }, 25000);
+    liveArcade.set(srvId, { type: 'emojiseq', answer: seq, winners: [], timer });
+    return io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🎯 **5-EMOJI RACE (TOP 3)!** Type these 5 emojis from your keyboard:\n🥇150🪙 | 🥈100🪙 | 🥉50🪙\n👉 **${seq}**`, _serverId: srvId });
+  }
+  if (cmd === '!animeguess') {
+    const pick = ANIME_BANK[Math.floor(Math.random() * ANIME_BANK.length)];
+    const timer = setTimeout(() => { endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⏰ Anime was **${pick.ans.at(0).toUpperCase()}**!`, _serverId: srvId }); }, 22000);
+    liveArcade.set(srvId, { type: 'animeguess', answers: pick.ans, timer });
+    return io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🌸 **GUESS THE ANIME!** Type the name in chat (+100🪙):\n👉 **${pick.em}**`, _serverId: srvId });
+  }
+  if (cmd === '!vault') {
+    if (!pB) return sock && sock.emit('message', { username: "Sammu's Bot", text: '⚠️ Need 2 Ready players for Cyber Vault 1v1!', _serverId: srvId });
+    const digits = ['0','1','2','3','4','5','6','7','8','9'].sort(() => Math.random() - 0.5).slice(0, 4).join('');
+    const timer = setTimeout(() => { endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⏰ Vault PIN was **${digits}**!`, _serverId: srvId }); }, 60000);
+    liveArcade.set(srvId, { type: 'vault', secret: digits, pA, pB, tries: {}, timer });
+    io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🔐 **CYBER VAULT 1v1:** 🔴 **${pA.username}** vs 🔵 **${pB.username}**! Crack the 4-digit PIN (+150🪙)!`, _serverId: srvId });
+    return io.to(srvId).emit('pyArcadeSync', { type: 'vault', pA: pA.username, pB: pB.username, log: 'Enter 4-digit PIN!', _serverId: srvId });
+  }
+  const timer = setTimeout(() => endArcade(srvId), 18000);
+  if (cmd === '!cricket') { const ball = ['⚡ Fast Yorker','🔥 Bouncer','🎯 Full Toss','🌀 Spin Googly'][Math.floor(Math.random()*4)]; liveArcade.set(srvId, { type: 'cricket', ball, batted: new Set(), timer }); io.to(srvId).emit('pyArcadeSync', { type: 'cricket', ball, _serverId: srvId }); }
+  else if (cmd === '!dragon') { liveArcade.set(srvId, { type: 'dragon', winners: [], timer }); io.to(srvId).emit('pyArcadeSync', { type: 'hatch', _serverId: srvId }); }
+  else if (cmd === '!russian') { liveArcade.set(srvId, { type: 'russian', chamber: 1, bullet: Math.floor(Math.random()*6)+1, timer }); io.to(srvId).emit('pyArcadeSync', { type: 'roulette', chamber: 1, _serverId: srvId }); }
+  else if (cmd === '!ufoshield') { liveArcade.set(srvId, { type: 'ufoshield', safe: ['LEFT','CENTER','RIGHT'][Math.floor(Math.random()*3)], timer }); io.to(srvId).emit('pyArcadeSync', { type: 'ufoshield', _serverId: srvId }); }
+  else if (cmd === '!ninjacatch') { liveArcade.set(srvId, { type: 'ninjacatch', spot: Math.floor(Math.random()*4)+1, timer }); io.to(srvId).emit('pyArcadeSync', { type: 'ninjacatch', _serverId: srvId }); }
+  else if (cmd === '!colorflash') { const target = ['RED','BLUE','GREEN','YELLOW'][Math.floor(Math.random()*4)]; liveArcade.set(srvId, { type: 'colorflash', target, timer }); io.to(srvId).emit('pyArcadeSync', { type: 'colorflash', target, _serverId: srvId }); }
+}
+
+// ============================================================================
+// 🎮 PIECE 5B: ARCADE TAP & CHAT LISTENERS
+// ============================================================================
+io.on('connection', (socket) => {
+  socket.on('pyArcadeTap', ({ action, value }) => {
+    const srvId = socket.activeServerId, sender = socket.username || 'Player', st = srvId ? liveArcade.get(srvId) : null;
+    if (!srvId || !st) return;
+    if (action === 'vaultGuess' && st.type === 'vault' && /^\d{4}$/.test(String(value || '')) && (socket.id === st.pA.id || socket.id === st.pB.id)) {
+      socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', String(value)] });
+    } else if (action === 'cricketShot' && st.type === 'cricket' && !st.batted.has(sender)) {
+      st.batted.add(sender);
+      const out = (value === '6' && st.ball.includes('Yorker')) || (value === '4' && st.ball.includes('Bouncer'));
+      const pts = value === '6' ? 120 : (value === '4' ? 80 : 30);
+      if (!out && typeof addCoins === 'function') addCoins(sender, pts);
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: out ? `🏏💥 **BOWLED!** **${sender}** got OUT!` : `🏏🔥 **${sender}** hit **${String(value).toUpperCase()}** (+${pts}🪙)!`, _serverId: srvId });
+    } else if (action === 'hatchEgg' && st.type === 'dragon' && !st.winners.includes(sender)) {
+      st.winners.push(sender); const r = st.winners.length, p = r === 1 ? 150 : (r === 2 ? 100 : 50);
+      if (typeof addCoins === 'function') addCoins(sender, p);
+      if (r >= 3) { const w = [...st.winners]; endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🐉🏆 **EGG HATCHED!** 🥇${w.at(0)} | 🥈${w.at(1)} | 🥉${w.at(2)}`, _serverId: srvId }); }
+      else io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🥚 **#${r}:** **${sender}** (+${p}🪙)!`, _serverId: srvId });
+    } else if (action === 'pullTrigger' && st.type === 'russian') {
+      if (st.chamber === st.bullet) { endArcade(srvId); if (typeof addCoins === 'function') addCoins(sender, -80); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `💥🔫 **SPLAT!** **${sender}** hit the dart (-80🪙)!`, _serverId: srvId }); }
+      else { if (typeof addCoins === 'function') addCoins(sender, 80); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `😮‍💨 Safe #${st.chamber}/6! **${sender}** (+80🪙)!`, _serverId: srvId }); st.chamber++; io.to(srvId).emit('pyArcadeSync', { type: 'roulette', chamber: st.chamber, _serverId: srvId }); }
+    } else if (action === 'ufoPick' && st.type === 'ufoshield') {
+      endArcade(srvId); const ok = String(value) === st.safe;
+      if (ok && typeof addCoins === 'function') addCoins(sender, 100);
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: ok ? `🛸🛡️ **${sender}** blocked UFO on **${st.safe}** (+100🪙)!` : `🛸💥 **ZAPPED!** Safe shield was **${st.safe}**!`, _serverId: srvId });
+    } else if (action === 'ninjaPick' && st.type === 'ninjacatch') {
+      endArcade(srvId); const ok = Number(value) === st.spot;
+      if (ok && typeof addCoins === 'function') addCoins(sender, 120);
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: ok ? `🥷🌟 **${sender}** found Shuriken in Crate #${st.spot} (+120🪙)!` : `💨 Smoke! Shuriken was in Crate **#${st.spot}**!`, _serverId: srvId });
+    } else if (action === 'colorPick' && st.type === 'colorflash') {
+      endArcade(srvId); const ok = String(value) === st.target;
+      if (ok && typeof addCoins === 'function') addCoins(sender, 100);
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: ok ? `🎨⚡ **${sender}** tapped **${st.target}** (+100🪙)!` : `🤡 Wrong color! Target was **${st.target}**!`, _serverId: srvId });
+    }
+  });
+
+  socket.on('chatMessage', (payload) => {
+    const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
+    const srvId = socket.activeServerId;
+    if (!srvId || typeof raw !== 'string') return;
+    const clean = raw.trim(), low = clean.toLowerCase(), sender = socket.username || (payload && payload.username) || 'Player';
+    if (['!emojiseq','!animeguess','!vault','!cricket','!dragon','!russian','!ufoshield','!ninjacatch','!colorflash','!slots2','!wheel'].includes(low)) return launchArcade(srvId, low, socket);
+    const st = liveArcade.get(srvId);
+    if (!st) return;
+    if (st.type === 'emojiseq' && clean.replace(/\s+/g, '') === st.answer && !st.winners.includes(sender)) {
+      st.winners.push(sender); const r = st.winners.length, p = r === 1 ? 150 : (r === 2 ? 100 : 50);
+      if (typeof addCoins === 'function') addCoins(sender, p);
+      if (r >= 3) { const w = [...st.winners]; endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🏆🎯 **5-EMOJI PODIUM!**\n🥇${w.at(0)} (+150🪙)\n🥈${w.at(1)} (+100🪙)\n🥉${w.at(2)} (+50🪙)`, _serverId: srvId }); }
+      else io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⚡ **#${r}:** **${sender}** (+${p}🪙)! (${3 - r} spots left!)`, _serverId: srvId });
+    } else if (st.type === 'animeguess' && st.answers.some(a => low === a || low.includes(a))) {
+      endArcade(srvId); if (typeof addCoins === 'function') addCoins(sender, 100);
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🌸🎉 **${sender}** guessed **${st.answers.at(0).toUpperCase()}** (+100🪙)!`, _serverId: srvId });
+    } else if (st.type === 'vault' && /^\d{4}$/.test(clean) && (socket.id === st.pA.id || socket.id === st.pB.id)) {
+      st.tries[sender] = (st.tries[sender] || 0) + 1;
+      if (clean === st.secret) {
+        endArcade(srvId); if (typeof addCoins === 'function') addCoins(sender, 150);
+        runInServerRoom(srvId, () => { if (socket.id === st.pA.id) gameData.scores.teamA++; else gameData.scores.teamB++; recordWin(`${sender} (PIN ${st.secret} in ${st.tries[sender]} tries!)`, '🔐', sender, '🔐 Master Hacker'); io.to(srvId).emit('syncGame', gameData); });
+      } else {
+        let ex = 0, mis = 0, b = '';
+        for (let i = 0; i < 4; i++) { if (clean[i] === st.secret[i]) { ex++; b += '🟩'; } else if (st.secret.includes(clean[i])) { mis++; b += '🟨'; } else b += '⬛'; }
+        const line = `${sender} [${clean}]: ${b} (${ex} Exact, ${mis} Spot)`;
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🔍 **${line}**`, _serverId: srvId });
+        io.to(srvId).emit('pyArcadeSync', { type: 'vault', pA: st.pA.username, pB: st.pB.username, log: line, _serverId: srvId });
+      }
+    }
+  });
+});
+
+// ============================================================================
+// 🖥️ CYBER-LAB NEOFETCH & SAFE TERMUX STORAGE OPTIMIZER API
+// ============================================================================
+const os = require('os');
+const { execSync } = require('child_process');
+
+app.get('/api/cyber-neofetch', (req, res) => {
+  let diskFree = '27G', diskTotal = '128G', diskPct = '78%';
+  try {
+    const dfOut = execSync("df -h /data/data/com.termux/files/home | tail -n 1", { timeout: 2000 }).toString().trim().split(/\s+/);
+    if (dfOut.length >= 5) { diskTotal = dfOut; diskFree = dfOut; diskPct = dfOut; }
+  } catch (e) {}
+
+  let songCount = 0;
+  try { songCount = fs.readdirSync(path.join(__dirname, 'public', 'songs')).length; } catch (e) {}
+
+  res.json({
+    os: `${os.type()} ${os.release()} (${os.arch()}) - Termux Android`,
+    host: os.hostname(),
+    node: process.version,
+    uptimeMins: Math.floor(process.uptime() / 60),
+    ramUsedMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+    ramTotalMB: Math.round(os.totalmem() / 1024 / 1024),
+    cpuCores: os.cpus().length,
+    diskFree,
+    diskTotal,
+    diskPct,
+    songCount
+  });
+});
+
+app.post('/api/cyber-optimize', (req, res) => {
+  const getFreeKB = () => {
+    try {
+      const out = execSync("df -k /data/data/com.termux/files/home | tail -n 1", { timeout: 2000 }).toString().trim().split(/\s+/);
+      return parseInt(out || '0', 10);
+    } catch (e) { return 0; }
+  };
+
+  const beforeKB = getFreeKB();
+  const cleaned = [];
+
+  // 1. Remove temporary python helper scripts & backup logs in project root (safe: never touches .js, .html, .json, or songs/)
+  try {
+    for (const f of fs.readdirSync(__dirname)) {
+      if (/^(p1|m1|m8|s1_clean|fix_.*|part.*|add_.*|update_.*|polish_.*|install_.*|lock_.*|merge_.*|doctor_.*|auto_rejoin_.*|sammu_doctor)\.py$/.test(f) || f.endsWith('.log') || f.endsWith('.bak')) {
+        fs.unlinkSync(path.join(__dirname, f));
+        cleaned.push(`Removed temp file: ${f}`);
+      }
+    }
+  } catch (e) {}
+
+  // 2. Clear npm, pip & /tmp caches safely
+  try { execSync('npm cache clean --force 2>/dev/null', { timeout: 5000 }); cleaned.push('Cleared npm cache'); } catch (e) {}
+  try { execSync('rm -rf ~/.cache/pip/* /data/data/com.termux/files/usr/tmp/* 2>/dev/null', { timeout: 3000 }); cleaned.push('Cleared pip & Termux /tmp cache'); } catch (e) {}
+  try { execSync('git gc --prune=now 2>/dev/null', { cwd: __dirname, timeout: 6000 }); cleaned.push('Compressed Git object storage'); } catch (e) {}
+
+  // 3. Trigger V8 garbage collection if exposed
+  if (global.gc) { global.gc(); cleaned.push('Ran V8 RAM garbage collection'); }
+
+  const afterKB = getFreeKB();
+  const freedMB = Math.max(0, ((afterKB - beforeKB) / 1024)).toFixed(2);
+  let freeHuman = '27G';
+  try {
+    const out = execSync("df -h /data/data/com.termux/files/home | tail -n 1", { timeout: 2000 }).toString().trim().split(/\s+/);
+    if (out.length >= 4) freeHuman = out;
+  } catch (e) {}
+
+  res.json({ ok: true, cleaned, freedMB, freeHuman, ramMB: Math.round(process.memoryUsage().rss / 1024 / 1024) });
+});
+
+// ============================================================================
+// 🔥 PIECE 6: 6 MORE ARCADE GAMES (39-44: MEMORY, LUCKY 100, VIPER, MINES, SPRINT, FLIP)
+// ============================================================================
+const SPRINT_PHRASES = [
+  "dattebayo believe it", "bankai tensa zangetsu", "domain expansion malevolent shrine",
+  "gear five joyboy", "plus ultra smash", "arise shadow monarch",
+  "apna time aayega", "system hang kar denge", "king of the pirates"
+];
+
+io.on('connection', (socket) => {
+  socket.on('pyArcadeTap', ({ action, value }) => {
+    const srvId = socket.activeServerId, sender = socket.username || 'Player', st = srvId ? liveArcade.get(srvId) : null;
+    if (!srvId || !st) return;
+
+    if (action === 'viperPick' && st.type === 'viperbox') {
+      endArcade(srvId);
+      const hitSnake = Number(value) === st.snake;
+      if (typeof addCoins === 'function') addCoins(sender, hitSnake ? -60 : 120);
+      io.to(srvId).emit('message', {
+        username: "Sammu's Bot",
+        text: hitSnake ? `🐍💥 **CHOMP!** **${sender}** opened Box #${value} and got bitten by the Cobra (-60🪙)!` : `💎✨ **${sender}** opened Box #${value} and found **+120🪙**! (Cobra was in #${st.snake})`,
+        _serverId: srvId
+      });
+    } else if (action === 'minePick' && st.type === 'mines9') {
+      const idx = Number(value);
+      if (st.opened.has(idx)) return;
+      st.opened.add(idx);
+      if (st.mines.includes(idx)) {
+        endArcade(srvId);
+        if (typeof addCoins === 'function') addCoins(sender, -70);
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🧨💥 **BOOM!** **${sender}** stepped on Mine #${idx + 1} (-70🪙)!`, _serverId: srvId });
+      } else {
+        if (typeof addCoins === 'function') addCoins(sender, 40);
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🍀 **${sender}** cleared Tile #${idx + 1} safely (**+40🪙**)!`, _serverId: srvId });
+        if (st.opened.size >= 7) {
+          endArcade(srvId);
+          io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🏆 All 7 safe tiles cleared!`, _serverId: srvId });
+        } else {
+          io.to(srvId).emit('pyArcadeSync', { type: 'mines9', opened: Array.from(st.opened), _serverId: srvId });
+        }
+      }
+    }
+  });
+
+  socket.on('chatMessage', (payload) => {
+    const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
+    const srvId = socket.activeServerId;
+    if (!srvId || typeof raw !== 'string') return;
+    const clean = raw.trim(), low = clean.toLowerCase(), sender = socket.username || (payload && payload.username) || 'Player';
+
+    if (low === '!flipcoin') {
+      const win = Math.random() < 0.5;
+      if (typeof addCoins === 'function') addCoins(sender, win ? 100 : -50);
+      return io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🪙 **${sender}** flipped a coin -> **${win ? 'HEADS (+100🪙)!' : 'TAILS (-50🪙)!'}**`, _serverId: srvId });
+    }
+
+    if (['!memseq', '!lucky100', '!viperbox', '!mines9', '!typesprint'].includes(low)) {
+      if (liveArcade.has(srvId)) return;
+      if (low === '!memseq') {
+        const code = Array.from({ length: 5 }, () => ['🔥','⚡','💎','👑','🐉','🎯'][Math.floor(Math.random() * 6)]).join('');
+        const timer = setTimeout(() => { endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⏰ Memory time up! Code was **${code}**`, _serverId: srvId }); }, 25000);
+        liveArcade.set(srvId, { type: 'memseq', answer: code, hidden: false, timer });
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🧠 **MEMORY FLASH!** Memorize this 5-emoji code in **4 seconds**:\n👉 **${code}**`, _serverId: srvId });
+        setTimeout(() => {
+          const cur = liveArcade.get(srvId);
+          if (cur && cur.type === 'memseq') {
+            cur.hidden = true;
+            io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🙈 **HIDDEN!** Type the exact 5-emoji sequence from memory now (+150🪙)!`, _serverId: srvId });
+          }
+        }, 4000);
+      } else if (low === '!lucky100') {
+        const secret = Math.floor(Math.random() * 100) + 1;
+        const guesses = new Map();
+        const timer = setTimeout(() => {
+          endArcade(srvId);
+          const top = Array.from(guesses.entries()).map(([u, n]) => ({ u, n, d: Math.abs(n - secret) })).sort((a, b) => a.d - b.d).slice(0, 3);
+          if (!top.length) return io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🎲 Secret number was **${secret}**! Nobody guessed.`, _serverId: srvId });
+          const prizes = new Array(150, 100, 50), medals = ['🥇', '🥈', '🥉'];
+          const lines = top.map((x, i) => { if (typeof addCoins === 'function') addCoins(x.u, prizes[i]); return `${medals[i]} **${x.u}** (${x.n}, off by ${x.d}) +${prizes[i]}🪙`; });
+          io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🎲🏆 **LUCKY NUMBER WAS ${secret}!**\n${lines.join('\n')}`, _serverId: srvId });
+        }, 12000);
+        liveArcade.set(srvId, { type: 'lucky100', secret, guesses, timer });
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🎲 **LUCKY 1–100!** Type any number from **1 to 100** in chat (12s)! Top 3 closest win **🥇150🪙 | 🥈100🪙 | 🥉50🪙**!`, _serverId: srvId });
+      } else if (low === '!viperbox') {
+        const timer = setTimeout(() => endArcade(srvId), 15000);
+        liveArcade.set(srvId, { type: 'viperbox', snake: Math.floor(Math.random() * 4) + 1, timer });
+        io.to(srvId).emit('pyArcadeSync', { type: 'viperbox', _serverId: srvId });
+      } else if (low === '!mines9') {
+        const mines = [0,1,2,3,4,5,6,7,8].sort(() => Math.random() - 0.5).slice(0, 2);
+        const timer = setTimeout(() => endArcade(srvId), 22000);
+        liveArcade.set(srvId, { type: 'mines9', mines, opened: new Set(), timer });
+        io.to(srvId).emit('pyArcadeSync', { type: 'mines9', opened: [], _serverId: srvId });
+      } else if (low === '!typesprint') {
+        const phrase = SPRINT_PHRASES[Math.floor(Math.random() * SPRINT_PHRASES.length)];
+        const timer = setTimeout(() => { endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⏰ Typing Sprint ended!`, _serverId: srvId }); }, 20000);
+        liveArcade.set(srvId, { type: 'typesprint', answer: phrase, timer });
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⚡⌨️ **TYPING SPRINT!** Type this exact phrase first (+120🪙):\n👉 **${phrase}**`, _serverId: srvId });
+      }
+      return;
+    }
+
+    const st = liveArcade.get(srvId);
+    if (!st) return;
+    if (st.type === 'memseq' && st.hidden && clean.replace(/\s+/g, '') === st.answer) {
+      endArcade(srvId);
+      if (typeof addCoins === 'function') addCoins(sender, 150);
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🧠🔥 **${sender}** memorized **${st.answer}** and won **+150🪙**!`, _serverId: srvId });
+    } else if (st.type === 'lucky100' && /^\d{1,3}$/.test(clean)) {
+      const n = Number(clean);
+      if (n >= 1 && n <= 100 && !st.guesses.has(sender)) st.guesses.set(sender, n);
+    } else if (st.type === 'typesprint' && low === st.answer) {
+      endArcade(srvId);
+      if (typeof addCoins === 'function') addCoins(sender, 120);
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⚡🏆 **${sender}** typed it first and won **+120🪙**!`, _serverId: srvId });
+    }
+  });
+});
+
+
+// ============================================================================
+// 🧠 PIECE 7A: PSYCHOLOGICAL & BLUFF GAMES TAP HANDLERS (45-50)
+// ============================================================================
+io.on('connection', (socket) => {
+  socket.on('pyArcadeTap', ({ action, value }) => {
+    const srvId = socket.activeServerId, sender = socket.username || 'Player', st = srvId ? liveArcade.get(srvId) : null;
+    if (!srvId || !st) return;
+
+    if (action === 'sosPick' && st.type === 'splitorsteal') {
+      if (socket.id !== st.pA.id && socket.id !== st.pB.id) return;
+      st.choices[socket.id] = String(value);
+      socket.emit('message', { username: "Sammu's Bot", text: `🤫 You locked in **${value}**! Waiting for opponent...`, _serverId: srvId });
+      if (st.choices[st.pA.id] && st.choices[st.pB.id]) {
+        const cA = st.choices[st.pA.id], cB = st.choices[st.pB.id];
+        endArcade(srvId);
+        let resMsg = '';
+        if (cA === 'SPLIT' && cB === 'SPLIT') {
+          if (typeof addCoins === 'function') { addCoins(st.pA.username, 150); addCoins(st.pB.username, 150); }
+          resMsg = `🤝🤝 **BOTH SPLIT!** **${st.pA.username}** & **${st.pB.username}** each win **+150🪙**!`;
+        } else if (cA === 'STEAL' && cB === 'SPLIT') {
+          if (typeof addCoins === 'function') addCoins(st.pA.username, 300);
+          resMsg = `🗡️💔 **BETRAYAL!** **${st.pA.username}** STOLE all **+300🪙** while **${st.pB.username}** chose Split!`;
+        } else if (cA === 'SPLIT' && cB === 'STEAL') {
+          if (typeof addCoins === 'function') addCoins(st.pB.username, 300);
+          resMsg = `🗡️💔 **BETRAYAL!** **${st.pB.username}** STOLE all **+300🪙** while **${st.pA.username}** chose Split!`;
+        } else {
+          resMsg = `💥🤡 **DOUBLE GREED!** Both **${st.pA.username}** & **${st.pB.username}** chose STEAL — **0🪙**!`;
+        }
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: resMsg, _serverId: srvId });
+      }
+    } else if (action === 'auctionBid' && st.type === 'auction') {
+      const bid = Math.max(0, Math.min(1000, parseInt(value, 10) || 0));
+      st.bids.set(sender, bid);
+      socket.emit('message', { username: "Sammu's Bot", text: `🔨 Your secret bid of **${bid}🪙** is locked!`, _serverId: srvId });
+    } else if (action === 'squidRun' && st.type === 'squidlight') {
+      if (st.dead.has(sender)) return;
+      if (!st.green) {
+        st.dead.add(sender);
+        if (typeof addCoins === 'function') addCoins(sender, -40);
+        return io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🔴💥 **CAUGHT MOVING!** **${sender}** moved on RED LIGHT (-40🪙)!`, _serverId: srvId });
+      }
+      const dist = (st.pos.get(sender) || 0) + 15;
+      st.pos.set(sender, dist);
+      if (dist >= 100) {
+        endArcade(srvId);
+        if (typeof addCoins === 'function') addCoins(sender, 200);
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🏁🏆 **${sender}** crossed **100m** first and won **+200🪙**!`, _serverId: srvId });
+      } else {
+        socket.emit('pyArcadeSync', { type: 'squidlight', green: st.green, dist, _serverId: srvId });
+      }
+    } else if (action === 'sabotageAct' && st.type === 'sabotage' && socket.id === st.target.id) {
+      endArcade(srvId);
+      const choice = String(value);
+      const victim = choice === 'PULL' ? st.target : st.passer;
+      const winner = choice === 'PULL' ? st.passer : st.target;
+      if (st.loaded) {
+        if (typeof addCoins === 'function') { addCoins(victim.username, -80); addCoins(winner.username, 160); }
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `💥🔫 **IT WAS LOADED!** **${winner.username}** wins **+160🪙**!`, _serverId: srvId });
+      } else {
+        if (typeof addCoins === 'function') { addCoins(victim.username, 160); addCoins(winner.username, -50); }
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `😮‍💨 *CLICK!* **IT WAS EMPTY!** **${victim.username}** survived and won **+160🪙**!`, _serverId: srvId });
+      }
+    } else if (action === 'liarAction' && st.type === 'liarsdice') {
+      if (value === 'CALL') {
+        endArcade(srvId);
+        const total = st.allDice.filter(d => d === st.bidFace).length;
+        const winner = total < st.bidQty ? sender : st.lastBidder;
+        if (typeof addCoins === 'function') addCoins(winner, 160);
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🚨🎲 **LIAR CALLED BY ${sender}!** Bid: **${st.bidQty}× [${st.bidFace}]** | Actual: **${total}** -> 🏆 **${winner}** (+160🪙)!`, _serverId: srvId });
+      } else if (value === 'RAISE') {
+        st.bidQty++; st.lastBidder = sender;
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🎲 **${sender}** raised bid to **${st.bidQty}× [${st.bidFace}]**!`, _serverId: srvId });
+        io.to(srvId).emit('pyArcadeSync', { type: 'liarsdice', bidQty: st.bidQty, bidFace: st.bidFace, lastBidder: sender, _serverId: srvId });
+      }
+    } else if (action === 'virusShake' && st.type === 'virus') {
+      const targetName = String(value);
+      if (targetName === sender || st.shaken.has(sender)) return;
+      st.shaken.add(sender);
+      if (targetName === st.patientZero || st.infected.has(targetName)) st.infected.add(sender);
+      else if (typeof addCoins === 'function') addCoins(sender, 80);
+      socket.emit('message', { username: "Sammu's Bot", text: `🤝 Shook hands with **${targetName}**! Wait for lab scan...`, _serverId: srvId });
+    }
+  });
+});
+
+// ============================================================================
+// 🧠 PIECE 7B: PSYCHOLOGICAL & BLUFF GAMES STARTERS (45-50)
+// ============================================================================
+io.on('connection', (socket) => {
+  socket.on('chatMessage', (payload) => {
+    const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
+    const srvId = socket.activeServerId;
+    if (!srvId || typeof raw !== 'string') return;
+    const low = raw.trim().toLowerCase();
+    if (!['!splitorsteal', '!auction', '!squidlight', '!sabotage', '!liarsdice', '!virus'].includes(low)) return;
+    if (liveArcade.has(srvId)) return;
+
+    const ready = getReadyFighters(srvId);
+    const pA = ready.find(p => p.id === socket.id) || ready.at(0) || { id: socket.id, username: socket.username || 'Player 1' };
+    const pB = ready.find(p => p.id !== pA.id) || ready.at(1) || null;
+
+    if (low === '!splitorsteal') {
+      if (!pB) return socket.emit('message', { username: "Sammu's Bot", text: '⚠️ Need 2 Ready players for Split or Steal!', _serverId: srvId });
+      const timer = setTimeout(() => { endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `⏰ Split or Steal timed out!`, _serverId: srvId }); }, 20000);
+      liveArcade.set(srvId, { type: 'splitorsteal', pA, pB, choices: {}, timer });
+      io.to(srvId).emit('message', { username: "Sammu's Bot", text: `💰🗡️ **SPLIT OR STEAL (300🪙):** 🔴 **${pA.username}** vs 🔵 **${pB.username}**! Choose secretly!`, _serverId: srvId });
+      io.to(srvId).emit('pyArcadeSync', { type: 'splitorsteal', pA: pA.username, pB: pB.username, _serverId: srvId });
+    } else if (low === '!auction') {
+      const trueValue = (Math.floor(Math.random() * 4) + 1) * 120;
+      const bids = new Map();
+      const timer = setTimeout(() => {
+        endArcade(srvId);
+        const sorted = Array.from(bids.entries()).sort((a, b) => b.at(1) - a.at(1));
+        if (!sorted.length) return io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🔨 Auction closed with no bids!`, _serverId: srvId });
+        const winUser = sorted.at(0).at(0), topBid = sorted.at(0).at(1), profit = trueValue - topBid;
+        if (typeof addCoins === 'function') addCoins(winUser, profit);
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🔨📦 **SOLD!** **${winUser}** bid **${topBid}🪙** — Chest held **${trueValue}🪙** (Net: **${profit >= 0 ? '+' + profit : profit}🪙**)!`, _serverId: srvId });
+      }, 15000);
+      liveArcade.set(srvId, { type: 'auction', bids, timer });
+      io.to(srvId).emit('pyArcadeSync', { type: 'auction', _serverId: srvId });
+    } else if (low === '!squidlight') {
+      const st = { type: 'squidlight', green: true, pos: new Map(), dead: new Set(), timer: null, flipper: null };
+      st.flipper = setInterval(() => {
+        if (!liveArcade.has(srvId)) return clearInterval(st.flipper);
+        st.green = !st.green;
+        io.to(srvId).emit('pyArcadeSync', { type: 'squidlight', green: st.green, _serverId: srvId });
+      }, 2400);
+      st.timer = setTimeout(() => { clearInterval(st.flipper); endArcade(srvId); io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🛑 Red Light, Green Light ended!`, _serverId: srvId }); }, 22000);
+      liveArcade.set(srvId, st);
+      io.to(srvId).emit('pyArcadeSync', { type: 'squidlight', green: true, dist: 0, _serverId: srvId });
+    } else if (low === '!sabotage') {
+      if (!pB) return socket.emit('message', { username: "Sammu's Bot", text: '⚠️ Need 2 Ready players for Sabotage!', _serverId: srvId });
+      const loaded = Math.random() < 0.5;
+      const timer = setTimeout(() => endArcade(srvId), 18000);
+      liveArcade.set(srvId, { type: 'sabotage', passer: pA, target: pB, loaded, timer });
+      io.to(pA.id).emit('message', { username: "Sammu's Bot", text: `🤫 **[SECRET INTEL]:** Chamber passed to **${pB.username}** is **${loaded ? 'LOADED 💥' : 'EMPTY 😮‍💨'}**!`, _serverId: srvId });
+      io.to(srvId).emit('pyArcadeSync', { type: 'sabotage', passer: pA.username, target: pB.username, _serverId: srvId });
+    } else if (low === '!liarsdice') {
+      const allDice = [], bidFace = Math.floor(Math.random() * 6) + 1;
+      const timer = setTimeout(() => endArcade(srvId), 25000);
+      liveArcade.set(srvId, { type: 'liarsdice', allDice, bidQty: 2, bidFace, lastBidder: pA.username, timer });
+      ready.forEach(p => {
+        const myDice = Array.from({ length: 3 }, () => Math.floor(Math.random() * 6) + 1);
+        allDice.push(...myDice);
+        io.to(p.id).emit('pyArcadeSync', { type: 'liarsdice', myDice, bidQty: 2, bidFace, lastBidder: pA.username, _serverId: srvId });
+      });
+    } else if (low === '!virus') {
+      if (ready.length < 2) return;
+      const pz = ready[Math.floor(Math.random() * ready.length)].username;
+      const infected = new Set([pz]);
+      const timer = setTimeout(() => {
+        endArcade(srvId);
+        infected.forEach(u => { if (typeof addCoins === 'function') addCoins(u, -100); });
+        io.to(srvId).emit('message', { username: "Sammu's Bot", text: `☣️🧪 **LAB SCAN!** Patient Zero: **${pz}**! Infected (**${Array.from(infected).join(', ')}**) lost **-100🪙**!`, _serverId: srvId });
+      }, 15000);
+      liveArcade.set(srvId, { type: 'virus', patientZero: pz, infected, shaken: new Set(), timer });
+      ready.forEach(p => {
+        io.to(p.id).emit('pyArcadeSync', { type: 'virus', isInfected: p.username === pz, players: ready.map(x => x.username).filter(u => u !== p.username), _serverId: srvId });
+      });
+    }
+  });
+});
