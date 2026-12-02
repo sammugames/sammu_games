@@ -3617,7 +3617,7 @@ io.on('connection', (socket) => {
   socket.on('registerCreatorDevice', (devId) => {
     if (!devId) return;
     socket.deviceId = String(devId);
-    socket.emit('creatorDeviceStatus', isCreatorDevice(socket));
+    socket.emit('creatorDeviceStatus', Boolean(socket.isPinUnlocked));
   });
   socket.prependListener('chatMessage', (payload) => {
     const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
@@ -4229,6 +4229,243 @@ io.on('connection', (socket) => {
       ready.forEach(p => {
         io.to(p.id).emit('pyArcadeSync', { type: 'virus', isInfected: p.username === pz, players: ready.map(x => x.username).filter(u => u !== p.username), _serverId: srvId });
       });
+    }
+  });
+});
+
+
+// ============================================================================
+// 🔐 STRICT PIN-ONLY HOST ADMIN PANEL LOCK (#universalbrother)
+// ============================================================================
+io.on('connection', (socket) => {
+  socket.isPinUnlocked = false;
+
+  socket.prependListener('chatMessage', (payload) => {
+    const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
+    if (typeof raw === 'string' && raw.trim() === ADMIN_SECRET_KEY) {
+      socket.isPinUnlocked = true;
+      socket.isServerHost = true;
+      socket.emit('pinHostUnlocked', true);
+      socket.emit('initRole', { isHost: true, gameData });
+    }
+  });
+});
+
+// ============================================================================
+// 🏙️ SAMMU CITY MMO REAL-TIME SERVER HUB (PYTHON ENGINE + 20HZ MULTIPLAYER)
+// ============================================================================
+const cityOnline = new Map(); // socket.id -> { id, username, avatar, gang, x, y, hp, maxHp, bubble, bubbleUntil }
+let cityWorldEvent = null;
+
+function runCityPy(payloadObj, cb) {
+  execFile('python', ['sammu_city_engine.py', JSON.stringify(payloadObj)], { cwd: __dirname, timeout: 4000 }, (err, stdout) => {
+    if (err || !stdout) return cb && cb({ ok: false, msg: 'City engine busy' });
+    try { cb && cb(JSON.parse(stdout.trim())); } catch (e) { cb && cb({ ok: false, msg: 'Parse error' }); }
+  });
+}
+
+setInterval(() => {
+  if (cityOnline.size === 0) return;
+  const now = Date.now();
+  const list = Array.from(cityOnline.values()).map(p => ({
+    ...p,
+    bubble: (p.bubble && p.bubbleUntil > now) ? p.bubble : ''
+  }));
+  io.to('sammu_city_world').emit('city:state', { players: list, event: cityWorldEvent });
+}, 60);
+
+// Spawn a dynamic Python City Heist / Supply Drop every 45 seconds when players are in Sammu City
+setInterval(() => {
+  if (cityOnline.size === 0 || cityWorldEvent) return;
+  runCityPy({ action: 'worldEvent', username: 'System' }, (res) => {
+    if (res && res.ok && res.event) {
+      cityWorldEvent = res.event;
+      io.to('sammu_city_world').emit('city:chatMsg', { username: '🏙️ CITY ALERT', text: res.event.title, color: '#facc15' });
+      setTimeout(() => { cityWorldEvent = null; }, 30000);
+    }
+  });
+}, 45000);
+
+io.on('connection', (socket) => {
+  socket.on('city:join', ({ username, avatar, deviceId }) => {
+    const uname = String(username || socket.username || 'Citizen').trim().slice(0, 18);
+    socket.username = uname;
+    if (deviceId) socket.deviceId = String(deviceId);
+    const isCreator = isCreatorDevice(socket);
+
+    socket.join('sammu_city_world');
+    runCityPy({ action: 'init', username: uname, isCreator }, (res) => {
+      const pData = (res && res.player) || { avatar: isCreator ? 'mahavishnu' : 'citizen_biker', gang: null, maxHp: isCreator ? 250 : 100 };
+      const chosenAv = (avatar && (avatar !== 'mahavishnu' || isCreator)) ? avatar : pData.avatar;
+      const maxHp = chosenAv === 'mahavishnu' ? 250 : (chosenAv === 'moon_medic' ? 130 : 115);
+
+      cityOnline.set(socket.id, {
+        id: socket.id,
+        username: uname,
+        avatar: chosenAv,
+        gang: pData.gang || null,
+        x: 380 + Math.floor(Math.random() * 140),
+        y: 320 + Math.floor(Math.random() * 120),
+        hp: maxHp,
+        maxHp,
+        isCreator,
+        bubble: '',
+        bubbleUntil: 0
+      });
+
+      const coins = (typeof getCoins === 'function') ? getCoins(uname) : 500;
+      if (res && res.player && res.player.avatar) applyCityAvatarToSocket(socket, res.player.avatar);
+      socket.emit('city:initData', { ...res, isCreator, coins, selfId: socket.id });
+      io.to('sammu_city_world').emit('city:chatMsg', { username: '🏙️ Sammu City', text: `${uname} entered Sammu City!`, color: '#38bdf8' });
+    });
+  });
+
+  socket.on('city:move', ({ x, y }) => {
+    const p = cityOnline.get(socket.id);
+    if (!p) return;
+    p.x = Math.max(40, Math.min(1160, Number(x) || p.x));
+    p.y = Math.max(40, Math.min(760, Number(y) || p.y));
+
+    if (cityWorldEvent && Math.hypot(p.x - cityWorldEvent.x, p.y - cityWorldEvent.y) < 55) {
+      const ev = cityWorldEvent;
+      cityWorldEvent = null;
+      if (typeof addCoins === 'function') addCoins(p.username, ev.reward);
+      io.to('sammu_city_world').emit('city:chatMsg', { username: '💰 HEIST CLAIMED', text: `${p.username} secured +${ev.reward}🪙!`, color: '#4ade80' });
+    }
+  });
+
+  socket.on('city:attack', () => {
+    const me = cityOnline.get(socket.id);
+    if (!me) return;
+    const dmg = me.avatar === 'mahavishnu' ? 45 : (me.avatar === 'milly_queen' ? 25 : 20);
+    const range = me.avatar === 'mahavishnu' ? 130 : 85;
+    io.to('sammu_city_world').emit('city:fx', { type: 'slash', x: me.x, y: me.y, avatar: me.avatar });
+
+    for (const [sid, other] of cityOnline.entries()) {
+      if (sid === socket.id) continue;
+      if (me.gang && other.gang && me.gang === other.gang) continue;
+      if (Math.hypot(other.x - me.x, other.y - me.y) <= range) {
+        other.hp = Math.max(0, other.hp - dmg);
+        if (other.hp === 0) {
+          other.hp = other.maxHp;
+          other.x = 420; other.y = 360;
+          if (typeof addCoins === 'function') addCoins(me.username, 60);
+          io.to('sammu_city_world').emit('city:chatMsg', { username: '⚔️ TAKEDOWN', text: `${me.username} eliminated ${other.username} (+60🪙)!`, color: '#f87171' });
+        }
+      }
+    }
+  });
+
+  socket.on('city:ability', () => {
+    const me = cityOnline.get(socket.id);
+    if (!me) return;
+    if (me.avatar === 'moon_medic') {
+      io.to('sammu_city_world').emit('city:fx', { type: 'heal', x: me.x, y: me.y });
+      for (const other of cityOnline.values()) {
+        if ((other.id === me.id || (me.gang && other.gang === me.gang)) && Math.hypot(other.x - me.x, other.y - me.y) <= 180) {
+          other.hp = Math.min(other.maxHp, other.hp + 55);
+        }
+      }
+      io.to('sammu_city_world').emit('city:chatMsg', { username: '🩺 MEDIC PULSE', text: `${me.username} deployed Stethoscope Healing Aura!`, color: '#34d399' });
+    } else if (me.avatar === 'mahavishnu') {
+      io.to('sammu_city_world').emit('city:fx', { type: 'chakra', x: me.x, y: me.y });
+      for (const [sid, other] of cityOnline.entries()) {
+        if (sid === socket.id || (me.gang && other.gang === me.gang)) continue;
+        if (Math.hypot(other.x - me.x, other.y - me.y) <= 210) {
+          other.hp = Math.max(0, other.hp - 85);
+          if (other.hp === 0) {
+            other.hp = other.maxHp; other.x = 420; other.y = 360;
+            if (typeof addCoins === 'function') addCoins(me.username, 80);
+          }
+        }
+      }
+      io.to('sammu_city_world').emit('city:chatMsg', { username: '🔱 DIVINE OP+', text: `${me.username} unleashed Sudarshana Chakra Shockwave!`, color: '#facc15' });
+    } else {
+      io.to('sammu_city_world').emit('city:fx', { type: 'boost', x: me.x, y: me.y });
+    }
+  });
+
+  socket.on('city:action', (payload) => {
+    const me = cityOnline.get(socket.id);
+    if (!me || !payload) return;
+    const isCreator = isCreatorDevice(socket);
+    runCityPy({ ...payload, username: me.username, isCreator }, (res) => {
+      if (!res || !res.ok) {
+        return socket.emit('city:toast', (res && res.msg) || 'Action failed');
+      }
+      if (payload.action === 'setAvatar' && res.player) {
+        me.avatar = res.player.avatar;
+        applyCityAvatarToSocket(socket, res.player.avatar);
+        me.maxHp = res.player.maxHp;
+        me.hp = me.maxHp;
+      } else if (['createGang', 'joinGang', 'leaveGang'].includes(payload.action) && res.player) {
+        me.gang = res.player.gang;
+      } else if (payload.action === 'buyProp' && res.cost) {
+        const curCoins = (typeof getCoins === 'function') ? getCoins(me.username) : 0;
+        if (curCoins < res.cost) return socket.emit('city:toast', `Need ${res.cost}🪙!`);
+        if (typeof addCoins === 'function') addCoins(me.username, -res.cost);
+      } else if (payload.action === 'collect' && res.earned > 0) {
+        if (typeof addCoins === 'function') addCoins(me.username, res.earned);
+        socket.emit('city:toast', `💰 Collected +${res.earned}🪙 (${res.rate}🪙/min)!`);
+      }
+      const coins = (typeof getCoins === 'function') ? getCoins(me.username) : 500;
+      if (res && res.player && res.player.avatar) applyCityAvatarToSocket(socket, res.player.avatar);
+      socket.emit('city:initData', { ...res, isCreator, coins, selfId: socket.id });
+      if (res.msg) socket.emit('city:toast', res.msg);
+    });
+  });
+
+  socket.on('city:chat', (txt) => {
+    const me = cityOnline.get(socket.id);
+    const clean = String(txt || '').trim().slice(0, 110);
+    if (!me || !clean) return;
+    me.bubble = clean;
+    me.bubbleUntil = Date.now() + 5500;
+    io.to('sammu_city_world').emit('city:chatMsg', {
+      username: (me.gang ? `[${me.gang.toUpperCase()}] ` : '') + me.username,
+      text: clean,
+      color: me.avatar === 'mahavishnu' ? '#facc15' : (me.avatar === 'milly_queen' ? '#f472b6' : (me.avatar === 'moon_medic' ? '#34d399' : '#ffffff'))
+    });
+  });
+
+  socket.on('disconnect', () => cityOnline.delete(socket.id));
+});
+
+
+// ============================================================================
+// 🎭 SYNC SAMMU CITY AVATAR INTO MAIN LOBBY CHAT & PLAYER BADGES
+// ============================================================================
+const CITY_AVATAR_ICONS = {
+  mahavishnu: '🔱',
+  milly_queen: '👑',
+  moon_medic: '🩺',
+  citizen_biker: '🏍️',
+  citizen_ninja: '🥷',
+  citizen_hacker: '🕶️'
+};
+
+function applyCityAvatarToSocket(socket, avKey) {
+  const icon = CITY_AVATAR_ICONS[avKey];
+  if (!icon || !socket) return;
+  socket.avatar = icon;
+  socket.cityAvatarKey = avKey;
+  if (typeof sessionMemory !== 'undefined' && sessionMemory[socket.id]) {
+    sessionMemory[socket.id].avatar = icon;
+  }
+  const srvId = socket.activeServerId;
+  if (srvId && srvId !== 'global') {
+    runInServerRoom(srvId, () => {
+      const p = players.find(x => x.id === socket.id || (socket.username && x.username.toLowerCase() === socket.username.toLowerCase()));
+      if (p) p.avatar = icon;
+      io.to(srvId).emit('updatePlayers', players);
+    });
+  }
+}
+
+io.on('connection', (socket) => {
+  socket.prependListener('chatMessage', (payload) => {
+    if (socket.avatar && payload && typeof payload === 'object' && !payload.avatar) {
+      payload.avatar = socket.avatar;
     }
   });
 });

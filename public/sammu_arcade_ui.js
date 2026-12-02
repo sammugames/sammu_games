@@ -173,3 +173,46 @@
     });
   }, 500);
 })();
+
+
+// === STRICT PIN-ONLY HOST ADMIN PANEL VISIBILITY ===
+(function() {
+  if (window._strictPinHostLoaded) return;
+  window._strictPinHostLoaded = true;
+
+  function applyPinHostLock() {
+    const unlocked = Boolean(window._pinHostUnlocked);
+    if (unlocked) document.body.classList.add('pin-host-unlocked');
+    else document.body.classList.remove('pin-host-unlocked');
+
+    // Find any card/box containing "HOST ADMIN PANEL" and lock it unless PIN was typed
+    document.querySelectorAll('div, section, details').forEach(function(box) {
+      const h = box.firstElementChild;
+      if (h && /HOST ADMIN PANEL/i.test(h.textContent || '') && box.id !== 'pyArcadeModal') {
+        if (unlocked) box.style.removeProperty('display');
+        else box.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  setInterval(applyPinHostLock, 400);
+  window.addEventListener('DOMContentLoaded', applyPinHostLock);
+
+  const waitPinSock = setInterval(function() {
+    if (typeof socket === 'undefined' || window._pinSockBound) return;
+    window._pinSockBound = true;
+    clearInterval(waitPinSock);
+
+    // Override any automatic initRole { isHost: true } unless PIN was typed
+    socket.on('initRole', function(d) {
+      if (!window._pinHostUnlocked) {
+        applyPinHostLock();
+      }
+    });
+
+    socket.on('pinHostUnlocked', function(ok) {
+      window._pinHostUnlocked = Boolean(ok);
+      applyPinHostLock();
+    });
+  }, 300);
+})();
