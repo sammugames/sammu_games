@@ -1061,7 +1061,74 @@ app.get(['/', '/index.html'], (req, res, next) => {
     const indexPath = path.join(__dirname, 'index.html');
     fs.readFile(indexPath, 'utf8', (err, html) => {
         if (err) return next();
-        const allWidgets = new Array(MAKEUP_STUDIO_WIDGET, DIDI_PROMO_WIDGET, MASTERCHEF_STUDIO_WIDGET, NEW_ARENAS_WIDGET, PROMAX_VOICE_WIDGET, app.locals.AVATAR_RPG_UI || '').join('\n');
+        const CLEAN_DIRECT_PATCH = `
+<script id="sammuCleanDirectPatch">
+(function() {
+  function applyDirectUiFixes() {
+    // 1. Remove Makeup & Cook buttons permanently
+    document.querySelectorAll('button, a, div[onclick]').forEach(function(el) {
+      if (el.children.length === 0) {
+        var t = (el.textContent || '').trim();
+        var oc = el.getAttribute('onclick') || '';
+        if (/^(💄\s*)?makeup$/i.test(t) || /^(🍕\s*)?cook$/i.test(t) || /openMakeupBtn|openChefBtn/i.test(el.id || '')) {
+          el.remove();
+        }
+      }
+    });
+
+    // 2. Ensure Animate button is placed right beside Meme Studio
+    var memeBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
+      return /meme studio/i.test(b.textContent || '');
+    });
+    if (memeBtn && memeBtn.parentElement && !document.getElementById('btnOpenSammuFlip')) {
+      var animBtn = memeBtn.cloneNode(true);
+      animBtn.id = 'btnOpenSammuFlip';
+      animBtn.removeAttribute('onclick');
+      animBtn.innerHTML = '🎬 Animate';
+      animBtn.style.background = 'linear-gradient(90deg, #00f5d4, #0284c7)';
+      animBtn.style.color = '#052e16';
+      animBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var m = document.getElementById('sfArenaModal');
+        if (m) {
+          m.style.display = 'flex';
+          if (typeof window.sfLoadFrame === 'function') window.sfLoadFrame(0);
+        }
+      };
+      memeBtn.parentElement.insertBefore(animBtn, memeBtn.nextSibling);
+    }
+
+    // 3. Remove the bottom purple bar that opens SammuCity
+    Array.from(document.querySelectorAll('div, button, a')).forEach(function(el) {
+      var st = (el.getAttribute('style') || '').toLowerCase();
+      var oc = (el.getAttribute('onclick') || '').toLowerCase();
+      var txt = (el.textContent || '').trim();
+      if ((st.includes('bottom:0') || st.includes('bottom: 0')) && (oc.includes('sammu-city') || /sammu\s*city|arena/i.test(txt)) && el.offsetHeight > 0 && el.offsetHeight < 80) {
+        el.remove();
+      }
+    });
+
+    // 4. Make SammuVerse button/banner open Sammu City directly (and disable SammuVerse RPG modal)
+    window.openSammuVerseModal = function() {
+      window.open('/sammu-city.html', '_blank');
+    };
+    Array.from(document.querySelectorAll('button, div, a')).forEach(function(el) {
+      if (el.children.length <= 3 && /sammuverse/i.test(el.textContent || '') && !el.closest('#svMusicDock')) {
+        el.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          window.open('/sammu-city.html', '_blank');
+        };
+      }
+    });
+  }
+  window.addEventListener('DOMContentLoaded', applyDirectUiFixes);
+  setInterval(applyDirectUiFixes, 900);
+})();
+</script>
+`;
+        const allWidgets = new Array(CLEAN_DIRECT_PATCH, DIDI_PROMO_WIDGET, NEW_ARENAS_WIDGET, PROMAX_VOICE_WIDGET, app.locals.AVATAR_RPG_UI || '').join('\n');
         res.send(html.replace('</body>', allWidgets + '\n</body>'));
     });
 });
@@ -4127,7 +4194,7 @@ io.on('connection', (socket) => {
 // 🖥️ CYBER-LAB NEOFETCH & SAFE TERMUX STORAGE OPTIMIZER API
 // ============================================================================
 const os = require('os');
-const { execSync } = require('child_process');
+const { execSync, execFile } = require('child_process');
 
 app.get('/api/cyber-neofetch', (req, res) => {
   let diskFree = '27G', diskTotal = '128G', diskPct = '78%';
@@ -4537,6 +4604,12 @@ io.on('connection', (socket) => {
     const isCreator = isCreatorDevice(socket);
 
     socket.join('sammu_city_world');
+    const initAv = (avatar && (avatar !== 'mahavishnu' || isCreator)) ? avatar : (isCreator ? 'mahavishnu' : 'citizen_biker');
+    const initHp = initAv === 'mahavishnu' ? 250 : (initAv === 'moon_medic' ? 130 : 115);
+    cityOnline.set(socket.id, {
+      id: socket.id, username: uname, avatar: initAv, gang: null,
+      x: 420, y: 360, hp: initHp, maxHp: initHp, isCreator, bubble: '', bubbleUntil: 0
+    });
     runCityPy({ action: 'init', username: uname, isCreator }, (res) => {
       const pData = (res && res.player) || { avatar: isCreator ? 'mahavishnu' : 'citizen_biker', gang: null, maxHp: isCreator ? 250 : 100 };
       const chosenAv = (avatar && (avatar !== 'mahavishnu' || isCreator)) ? avatar : pData.avatar;
