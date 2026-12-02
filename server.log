@@ -1,14 +1,3 @@
 📦 Loaded cached AI game banks from disk!
 Sammu Games Running on Port 3000
-(node:2076) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:2076) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
-Prevented Crash: ReferenceError: execFile is not defined
-    at runCityPy (/data/data/com.termux/files/home/sammu_games/server.js:4261:3)
-    at Socket.<anonymous> (/data/data/com.termux/files/home/sammu_games/server.js:4297:5)
-    at Socket.emit (node:events:514:20)
-    at Socket.emitUntyped (/data/data/com.termux/files/home/sammu_games/node_modules/socket.io/dist/typed-events.js:69:22)
-    at /data/data/com.termux/files/home/sammu_games/node_modules/socket.io/dist/socket.js:693:39
-    at process.processTicksAndRejections (node:internal/process/task_queues:85:11)
 ✅ Banks Upgraded! Quiz: 250, Anime: 250, Movies: 250, Songs: 122, Roast: 250, Shayari: 250, Truth: 250, Dare: 250, Riddle: 174, Bluff: 250, Imposter: 250, MultiAnime: 250
-(node:2076) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 chatMessage listeners added to [Socket]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
