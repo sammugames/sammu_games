@@ -3366,7 +3366,7 @@ setInterval(() => {
 
 
 // Injects Avatar & RPG UI at the front of Express before index.html is sent
-function initServerAds initServerAds(app, io) {
+function initServerAds(app, io) {
     const ADS_DB_FILE = path.join(__dirname, 'ads_db.json');
 
     // Keep Milly's & Zoro's servers strictly for their own main promos
