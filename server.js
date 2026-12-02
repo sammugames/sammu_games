@@ -318,7 +318,7 @@ function islandChoose(socket, action) { if (ISLAND_STATE.phase !== 'choose') ret
 // ... more code ...
 
 app.get('/sammu-city.html', (req, res) => {
-  res.type('html').send('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">\n<title>Sammu City MMO</title>\n<style>\n*{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:system-ui,sans-serif}\nhtml,body{width:100%;height:100%;overflow:hidden;background:#070b14;color:#fff}\n#cityCanvas{display:block;width:100vw;height:100vh;touch-action:none}\n@media(orientation:portrait){#portraitWarn{display:flex!important}}\n.pill{background:rgba(15,23,42,.88);border:1px solid #38bdf8;color:#fff;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:900;cursor:pointer}\n</style>\n</head>\n<body>\n<canvas id="cityCanvas"></canvas>\n\n<div id="portraitWarn" style="display:none;position:fixed;inset:0;background:rgba(5,8,18,.96);z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px">\n  <div style="font-size:44px">📱🔄</div><h2 style="color:#facc15;margin:8px 0">Rotate Phone to Landscape</h2><p style="font-size:13px;color:#cbd5e1">Sammu City plays in full-screen landscape mode!</p>\n</div>\n\n<div style="position:fixed;top:10px;left:10px;z-index:50;width:265px;max-width:44vw">\n  <div style="display:flex;gap:5px;margin-bottom:4px">\n    <button class="pill" onclick="const b=document.getElementById(\'rbxBox\');b.style.display=b.style.display===\'none\'?\'flex\':\'none\'">💬 Chat</button>\n    <button class="pill" style="border-color:#facc15;color:#fde047" onclick="openTut()">❓ Guide</button>\n    <button class="pill" style="background:rgba(127,29,29,.88);border-color:#f87171" onclick="window.close();location.href=\'/\'">🚪 Lobby</button>\n  </div>\n  <div id="rbxBox" style="display:flex;flex-direction:column;background:rgba(9,13,22,.68);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px;height:122px">\n    <div id="rbxLog" style="flex:1;overflow-y:auto;font-size:11px;line-height:1.35;margin-bottom:4px"></div>\n    <form id="rbxForm" style="display:flex;gap:4px">\n      <input id="rbxIn" placeholder="Tap to chat..." style="flex:1;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 7px;color:#fff;font-size:11px;user-select:text">\n      <button type="submit" style="background:#0284c7;border:none;border-radius:6px;padding:4px 8px;color:#fff;font-weight:bold">➤</button>\n    </form>\n  </div>\n</div>\n\n<div style="position:fixed;top:10px;right:10px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:6px">\n  <div style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.9);border:1.5px solid #facc15;border-radius:14px;padding:5px 10px">\n    <div id="hudAv" style="width:36px;height:36px"></div>\n    <div>\n      <div id="hudName" style="font-size:12px;font-weight:900">Citizen</div>\n      <div id="hudBadge" style="font-size:9px;color:#facc15;font-weight:bold">🏍️ RIDER</div>\n      <div style="width:110px;height:6px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:3px"><div id="hpFill" style="width:100%;height:100%;background:#22c55e"></div></div>\n      <div style="display:flex;justify-content:space-between;font-size:9px;margin-top:2px"><span id="hpTxt">100/100</span><span id="hudCoins" style="color:#fde047;font-weight:bold">0 🪙</span></div>\n    </div>\n  </div>\n  <div style="display:flex;gap:5px">\n    <button class="pill" style="background:#4c1d95;border-color:#c084fc" onclick="openDrawer(\'avatars\')">🎭 Avatars</button>\n    <button class="pill" style="background:#1e3a8a;border-color:#60a5fa" onclick="openDrawer(\'gang\')">🏴\u200d☠️ Gang (4)</button>\n    <button class="pill" style="background:#065f46;border-color:#34d399" onclick="openDrawer(\'empire\')">🏢 Empire</button>\n  </div>\n</div>\n<div id="joyZone" style="position:fixed;bottom:18px;left:18px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(56,189,248,.45);z-index:50;display:flex;align-items:center;justify-content:center">\n  <div id="joyKnob" style="width:44px;height:44px;border-radius:50%;background:rgba(56,189,248,.8);border:2px solid #fff"></div>\n</div>\n<div style="position:fixed;bottom:18px;right:18px;z-index:50;display:flex;align-items:flex-end;gap:10px">\n  <button onclick="doDash()" style="width:54px;height:54px;border-radius:50%;background:#0284c7;border:2px solid #fff;color:#fff;font-weight:900;font-size:11px">💨 DASH</button>\n  <button onclick="doAbil()" style="width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#eab308,#ec4899);border:2px solid #fff;color:#fff;font-weight:900;font-size:11px">✨ POWER</button>\n  <button onclick="doAtk()" style="width:70px;height:70px;border-radius:50%;background:#dc2626;border:2px solid #fff;color:#fff;font-weight:900;font-size:13px">⚔️ HIT</button>\n</div>\n\n<div id="toast" style="display:none;position:fixed;bottom:102px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);border:1.5px solid #facc15;color:#fde047;padding:7px 16px;border-radius:999px;font-size:12px;font-weight:900;z-index:80"></div>\n\n<div id="drawer" style="display:none;position:fixed;inset:0;background:rgba(5,8,18,.86);z-index:90;align-items:center;justify-content:center;padding:12px">\n  <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:12px;width:92%;max-width:540px;max-height:86vh;overflow-y:auto">\n    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span id="dTitle" style="font-weight:900;font-size:13px;color:#38bdf8">MENU</span><button onclick="document.getElementById(\'drawer\').style.display=\'none\'" style="background:#ef4444;border:none;color:#fff;border-radius:7px;padding:3px 10px;font-weight:bold">✕</button></div>\n    <div id="dBody"></div>\n  </div>\n</div>\n\n<div id="tutModal" style="display:none;position:fixed;inset:0;background:rgba(5,8,18,.9);z-index:100;align-items:center;justify-content:center;padding:14px">\n  <div style="background:linear-gradient(155deg,#0f172a,#1e1b4b);border:2px solid #facc15;border-radius:18px;padding:16px;width:90%;max-width:420px;text-align:center">\n    <div id="tStep" style="font-size:11px;color:#38bdf8;font-weight:bold;margin-bottom:4px">Step 1/4</div>\n    <h3 id="tTitle" style="color:#facc15;font-size:16px;margin-bottom:8px"></h3>\n    <p id="tText" style="font-size:12px;color:#e2e8f0;line-height:1.45;margin-bottom:14px"></p>\n    <button id="tBtn" onclick="nextTut()" style="width:100%;padding:10px;background:linear-gradient(90deg,#f59e0b,#db2777);border:none;border-radius:10px;color:#fff;font-weight:900;font-size:13px">Next ➡️</button>\n  </div>\n</div>\n\n<script src="/socket.io/socket.io.js"></script>\n<script>\nwindow.CITY_AVATARS = {\n  mahavishnu: {\n    id: \'mahavishnu\',\n    name: \'Mahavishnu: Divine Warrior\',\n    badge: \'🔱 OP+ CREATOR\',\n    color: \'#facc15\',\n    glow: \'rgba(250, 204, 21, 0.75)\',\n    desc: \'250 HP • +50% Income • Sudarshana Chakra AoE Shockwave\',\n    svg: `<svg viewBox="0 0 120 120" xmlns="http://w3.org">\n      <circle cx="60" cy="56" r="52" fill="rgba(250,204,21,0.28)"/>\n      <circle cx="60" cy="48" r="34" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/>\n      <polygon points="60,8 46,28 74,28" fill="#facc15" stroke="#fff" stroke-width="1"/>\n      <rect x="44" y="24" width="32" height="7" rx="3" fill="#f59e0b"/>\n      <path d="M43,31 Q60,26 77,31 L74,58 Q60,69 46,58 Z" fill="#2563eb" stroke="#93c5fd" stroke-width="1.2"/>\n      <path d="M58,34 L60,43 L62,34" fill="none" stroke="#fef08a" stroke-width="2"/>\n      <circle cx="52" cy="43" r="2.4" fill="#fff"/><circle cx="68" cy="43" r="2.4" fill="#fff"/>\n      <path d="M26,112 L34,70 Q60,62 86,70 L94,112 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>\n      <circle cx="96" cy="42" r="11" fill="none" stroke="#fde047" stroke-width="2.5"/>\n      <circle cx="96" cy="42" r="4" fill="#fff"/>\n    </svg>`\n  },\n  milly_queen: {\n    id: \'milly_queen\',\n    name: \'Milly: YouTube Queen\',\n    badge: \'👑 YOUTUBE QUEEN\',\n    color: \'#f472b6\',\n    glow: \'rgba(244, 114, 182, 0.7)\',\n    desc: \'115 HP • +15% Property Income • Royal Ring-Light Aura\',\n    svg: `<svg viewBox="0 0 120 120" xmlns="http://w3.org">\n      <circle cx="60" cy="56" r="50" fill="rgba(244,114,182,0.28)"/>\n      <circle cx="60" cy="48" r="32" fill="none" stroke="#f472b6" stroke-width="3"/>\n      <polygon points="42,26 48,12 60,22 72,12 78,26" fill="#facc15" stroke="#fff" stroke-width="1"/>\n      <path d="M36,42 Q34,76 44,86 L76,86 Q86,76 84,42 Q60,22 36,42 Z" fill="#831843"/>\n      <ellipse cx="60" cy="46" rx="15" ry="18" fill="#fed7aa"/>\n      <circle cx="54" cy="44" r="2.2" fill="#1e1b4b"/><circle cx="66" cy="44" r="2.2" fill="#1e1b4b"/>\n      <path d="M28,112 L38,72 Q60,66 82,72 L92,112 Z" fill="#db2777" stroke="#fbcfe8" stroke-width="1.5"/>\n      <rect x="50" y="80" width="20" height="14" rx="4" fill="#ef4444" stroke="#fff" stroke-width="1.2"/>\n      <polygon points="58,83 58,91 65,87" fill="#fff"/>\n    </svg>`\n  },\n  moon_medic: {\n    id: \'moon_medic\',\n    name: \'Moon: Combat Medic\',\n    badge: \'🩺 STETHOSCOPE MEDIC\',\n    color: \'#34d399\',\n    glow: \'rgba(52, 211, 153, 0.7)\',\n    desc: \'130 HP • Squad Healing Pulse (+55 HP to Gang Allies)\',\n    svg: `<svg viewBox="0 0 120 120" xmlns="http://w3.org">\n      <circle cx="60" cy="56" r="50" fill="rgba(52,211,153,0.28)"/>\n      <path d="M38,40 Q60,18 82,40 L84,78 L36,78 Z" fill="#1e293b"/>\n      <ellipse cx="60" cy="46" rx="15" ry="18" fill="#fde68a"/>\n      <rect x="46" y="39" width="28" height="7" rx="3" fill="rgba(16,185,129,0.5)" stroke="#34d399" stroke-width="1.2"/>\n      <path d="M28,112 L38,70 L82,70 L92,112 Z" fill="#f8fafc" stroke="#34d399" stroke-width="2"/>\n      <path d="M47,68 C45,88 75,88 73,68" fill="none" stroke="#0f172a" stroke-width="3.5"/>\n      <path d="M60,83 L60,96" stroke="#34d399" stroke-width="3"/>\n      <circle cx="60" cy="99" r="5.5" fill="#10b981" stroke="#fff" stroke-width="1.5"/>\n    </svg>`\n  },\n  citizen_biker: {\n    id: \'citizen_biker\',\n    name: \'Neon Street Biker\',\n    badge: \'🏍️ STREET RIDER\',\n    color: \'#38bdf8\',\n    glow: \'rgba(56, 189, 248, 0.55)\',\n    desc: \'115 HP • Agile Street Racer\',\n    svg: `<svg viewBox="0 0 120 120" xmlns="http://w3.org"><circle cx="60" cy="56" r="46" fill="#0c4a6e"/><circle cx="60" cy="45" r="20" fill="#38bdf8"/><rect x="44" y="40" width="32" height="9" rx="4" fill="#0f172a"/><path d="M28,112 L38,70 L82,70 L92,112 Z" fill="#0284c7"/></svg>`\n  },\n  citizen_ninja: {\n    id: \'citizen_ninja\',\n    name: \'Cyber Shadow Ninja\',\n    badge: \'🥷 SHADOW OPERATIVE\',\n    color: \'#a855f7\',\n    glow: \'rgba(168, 85, 247, 0.55)\',\n    desc: \'115 HP • Stealth Turf Striker\',\n    svg: `<svg viewBox="0 0 120 120" xmlns="http://w3.org"><circle cx="60" cy="56" r="46" fill="#3b0764"/><circle cx="60" cy="45" r="19" fill="#1e1b4b" stroke="#c084fc" stroke-width="2"/><rect x="46" y="40" width="28" height="7" rx="3" fill="#e879f9"/><path d="M28,112 L38,70 L82,70 L92,112 Z" fill="#581c87"/></svg>`\n  },\n  citizen_hacker: {\n    id: \'citizen_hacker\',\n    name: \'Vault Syndicate Hacker\',\n    badge: \'🕶️ SYNDICATE TECH\',\n    color: \'#22c55e\',\n    glow: \'rgba(34, 197, 94, 0.55)\',\n    desc: \'115 HP • Underground Wire Master\',\n    svg: `<svg viewBox="0 0 120 120" xmlns="http://w3.org"><circle cx="60" cy="56" r="46" fill="#052e16"/><ellipse cx="60" cy="45" rx="16" ry="18" fill="#fed7aa"/><rect x="45" y="40" width="30" height="7" rx="2" fill="#22c55e"/><path d="M28,112 L38,70 L82,70 L92,112 Z" fill="#15803d"/></svg>`\n  }\n};\n\nwindow.TUTORIAL_STEPS = [\n  { title: \'🏙️ Welcome to Sammu City MMO!\', text: \'Explore 4 live districts in landscape mode! Drag the LEFT Virtual Joystick (or tap anywhere on the map) to move around the city.\' },\n  { title: \'💬 Roblox-Style Top-Left Chat\', text: \'Tap 💬 Chat in the top-left corner to talk with players — your messages also appear as floating white speech bubbles above your avatar!\' },\n  { title: \'🎭 Bespoke Avatars & Special Powers\', text: \'Open 🎭 Avatars to equip Moon (🩺 Stethoscope Healing Pulse), Milly (👑 YouTube Queen +15% Income), or Mahavishnu (🔱 OP+ Chakra Shockwave).\' },\n  { title: \'🏴\u200d☠️ 4-Player Gangs & Empire\', text: \'Form a 4-Player Gang (max 4), capture Turf Districts, buy Businesses for passive coins, and grab Armored Heist drops!\' }\n];\n\n</script>\n<script>\nconst AVS=window.CITY_AVATARS||{},TUT=window.TUTORIAL_STEPS||[],ICONS={mahavishnu:\'🔱\',milly_queen:\'👑\',moon_medic:\'🩺\',citizen_biker:\'🏍️\',citizen_ninja:\'🥷\',citizen_hacker:\'🕶️\'};\nconst socket=io(),cv=document.getElementById(\'cityCanvas\'),ctx=cv.getContext(\'2d\');\nlet selfId=null,myX=420,myY=360,tX=null,tY=null,jX=0,jY=0,cdD=0,cdA=0,cdP=0,st={players:[],event:null},meta={player:{},gangs:{},turfs:{},props:{},coins:0,isCreator:false},fx=[],tIdx=0,tab=\'avatars\';\nconst myName=(localStorage.getItem(\'sammu_username\')||localStorage.getItem(\'username\')||\'Citizen_\'+Math.floor(Math.random()*999)).trim(),myDev=localStorage.getItem(\'sammu_dev_uid\')||\'\';\nconst rsz=()=>{cv.width=innerWidth;cv.height=innerHeight};addEventListener(\'resize\',rsz);rsz();\nif(screen.orientation&&screen.orientation.lock)screen.orientation.lock(\'landscape\').catch(()=>{});\n\nsocket.on(\'connect\',()=>socket.emit(\'city:join\',{username:myName,deviceId:myDev}));\nsocket.on(\'city:initData\',d=>{if(!d)return;if(d.selfId)selfId=d.selfId;if(d.player)meta.player=d.player;if(d.gangs)meta.gangs=d.gangs;if(d.turfs)meta.turfs=d.turfs;if(d.props)meta.props=d.props;if(typeof d.coins===\'number\')meta.coins=d.coins;if(typeof d.isCreator===\'boolean\')meta.isCreator=d.isCreator;updHud();renDrawer();});\nsocket.on(\'city:state\',s=>{st=s||{players:[],event:null};const me=st.players.find(p=>p.id===selfId);if(me){document.getElementById(\'hpFill\').style.width=Math.max(0,Math.min(100,me.hp/me.maxHp*100))+\'%\';document.getElementById(\'hpTxt\').textContent=me.hp+\'/\'+me.maxHp;}});\nsocket.on(\'city:fx\',f=>fx.push({...f,born:performance.now()}));\nsocket.on(\'city:toast\',m=>{const t=document.getElementById(\'toast\');t.textContent=m;t.style.display=\'block\';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display=\'none\',3000);});\nsocket.on(\'city:chatMsg\',({username,text,color})=>{const l=document.getElementById(\'rbxLog\'),r=document.createElement(\'div\');r.innerHTML=`<b style="color:${color||\'#38bdf8\'}">${username}:</b> ${text.replace(/</g,\'&lt;\')}`;l.appendChild(r);l.scrollTop=l.scrollHeight;});\ndocument.getElementById(\'rbxForm\').onsubmit=e=>{e.preventDefault();const i=document.getElementById(\'rbxIn\');if(i.value.trim())socket.emit(\'city:chat\',i.value.trim());i.value=\'\';i.blur();};\nconst jz=document.getElementById(\'joyZone\'),jk=document.getElementById(\'joyKnob\');let ja=false,jo={x:0,y:0};\njz.addEventListener(\'touchstart\',e=>{e.preventDefault();ja=true;jo={x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY};tX=tY=null},{passive:false});\njz.addEventListener(\'touchmove\',e=>{if(!ja)return;e.preventDefault();const dx=e.changedTouches[0].clientX-jo.x,dy=e.changedTouches[0].clientY-jo.y,d=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);jX=Math.cos(a)*d/42;jY=Math.sin(a)*d/42;jk.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`},{passive:false});\nconst ej=()=>{ja=false;jX=jY=0;jk.style.transform=\'translate(0,0)\'};jz.addEventListener(\'touchend\',ej);jz.addEventListener(\'touchcancel\',ej);\ncv.addEventListener(\'pointerdown\',e=>{if(e.target!==cv)return;tX=Math.max(40,Math.min(1160,e.clientX+myX-cv.width/2));tY=Math.max(40,Math.min(760,e.clientY+myY-cv.height/2))});\n\nfunction doAtk(){if(Date.now()<cdA)return;cdA=Date.now()+450;socket.emit(\'city:attack\')}\nfunction doDash(){if(Date.now()<cdD)return;cdD=Date.now()+1400;const a=(jX||jY)?Math.atan2(jY,jX):0;myX=Math.max(40,Math.min(1160,myX+Math.cos(a)*95));myY=Math.max(40,Math.min(760,myY+Math.sin(a)*95));socket.emit(\'city:move\',{x:Math.round(myX),y:Math.round(myY)})}\nfunction doAbil(){if(Date.now()<cdP)return;cdP=Date.now()+3500;socket.emit(\'city:ability\')}\nfunction act(p){socket.emit(\'city:action\',p)}\n\nfunction updHud(){const av=AVS[meta.player.avatar]||AVS.citizen_biker||{svg:\'\',badge:\'🏍️ RIDER\'};document.getElementById(\'hudAv\').innerHTML=av.svg;document.getElementById(\'hudName\').textContent=(meta.player.gang?`[${meta.player.gang.toUpperCase()}] `:\'\')+myName;document.getElementById(\'hudBadge\').textContent=av.badge;document.getElementById(\'hudCoins\').textContent=meta.coins+\' 🪙\';}\nfunction openDrawer(t){tab=t;document.getElementById(\'drawer\').style.display=\'flex\';renDrawer()}\nfunction renDrawer(){\n  const b=document.getElementById(\'dBody\'),tl=document.getElementById(\'dTitle\');\n  if(tab===\'avatars\'){\n    tl.textContent=\'🎭 AVATARS (SYNCED TO LOBBY CHAT)\';\n    b.innerHTML=\'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">\'+Object.values(AVS).map(av=>{const lk=av.id===\'mahavishnu\'&&!meta.isCreator,eq=meta.player.avatar===av.id;return `<div style="background:#090d16;border:2px solid ${eq?\'#4ade80\':av.color};border-radius:11px;padding:7px;text-align:center;opacity:${lk?.5:1}"><div style="width:50px;height:50px;margin:0 auto">${av.svg}</div><div style="font-weight:900;font-size:10px;color:${av.color};margin-top:3px">${av.name}</div><div style="font-size:9px;color:#cbd5e1;margin:3px 0">${av.desc}</div><button ${lk?\'disabled\':\'\'} onclick="act({action:\'setAvatar\',avatar:\'${av.id}\'})" style="width:100%;padding:5px;border:none;border-radius:6px;font-weight:900;font-size:10px;background:${eq?\'#16a34a\':\'#2563eb\'};color:#fff">${lk?\'🔒 OP+ Creator\':(eq?\'✅ Equipped\':\'Equip\')}</button></div>`}).join(\'\')+\'</div>\';\n  }else if(tab===\'gang\'){\n    tl.textContent=\'🏴\u200d☠️ 4-PLAYER GANGS (MAX 4)\';\n    const g=meta.player.gang?meta.gangs[meta.player.gang]:null;\n    let h=g?`<div style="background:#1e1b4b;border:1px solid #a855f7;border-radius:9px;padding:8px;margin-bottom:8px;font-size:11px"><b>[${g.tag}] ${g.name}</b> (${g.members.length}/4): ${g.members.join(\', \')} <button onclick="act({action:\'leaveGang\'})" style="background:#dc2626;border:none;color:#fff;padding:3px 7px;border-radius:5px;font-size:10px">Leave</button></div>`:`<div style="display:flex;gap:5px;margin-bottom:8px"><input id="gn" placeholder="Gang Name" style="flex:2;padding:6px;border-radius:6px;border:1px solid #475569;background:#090d16;color:#fff;font-size:11px"><input id="gt" placeholder="TAG" maxlength="4" style="flex:1;padding:6px;border-radius:6px;border:1px solid #475569;background:#090d16;color:#fff;font-size:11px"><button onclick="act({action:\'createGang\',gangName:document.getElementById(\'gn\').value,gangTag:document.getElementById(\'gt\').value})" style="padding:6px 10px;background:#9333ea;border:none;border-radius:6px;color:#fff;font-weight:900;font-size:11px">Create</button></div>`;\n    h+=Object.values(meta.gangs||{}).map(x=>`<div style="display:flex;justify-content:space-between;background:#090d16;padding:6px 8px;border-radius:7px;margin-bottom:4px;font-size:11px"><span><b>[${x.tag}] ${x.name}</b> (${x.members.length}/4)</span>${(!g&&x.members.length<4)?`<button onclick="act({action:\'joinGang\',gangId:\'${x.id}\'})" style="background:#16a34a;border:none;color:#fff;padding:3px 8px;border-radius:5px">Join</button>`:\'\'}</div>`).join(\'\');\n    b.innerHTML=h;\n  }else{\n    tl.textContent=\'🏢 EMPIRE PROPERTIES & TURFS\';\n    const ow=new Set(meta.player.props||[]);\n    b.innerHTML=`<button onclick="act({action:\'collect\'})" style="width:100%;padding:8px;margin-bottom:7px;background:#16a34a;border:none;border-radius:8px;color:#fff;font-weight:900;font-size:12px">💰 COLLECT PASSIVE INCOME</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px">`+Object.entries(meta.props||{}).map(([k,v])=>`<div style="background:#090d16;border:1px solid #334155;border-radius:8px;padding:6px;font-size:10px"><b>${v.name}</b> (+${v.rate}🪙/m)<br><button ${ow.has(k)?\'disabled\':\'\'} onclick="act({action:\'buyProp\',propId:\'${k}\'})" style="margin-top:4px;width:100%;padding:4px;border:none;border-radius:5px;background:${ow.has(k)?\'#065f46\':\'#d97706\'};color:#fff;font-weight:bold">${ow.has(k)?\'✅ Owned\':\'Buy \'+v.cost+\'🪙\'}</button></div>`).join(\'\')+\'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">\'+Object.entries(meta.turfs||{}).map(([k,v])=>`<button onclick="act({action:\'captureTurf\',turfId:\'${k}\'})" style="padding:6px;background:#1e293b;border:1px solid #38bdf8;border-radius:7px;color:#fff;font-size:10px;font-weight:bold">${v.name} (${v.ownerGang?\'[\'+v.ownerGang.toUpperCase()+\']\':\'Free\'})</button>`).join(\'\')+\'</div>\';\n  }\n}\n\nfunction openTut(){tIdx=0;document.getElementById(\'tutModal\').style.display=\'flex\';renTut()}\nfunction nextTut(){tIdx++;if(tIdx>=TUT.length){localStorage.setItem(\'sammu_city_tut\',\'1\');document.getElementById(\'tutModal\').style.display=\'none\'}else renTut()}\nfunction renTut(){if(!TUT.length)return;document.getElementById(\'tStep\').textContent=`Step ${tIdx+1}/${TUT.length}`;document.getElementById(\'tTitle\').textContent=TUT[tIdx].title;document.getElementById(\'tText\').textContent=TUT[tIdx].text;document.getElementById(\'tBtn\').textContent=tIdx===TUT.length-1?\'🚀 Enter City!\':\'Next ➡️\'}\nif(!localStorage.getItem(\'sammu_city_tut\'))setTimeout(openTut,400);\n\nlet le=0;\nfunction loop(now){\n  const sp=meta.player.avatar===\'mahavishnu\'?4.6:3.6;let mv=false;\n  if(jX||jY){myX=Math.max(40,Math.min(1160,myX+jX*sp));myY=Math.max(40,Math.min(760,myY+jY*sp));mv=true}\n  else if(tX!==null){const dx=tX-myX,dy=tY-myY,d=Math.hypot(dx,dy);if(d>5){myX+=dx/d*sp;myY+=dy/d*sp;mv=true}else tX=tY=null}\n  if(mv&&now-le>55){le=now;socket.emit(\'city:move\',{x:Math.round(myX),y:Math.round(myY)})}\n\n  ctx.fillStyle=\'#070b14\';ctx.fillRect(0,0,cv.width,cv.height);ctx.save();ctx.translate(-(myX-cv.width/2),-(myY-cv.height/2));\n  [{x:0,y:0,c:\'#0f172a\',l:\'🏙️ DOWNTOWN\'},{x:600,y:0,c:\'#17153b\',l:\'🏢 EMPIRE\'},{x:0,y:400,c:\'#2a0e1b\',l:\'⚔️ TURF ZONE\'},{x:600,y:400,c:\'#082f49\',l:\'🏎️ HIGHWAY\'}].forEach(z=>{ctx.fillStyle=z.c;ctx.fillRect(z.x,z.y,600,400);ctx.strokeStyle=\'rgba(56,189,248,.18)\';ctx.strokeRect(z.x,z.y,600,400);ctx.fillStyle=\'rgba(255,255,255,.14)\';ctx.font=\'900 18px sans-serif\';ctx.fillText(z.l,z.x+22,z.y+34)});\n  if(st.event){ctx.beginPath();ctx.arc(st.event.x,st.event.y,26,0,Math.PI*2);ctx.fillStyle=\'rgba(250,204,21,.35)\';ctx.fill();ctx.font=\'22px sans-serif\';ctx.textAlign=\'center\';ctx.fillText(\'💰\',st.event.x,st.event.y+8)}\n  fx=fx.filter(f=>now-f.born<450);fx.forEach(f=>{const p=(now-f.born)/450;ctx.beginPath();ctx.arc(f.x,f.y,35+p*(f.type===\'chakra\'?175:110),0,Math.PI*2);ctx.strokeStyle=f.type===\'heal\'?`rgba(52,211,153,${1-p})`:`rgba(250,204,21,${1-p})`;ctx.lineWidth=4;ctx.stroke()});\n  (st.players||[]).forEach(p=>{\n    const px=p.id===selfId?myX:p.x,py=p.id===selfId?myY:p.y,av=AVS[p.avatar]||{color:\'#38bdf8\',glow:\'rgba(56,189,248,.55)\'};\n    ctx.beginPath();ctx.arc(px,py,p.avatar===\'mahavishnu\'?28:22,0,Math.PI*2);ctx.fillStyle=av.glow;ctx.fill();\n    ctx.beginPath();ctx.arc(px,py,18,0,Math.PI*2);ctx.fillStyle=\'#0f172a\';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=av.color;ctx.stroke();\n    ctx.font=\'18px sans-serif\';ctx.textAlign=\'center\';ctx.fillText(ICONS[p.avatar]||\'🏍️\',px,py+6);\n    ctx.font=\'bold 11px sans-serif\';ctx.fillStyle=\'#fff\';ctx.fillText((p.gang?`[${p.gang.toUpperCase()}] `:\'\')+p.username,px,py+32);\n    if(p.bubble){const w=Math.min(190,ctx.measureText(p.bubble).width+16);ctx.fillStyle=\'rgba(255,255,255,.95)\';ctx.beginPath();ctx.roundRect(px-w/2,py-52,w,22,8);ctx.fill();ctx.fillStyle=\'#0f172a\';ctx.fillText(p.bubble.slice(0,26),px,py-37)}\n  });\n  ctx.restore();requestAnimationFrame(loop);\n}\nrequestAnimationFrame(loop);\n</script>\n</body>\n</html>\n');
+  res.type('html').send("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no\"><title>Sammu City MMO V2</title>\n<style>*{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:system-ui,sans-serif}html,body{width:100%;height:100%;overflow:hidden;background:#060913;color:#fff}#cityCanvas{display:block;width:100vw;height:100vh;touch-action:none}@media(orientation:portrait){#portraitWarn{display:flex!important}}.pill{background:rgba(15,23,42,.92);border:1.5px solid #38bdf8;color:#fff;border-radius:9px;padding:5px 9px;font-size:11px;font-weight:900;cursor:pointer}</style></head>\n<body><canvas id=\"cityCanvas\"></canvas>\n<div id=\"portraitWarn\" style=\"display:none;position:fixed;inset:0;background:rgba(5,8,18,.97);z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px\"><div style=\"font-size:46px\">\ud83d\udcf1\ud83d\udd04</div><h2 style=\"color:#facc15;margin:8px 0\">Rotate Phone to Landscape</h2><p style=\"font-size:13px;color:#cbd5e1\">Sammu City V2 plays in full-screen landscape open world!</p></div>\n<div style=\"position:fixed;top:10px;left:10px;z-index:50;width:270px;max-width:44vw\">\n  <div style=\"display:flex;gap:4px;margin-bottom:4px;flex-wrap:wrap\">\n    <button class=\"pill\" onclick=\"const b=document.getElementById('rbxBox');b.style.display=b.style.display==='none'?'flex':'none'\">\ud83d\udcac Chat</button>\n    <button id=\"pvpBtn\" class=\"pill\" style=\"border-color:#38bdf8;background:#0c4a6e\" onclick=\"act({action:'togglePvp'})\">\ud83d\udee1\ufe0f PvP: OFF</button>\n    <button class=\"pill\" style=\"background:rgba(127,29,29,.9);border-color:#f87171\" onclick=\"window.close();location.href='/'\">\ud83d\udeaa</button>\n  </div>\n  <div id=\"rbxBox\" style=\"display:flex;flex-direction:column;background:rgba(9,13,22,.78);border:1px solid rgba(56,189,248,.3);border-radius:10px;padding:6px;height:115px\">\n    <div id=\"rbxLog\" style=\"flex:1;overflow-y:auto;font-size:11px;line-height:1.35;margin-bottom:4px\"></div>\n    <form id=\"rbxForm\" style=\"display:flex;gap:4px\"><input id=\"rbxIn\" placeholder=\"Tap to chat...\" style=\"flex:1;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 7px;color:#fff;font-size:11px;user-select:text\"><button type=\"submit\" style=\"background:#0284c7;border:none;border-radius:6px;padding:4px 8px;color:#fff;font-weight:bold\">\u27a4</button></form>\n  </div>\n</div>\n<div style=\"position:fixed;top:10px;right:10px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:5px\">\n  <div style=\"display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.92);border:1.5px solid #facc15;border-radius:14px;padding:5px 10px\">\n    <canvas id=\"hudPreview\" width=\"44\" height=\"44\" style=\"border-radius:10px;background:#090d16;border:1px solid #38bdf8\"></canvas>\n    <div><div style=\"display:flex;align-items:center;gap:5px\"><span id=\"hudName\" style=\"font-size:12px;font-weight:900\">Citizen</span><span id=\"hudLv\" style=\"background:#facc15;color:#090d16;font-size:9px;font-weight:900;padding:1px 5px;border-radius:5px\">Lv.1</span></div>\n    <div id=\"hudBadge\" style=\"font-size:9px;color:#38bdf8;font-weight:bold\">\ud83c\udfcd\ufe0f STREET RIDER</div>\n    <div style=\"width:118px;height:6px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:3px\"><div id=\"hpFill\" style=\"width:100%;height:100%;background:#22c55e\"></div></div>\n    <div style=\"display:flex;justify-content:space-between;font-size:9px;margin-top:2px\"><span id=\"hpTxt\">115/115</span><span id=\"hudCoins\" style=\"color:#fde047;font-weight:bold\">0 \ud83e\ude99</span></div></div>\n  </div>\n  <div style=\"display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end\">\n    <button class=\"pill\" style=\"background:#9a3412;border-color:#fb923c\" onclick=\"tpDojo()\">\u26e9\ufe0f Dojo</button>\n    <button class=\"pill\" style=\"background:#4c1d95;border-color:#c084fc\" onclick=\"openDrawer('avatars')\">\ud83c\udfad Avatars</button>\n    <button class=\"pill\" style=\"background:#1e3a8a;border-color:#60a5fa\" onclick=\"openDrawer('gang')\">\ud83c\udff4\\u200d\u2620\ufe0f Gang</button>\n    <button class=\"pill\" style=\"background:#065f46;border-color:#34d399\" onclick=\"openDrawer('empire')\">\ud83c\udfe2 Empire</button>\n  </div>\n</div>\n<div id=\"joyZone\" style=\"position:fixed;bottom:18px;left:18px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(56,189,248,.5);z-index:50;display:flex;align-items:center;justify-content:center\"><div id=\"joyKnob\" style=\"width:44px;height:44px;border-radius:50%;background:rgba(56,189,248,.85);border:2px solid #fff\"></div></div>\n<div style=\"position:fixed;bottom:18px;right:18px;z-index:50;display:flex;align-items:flex-end;gap:10px\">\n  <button onclick=\"doDash()\" style=\"width:54px;height:54px;border-radius:50%;background:#0284c7;border:2px solid #fff;color:#fff;font-weight:900;font-size:11px\">\ud83d\udca8 DASH</button>\n  <button onclick=\"doAbil()\" style=\"width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#eab308,#ec4899);border:2px solid #fff;color:#fff;font-weight:900;font-size:11px\">\u2728 POWER</button>\n  <button id=\"atkBtn\" onclick=\"doAtk()\" style=\"width:72px;height:72px;border-radius:50%;background:#dc2626;border:2px solid #fff;color:#fff;font-weight:900;font-size:12px\">\u2694\ufe0f HIT</button>\n</div>\n<div id=\"toast\" style=\"display:none;position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.96);border:1.5px solid #facc15;color:#fde047;padding:7px 16px;border-radius:999px;font-size:12px;font-weight:900;z-index:80\"></div>\n<div id=\"drawer\" style=\"display:none;position:fixed;inset:0;background:rgba(5,8,18,.88);z-index:90;align-items:center;justify-content:center;padding:12px\"><div style=\"background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:12px;width:94%;max-width:580px;max-height:86vh;overflow-y:auto\"><div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:8px\"><span id=\"dTitle\" style=\"font-weight:900;font-size:13px;color:#38bdf8\">MENU</span><button onclick=\"document.getElementById('drawer').style.display='none'\" style=\"background:#ef4444;border:none;color:#fff;border-radius:7px;padding:3px 10px;font-weight:bold\">\u2715</button></div><div id=\"dBody\"></div></div></div>\n<script src=\"/socket.io/socket.io.js\"></script>\n<script>\nconst AVATARS = [\n  { id:'citizen_biker', name:'Street Rider', reqLv:1, host:false, body:'#0284c7', accent:'#38bdf8', hair:'#0f172a', role:'Lv.1 Starter' },\n  { id:'citizen_ninja', name:'Shadow Shinobi', reqLv:5, host:false, body:'#4c1d95', accent:'#c084fc', hair:'#1e1b4b', role:'Lv.5 Dojo Unlock' },\n  { id:'citizen_hacker', name:'Cyber Netrunner', reqLv:10, host:false, body:'#065f46', accent:'#34d399', hair:'#022c22', role:'Lv.10 Dojo Unlock' },\n  { id:'inferno_striker', name:'Inferno Striker', reqLv:15, host:false, body:'#9a3412', accent:'#fb923c', hair:'#7c2d12', role:'Lv.15 Dojo Unlock' },\n  { id:'dragon_sovereign', name:'Dragon Sovereign', reqLv:22, host:false, body:'#991b1b', accent:'#facc15', hair:'#450a0a', role:'Lv.22 Dojo Unlock' },\n  { id:'cosmic_ascendant', name:'Cosmic Ascendant', reqLv:30, host:false, body:'#1d4ed8', accent:'#67e8f9', hair:'#e0f2fe', role:'Lv.30 Master' },\n  { id:'milly_queen', name:'Milly: YouTube Queen', reqLv:1, host:true, body:'#db2777', accent:'#facc15', hair:'#fde047', role:'Secret Host Code' },\n  { id:'moon_medic', name:'Dr. Moon: Lunar Empress', reqLv:1, host:true, body:'#059669', accent:'#a7f3d0', hair:'#f8fafc', role:'Secret Host Code' },\n  { id:'mahavishnu', name:'MahaVishnu: Supreme OP+', reqLv:1, host:true, body:'#1d4ed8', accent:'#facc15', hair:'#0f172a', role:'Secret Host Code' }\n];\n\nfunction drawCharacterSprite(ctx, x, y, avId, t, moving, pvp) {\n  const av = AVATARS.find(a => a.id === avId) || AVATARS[0];\n  const swing = moving ? Math.sin(t * 14) * 6 : Math.sin(t * 3) * 1.5;\n  ctx.save(); ctx.translate(x, y);\n  if (!pvp) { ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -10, 32, 0, Math.PI * 2); ctx.stroke(); }\n  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(0, 18, 16, 6, 0, 0, Math.PI * 2); ctx.fill();\n\n  if (avId === 'mahavishnu') {\n    const g = ctx.createRadialGradient(0, -12, 4, 0, -12, 46);\n    g.addColorStop(0, 'rgba(250,204,21,0.55)'); g.addColorStop(0.5, 'rgba(56,189,248,0.28)'); g.addColorStop(1, 'rgba(29,78,216,0)');\n    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -12, 46, 0, Math.PI * 2); ctx.fill();\n    ctx.save(); ctx.rotate(t * 1.4); ctx.strokeStyle = 'rgba(250,204,21,0.75)'; ctx.lineWidth = 1.5;\n    ctx.beginPath(); ctx.ellipse(0, -12, 36, 12, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();\n    ctx.fillStyle = '#eab308'; ctx.fillRect(-10, 2, 8, 14 + swing * 0.3); ctx.fillRect(2, 2, 8, 14 - swing * 0.3);\n    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';\n    ctx.beginPath(); ctx.moveTo(-10, -14); ctx.lineTo(-26, -26); ctx.stroke();\n    ctx.save(); ctx.translate(-29, -30); ctx.rotate(t * 9); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;\n    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.stroke();\n    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a)*6, Math.sin(a)*6); ctx.lineTo(Math.cos(a)*11, Math.sin(a)*11); ctx.stroke(); }\n    ctx.restore();\n    ctx.strokeStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(10, -14); ctx.lineTo(26, -26); ctx.stroke();\n    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(29, -29, 5, 8, 0.5, 0, Math.PI * 2); ctx.fill();\n    ctx.beginPath(); ctx.moveTo(-10, -8); ctx.lineTo(-22, 4); ctx.stroke();\n    ctx.fillStyle = '#facc15'; ctx.fillRect(-25, 2, 4, 14); ctx.beginPath(); ctx.arc(-23, 16, 5, 0, Math.PI * 2); ctx.fill();\n    ctx.beginPath(); ctx.moveTo(10, -8); ctx.lineTo(22, 4); ctx.stroke();\n    ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(24, 4, 5, 0, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.roundRect(-11, -18, 22, 21, 5); ctx.fill();\n    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -10, 7, 0.2, Math.PI - 0.2); ctx.stroke();\n    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -11, 2.5, 0, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -27, 10, 0, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = '#fef08a'; ctx.fillRect(-1, -33, 2, 5);\n    ctx.fillStyle = '#fff'; ctx.fillRect(-5, -28, 3, 2.5); ctx.fillRect(2, -28, 3, 2.5);\n    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(-8, -35); ctx.lineTo(0, -49); ctx.lineTo(8, -35); ctx.closePath(); ctx.fill();\n    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.ellipse(5, -49, 4, 6, 0.4, 0, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(5, -49, 2, 0, Math.PI * 2); ctx.fill();\n  } else { \n    ctx.fillStyle = '#0f172a';\n    ctx.fillRect(-8, 3, 6, 14 + swing * 0.4); ctx.fillRect(2, 3, 6, 14 - swing * 0.4);\n    ctx.fillStyle = av.body; ctx.beginPath(); ctx.roundRect(-10, -17, 20, 21, 5); ctx.fill();\n    ctx.strokeStyle = av.accent; ctx.lineWidth = 1.8; ctx.strokeRect(-10, -17, 20, 21);\n    ctx.strokeStyle = av.accent; ctx.lineWidth = 4; ctx.lineCap = 'round';\n    ctx.beginPath(); ctx.moveTo(-11, -13); ctx.lineTo(-16, -2 - swing * 0.5); ctx.stroke();\n    ctx.beginPath(); ctx.moveTo(11, -13); ctx.lineTo(16, -2 + swing * 0.5); ctx.stroke();\n    ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, -26, 9.5, 0, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = av.hair; ctx.beginPath(); ctx.arc(0, -28, 10, Math.PI, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = av.accent; ctx.fillRect(-5, -27, 3, 2.5); ctx.fillRect(2, -27, 3, 2.5);\n    if (avId === 'milly_queen') {\n      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(-7, -35); ctx.lineTo(-3, -43); ctx.lineTo(0, -37); ctx.lineTo(3, -43); ctx.lineTo(7, -35); ctx.closePath(); ctx.fill();\n      ctx.fillStyle = '#ef4444'; ctx.fillRect(16, -26 + Math.sin(t * 5) * 4, 12, 8);\n      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(20, -24 + Math.sin(t * 5) * 4); ctx.lineTo(25, -22 + Math.sin(t * 5) * 4); ctx.lineTo(20, -20 + Math.sin(t * 5) * 4); ctx.fill();\n    } else if (avId === 'moon_medic') {\n      ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, -41, 6, 0.4, Math.PI * 1.6); ctx.stroke();\n      ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(Math.cos(t*4)*22, -16 + Math.sin(t*4)*8, 4, 0, Math.PI*2); ctx.fill();\n    } else if (avId === 'dragon_sovereign' || avId === 'cosmic_ascendant') {\n      ctx.strokeStyle = av.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -14, 24, 0, Math.PI * 2); ctx.stroke();\n    }\n }\n  ctx.restore();\n}\n \nconst socket = io();\nconst cv = document.getElementById('cityCanvas'), ctx = cv.getContext('2d');\nfunction resize() { cv.width = innerWidth; cv.height = innerHeight; }\naddEventListener('resize', resize); resize();\n\nconst myName = (localStorage.getItem('sammu_username') || localStorage.getItem('username') || 'Citizen_' + Math.floor(Math.random()*900+100)).trim();\nconst devId = localStorage.getItem('sammu_device_id') || '';\nlet selfId = '', myData = { avatar:'citizen_biker', level:1, xp:0, pvp:false, unlockedHosts:[], props:[], gang:null }, gangs = {}, turfs = {}, props = {}, players = [], worldEv = null, fxList = [];\nlet mePos = { x: 1580, y: 1080 }, joy = { dx: 0, dy: 0 }, dashUntil = 0;\n\nfunction toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._tm); t._tm = setTimeout(() => t.style.display = 'none', 3200); }\nfunction act(p) { socket.emit('city:action', p); }\nfunction tpDojo() { mePos.x = 1600; mePos.y = 420; toast('\u26e9\ufe0f Teleported to Sacred Training Dojo! Tap \u2694\ufe0f HIT near dummies!'); }\n\nsocket.on('connect', () => socket.emit('city:join', { username: myName, deviceId: devId }));\nsocket.on('city:toast', toast);\nsocket.on('city:fx', f => fxList.push({ ...f, until: Date.now() + 450 }));\nsocket.on('city:chatMsg', m => {\n  const log = document.getElementById('rbxLog'), d = document.createElement('div');\n  d.innerHTML = `<b style=\"color:${m.color||'#38bdf8'}\">${m.username}:</b> ${m.text}`;\n  log.appendChild(d); log.scrollTop = log.scrollHeight;\n});\nsocket.on('city:initData', d => {\n  if (!d.ok) return;\n  if (d.selfId) selfId = d.selfId;\n  if (d.player) myData = d.player;\n  if (d.gangs) gangs = d.gangs;\n  if (d.turfs) turfs = d.turfs;\n  if (d.props) props = d.props;\n  document.getElementById('hudName').textContent = myData.username || myName;\n  document.getElementById('hudLv').textContent = 'Lv.' + (myData.level || 1);\n  const avObj = AVATARS.find(a => a.id === myData.avatar) || AVATARS[0];\n  document.getElementById('hudBadge').textContent = avObj.name.toUpperCase();\n  if (typeof d.coins === 'number') document.getElementById('hudCoins').textContent = d.coins + ' \ud83e\ude99';\n  const pb = document.getElementById('pvpBtn');\n  pb.textContent = myData.pvp ? '\u2694\ufe0f PvP: ON' : '\ud83d\udee1\ufe0f PvP: OFF';\n  pb.style.background = myData.pvp ? '#991b1b' : '#0c4a6e';\n  pb.style.borderColor = myData.pvp ? '#f87171' : '#38bdf8';\n  const pCtx = document.getElementById('hudPreview').getContext('2d');\n  pCtx.clearRect(0, 0, 44, 44);\n  drawCharacterSprite(pCtx, 22, 34, myData.avatar, 0, false, myData.pvp);\n  if (document.getElementById('drawer').style.display === 'flex') openDrawer(curTab);\n});\nsocket.on('city:state', s => {\n  players = s.players || []; worldEv = s.event || null;\n  const me = players.find(p => p.id === selfId);\n  if (me) {\n    document.getElementById('hpFill').style.width = Math.max(0, (me.hp / me.maxHp) * 100) + '%';\n    document.getElementById('hpTxt').textContent = `${me.hp}/${me.maxHp}`;\n  }\n});\n\ndocument.getElementById('rbxForm').onsubmit = e => {\n  e.preventDefault(); const inp = document.getElementById('rbxIn');\n  if (inp.value.trim()) { socket.emit('city:chat', inp.value.trim()); inp.value = ''; }\n};\n\nconst jz = document.getElementById('joyZone'), jk = document.getElementById('joyKnob');\njz.addEventListener('touchmove', e => {\n  e.preventDefault(); const r = jz.getBoundingClientRect(), t = e.touches[0];\n  const dx = t.clientX - (r.left + 56), dy = t.clientY - (r.top + 56), dist = Math.min(40, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx);\n  jk.style.transform = `translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px)`;\n  joy.dx = (Math.cos(ang) * dist) / 40; joy.dy = (Math.sin(ang) * dist) / 40;\n}, { passive: false });\njz.addEventListener('touchend', () => { jk.style.transform = 'translate(0,0)'; joy.dx = 0; joy.dy = 0; });\nconst keys = {};\naddEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === ' ') doAtk(); });\naddEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });\n\nfunction doDash() { dashUntil = Date.now() + 340; }\nfunction doAtk() { socket.emit('city:attack'); }\nfunction doAbil() { socket.emit('city:ability'); }\n\nlet curTab = 'avatars';\nfunction openDrawer(tab) {\n  curTab = tab; document.getElementById('drawer').style.display = 'flex';\n  const b = document.getElementById('dBody');\n  if (tab === 'avatars') {\n    document.getElementById('dTitle').textContent = `\ud83c\udfad AVATARS & DOJO UNLOCKS (Lv.${myData.level || 1} \u2014 XP: ${myData.xp || 0}/${(myData.level||1)*100})`;\n    const unlocked = myData.unlockedHosts || [];\n    b.innerHTML = `<div style=\"display:flex;gap:6px;margin-bottom:10px;background:#1e293b;padding:8px;border-radius:10px;border:1px solid #facc15\">\n      <input id=\"hostCodeIn\" placeholder=\"Enter Secret Host Code...\" style=\"flex:1;background:#090d16;border:1px solid #475569;color:#fff;padding:6px 8px;border-radius:7px;font-size:11px;user-select:text\">\n      <button onclick=\"act({action:'unlockHostCode',code:document.getElementById('hostCodeIn').value})\" style=\"background:#facc15;color:#090d16;border:none;border-radius:7px;padding:6px 12px;font-weight:900;font-size:11px\">\ud83d\udd13 UNLOCK</button>\n    </div>` + AVATARS.filter(a => !a.host || unlocked.includes(a.id)).map(a => {\n      const hasAccess = a.host ? unlocked.includes(a.id) : ((myData.level || 1) >= a.reqLv || unlocked.includes('mahavishnu'));\n      const eq = myData.avatar === a.id;\n      return `<div style=\"display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:8px;border-radius:10px;margin-bottom:6px;border:1.5px solid ${eq ? '#facc15' : (hasAccess ? '#38bdf8' : '#334155')}\">\n        <div><b style=\"color:${a.host ? '#facc15' : '#fff'};font-size:12px\">${a.name}</b><div style=\"font-size:10px;color:#94a3b8\">${a.role}</div></div>\n        <button onclick=\"act({action:'setAvatar',avatar:'${a.id}'})\" style=\"background:${eq ? '#16a34a' : (hasAccess ? '#0284c7' : '#475569')};border:none;color:#fff;padding:5px 10px;border-radius:7px;font-weight:bold;font-size:11px\">${eq ? 'EQUIPPED' : (hasAccess ? 'EQUIP' : '\ud83d\udd12 LOCKED')}</button>\n      </div>`;\n    }).join('');\n  } else if (tab === 'gang') {\n    document.getElementById('dTitle').textContent = '\ud83c\udff4\\u200d\u2620\ufe0f 4-PLAYER GANGS & TURFS';\n    b.innerHTML = (!myData.gang ? `<div style=\"display:flex;gap:6px;margin-bottom:10px\"><input id=\"gN\" placeholder=\"Gang Name\" style=\"flex:2;padding:6px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;user-select:text\"><input id=\"gT\" placeholder=\"TAG\" maxlength=\"4\" style=\"width:65px;padding:6px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;user-select:text\"><button onclick=\"act({action:'createGang',gangName:document.getElementById('gN').value,gangTag:document.getElementById('gT').value})\" style=\"background:#f59e0b;border:none;border-radius:6px;padding:6px 10px;font-weight:bold\">CREATE</button></div>` : `<button onclick=\"act({action:'leaveGang'})\" style=\"background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:6px;margin-bottom:8px;font-weight:bold\">\ud83d\udeaa Leave Gang [${myData.gang.toUpperCase()}]</button>`) +\n    Object.values(gangs).map(g => `<div style=\"display:flex;justify-content:space-between;background:#1e293b;padding:7px;border-radius:8px;margin-bottom:5px\"><span><b>[${g.tag}] ${g.name}</b> (${g.members.length}/4)</span>${!myData.gang && g.members.length < 4 ? `<button onclick=\"act({action:'joinGang',gangId:'${g.id}'})\" style=\"background:#2563eb;color:#fff;border:none;padding:3px 9px;border-radius:6px\">JOIN</button>` : ''}</div>`).join('') +\n    `<h4 style=\"color:#facc15;margin:8px 0 4px;font-size:12px\">\u2694\ufe0f Capturable Districts</h4>` +\n    Object.entries(turfs).map(([id, t]) => `<div style=\"display:flex;justify-content:space-between;background:#1e293b;padding:7px;border-radius:8px;margin-bottom:5px\"><span>${t.name} (+${t.income}\ud83e\ude99/m) \u2014 <b>${t.ownerGang ? '['+t.ownerGang.toUpperCase()+']' : 'Neutral'}</b></span><button onclick=\"act({action:'captureTurf',turfId:'${id}'})\" style=\"background:#db2777;color:#fff;border:none;padding:3px 9px;border-radius:6px\">CAPTURE</button></div>`).join('');\n  } else {\n    document.getElementById('dTitle').textContent = '\ud83c\udfe2 CITY BUSINESS EMPIRE';\n    b.innerHTML = `<button onclick=\"act({action:'collect'})\" style=\"width:100%;padding:9px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:900;margin-bottom:8px\">\ud83d\udcb0 COLLECT PASSIVE INCOME</button>` +\n    Object.entries(props).map(([id, p]) => { const own = (myData.props || []).includes(id); return `<div style=\"display:flex;justify-content:space-between;background:#1e293b;padding:8px;border-radius:8px;margin-bottom:5px\"><span><b>${p.name}</b> (+${p.rate}\ud83e\ude99/min)</span><button onclick=\"act({action:'buyProp',propId:'${id}'})\" style=\"background:${own ? '#475569' : '#eab308'};color:${own ? '#fff' : '#090d16'};border:none;padding:4px 10px;border-radius:6px;font-weight:bold\">${own ? 'OWNED' : p.cost + ' \ud83e\ude99'}</button></div>`; }).join('');\n  }\n}\n\nconst DUMMIES = [\n  { x: 1350, y: 320, label: '\ud83e\udd4a Punch Bag' },\n  { x: 1600, y: 260, label: '\ud83e\udeb5 Dojo Dummy' },\n  { x: 1850, y: 320, label: '\ud83d\udd2e Chakra Pillar' }\n];\n\nfunction drawCityWorld(camX, camY, t) {\n  ctx.save(); ctx.translate(-camX, -camY);\n  ctx.fillStyle = '#0b1324'; ctx.fillRect(0, 0, 3200, 2200);\n  const zones = [\n    { x: 1150, y: 80, w: 900, h: 600, c: '#271409', b: '#fb923c', title: '\u26e9\ufe0f SACRED TRAINING DOJO (Hit Dummies for XP!)' },\n    { x: 120, y: 820, w: 920, h: 650, c: '#0c1e38', b: '#38bdf8', title: '\ud83c\udfd9\ufe0f DOWNTOWN PLAZA' },\n    { x: 2150, y: 180, w: 920, h: 650, c: '#23103a', b: '#c084fc', title: '\ud83c\udfe2 EMPIRE SKYLINE' },\n    { x: 2150, y: 1350, w: 920, h: 680, c: '#062620', b: '#34d399', title: '\ud83c\udfce\ufe0f NEON HIGHWAY' },\n    { x: 120, y: 1550, w: 920, h: 520, c: '#2b0b18', b: '#f43f5e', title: '\u2694\ufe0f BLOODLINE TURF' }\n  ];\n  zones.forEach(z => {\n    ctx.fillStyle = z.c; ctx.fillRect(z.x, z.y, z.w, z.h);\n    ctx.strokeStyle = z.b; ctx.lineWidth = 3; ctx.strokeRect(z.x, z.y, z.w, z.h);\n    ctx.fillStyle = z.b; ctx.font = 'bold 16px system-ui'; ctx.fillText(z.title, z.x + 18, z.y + 30);\n  });\n\n  ctx.fillStyle = '#1e293b';\n  ctx.fillRect(0, 720, 3200, 90); ctx.fillRect(0, 1480, 3200, 90);\n  ctx.fillRect(1060, 0, 90, 2200); ctx.fillRect(2050, 0, 90, 2200);\n  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.setLineDash([24, 18]);\n  ctx.beginPath(); ctx.moveTo(0, 765); ctx.lineTo(3200, 765); ctx.moveTo(0, 1525); ctx.lineTo(3200, 1525);\n  ctx.moveTo(1105, 0); ctx.lineTo(1105, 2200); ctx.moveTo(2095, 0); ctx.lineTo(2095, 2200); ctx.stroke();\n  ctx.setLineDash([]);\n\n  const bldgs = [[200,900,180,140],[450,900,200,150],[2250,260,210,160],[2550,260,220,160],[2250,1440,220,140],[220,1630,200,140]];\n  bldgs.forEach(([bx, by, bw, bh]) => {\n    ctx.fillStyle = '#0f172a'; ctx.fillRect(bx, by, bw, bh);\n    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);\n    ctx.fillStyle = '#fde047';\n    for (let wx = bx + 16; wx < bx + bw - 20; wx += 28) for (let wy = by + 16; wy < by + bh - 20; wy += 26) ctx.fillRect(wx, wy, 12, 14);\n  });\n\n  DUMMIES.forEach(d => {\n    ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.roundRect(d.x - 16, d.y - 36, 32, 48, 8); ctx.fill();\n    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.strokeRect(d.x - 16, d.y - 36, 32, 48);\n    ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText(d.label, d.x, d.y - 44);\n  });\n\n  if (worldEv) {\n    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(worldEv.x, worldEv.y, 22 + Math.sin(t * 6) * 4, 0, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = '#090d16'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('\ud83d\udcb0 LOOT', worldEv.x, worldEv.y + 4);\n  }\n\n  players.forEach(p => {\n    const px = p.id === selfId ? mePos.x : p.x, py = p.id === selfId ? mePos.y : p.y;\n    drawCharacterSprite(ctx, px, py, p.avatar, t, p.moving, p.pvp);\n    ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';\n    ctx.fillStyle = p.avatar === 'mahavishnu' ? '#facc15' : '#fff';\n    ctx.fillText(`Lv.${p.level || 1} ${p.username}`, px, py - 54);\n    if (p.bubble) {\n      const w = ctx.measureText(p.bubble).width + 16;\n      ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.roundRect(px - w/2, py - 84, w, 22, 8); ctx.fill();\n      ctx.fillStyle = '#090d16'; ctx.fillText(p.bubble, px, py - 69);\n    }\n  });\n\n  const now = Date.now();\n  fxList = fxList.filter(f => f.until > now);\n  fxList.forEach(f => {\n    ctx.strokeStyle = f.type === 'chakra' ? '#facc15' : (f.type === 'heal' ? '#34d399' : '#38bdf8');\n    ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y - 10, 60 + (450 - (f.until - now)) * 0.25, 0, Math.PI * 2); ctx.stroke();\n  });\n  ctx.restore();\n\n  const mw = 136, mh = 94, mx = cv.width / 2 - mw / 2, my = 10;\n  ctx.fillStyle = 'rgba(9,13,22,0.85)'; ctx.fillRect(mx, my, mw, mh);\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.strokeRect(mx, my, mw, mh);\n  ctx.fillStyle = '#fb923c'; ctx.fillRect(mx + (1150/3200)*mw, my + (80/2200)*mh, (900/3200)*mw, (600/2200)*mh);\n  players.forEach(p => {\n    const px = p.id === selfId ? mePos.x : p.x, py = p.id === selfId ? mePos.y : p.y;\n    ctx.fillStyle = p.id === selfId ? '#facc15' : (p.pvp ? '#ef4444' : '#38bdf8');\n    ctx.beginPath(); ctx.arc(mx + (px/3200)*mw, my + (py/2200)*mh, 3, 0, Math.PI*2); ctx.fill();\n  });\n}\n\nlet lastSend = 0;\nfunction loop() {\n  const t = performance.now() / 1000;\n  let vx = joy.dx, vy = joy.dy;\n  if (keys['w'] || keys['arrowup']) vy = -1;\n  if (keys['s'] || keys['arrowdown']) vy = 1;\n  if (keys['a'] || keys['arrowleft']) vx = -1;\n  if (keys['d'] || keys['arrowright']) vx = 1;\n  const moving = Math.hypot(vx, vy) > 0.05;\n  if (moving) {\n    const spd = (Date.now() < dashUntil ? 12 : 5.5) * (myData.avatar === 'mahavishnu' ? 1.25 : 1);\n    mePos.x = Math.max(60, Math.min(3140, mePos.x + vx * spd));\n    mePos.y = Math.max(60, Math.min(2140, mePos.y + vy * spd));\n  }\n  if (Date.now() - lastSend > 55) { lastSend = Date.now(); socket.emit('city:move', { x: mePos.x, y: mePos.y, moving }); }\n  const camX = Math.max(0, Math.min(3200 - cv.width, mePos.x - cv.width / 2));\n  const camY = Math.max(0, Math.min(2200 - cv.height, mePos.y - cv.height / 2));\n  drawCityWorld(camX, camY, t);\n  requestAnimationFrame(loop);\n}\nloop();\n\n</script></body></html>");
 });
 
 require('./multi_servers')(app, io);
@@ -4562,38 +4562,114 @@ io.on('connection', (socket) => {
 });
 
 // ============================================================================
-// 🏙️ SAMMU CITY MMO REAL-TIME SERVER HUB (PYTHON ENGINE + 20HZ MULTIPLAYER)
+// 🏙️ SAMMU CITY V2 NATIVE SERVER HUB
 // ============================================================================
-const cityOnline = new Map(); // socket.id -> { id, username, avatar, gang, x, y, hp, maxHp, bubble, bubbleUntil }
-let cityWorldEvent = null;
+const CITY_DB_FILE = path.join(__dirname, 'sammu_city.json');
+const CITY_PROPERTIES = {
+  neon_cafe:    { name: "☕ Neon Cafe",         cost: 300,  rate: 25 },
+  cyber_arcade: { name: "🕹️ Cyber Arcade",      cost: 700,  rate: 65 },
+  phonk_club:   { name: "🎧 Phonk VIP Club",    cost: 1500, rate: 150 },
+  dojo_academy: { name: "⛩️ Dojo Wing",         cost: 2500, rate: 260 },
+  gold_vault:   { name: "🏦 Skyline Gold Vault",cost: 4000, rate: 420 }
+};
 
-function runCityPy(payloadObj, cb) {
-  execFile('python', ['sammu_city_engine.py', JSON.stringify(payloadObj)], { cwd: __dirname, timeout: 4000 }, (err, stdout) => {
-    if (err || !stdout) return cb && cb({ ok: false, msg: 'City engine busy' });
-    try { cb && cb(JSON.parse(stdout.trim())); } catch (e) { cb && cb({ ok: false, msg: 'Parse error' }); }
-  });
+const CITY_AVATAR_META = {
+  citizen_biker:    { reqLv: 1,  hostOnly: null,      maxHp: 115 },
+  citizen_ninja:    { reqLv: 5,  hostOnly: null,      maxHp: 135 },
+  citizen_hacker:   { reqLv: 10, hostOnly: null,      maxHp: 155 },
+  inferno_striker:  { reqLv: 15, hostOnly: null,      maxHp: 180 },
+  dragon_sovereign: { reqLv: 22, hostOnly: null,      maxHp: 210 },
+  cosmic_ascendant: { reqLv: 30, hostOnly: null,      maxHp: 245 },
+  milly_queen:      { reqLv: 1,  hostOnly: "milly",   maxHp: 260 },
+  moon_medic:       { reqLv: 1,  hostOnly: "moon",    maxHp: 275 },
+  mahavishnu:       { reqLv: 1,  hostOnly: "creator", maxHp: 350 }
+};
+
+const HOST_SECRET_CODES = {
+  "SAMAKSH777": "mahavishnu",
+  "MOON777":    "moon_medic",
+  "MILLY777":   "milly_queen"
+};
+
+let cityDB = {
+  players: {}, gangs: {},
+  turfs: {
+    downtown: { name: "🏙️ Downtown Plaza", ownerGang: null, income: 45 },
+    empire:   { name: "🏢 Empire Skyline", ownerGang: null, income: 85 },
+    turf:     { name: "⚔️ Bloodline Turf", ownerGang: null, income: 110 },
+    highway:  { name: "🏎️ Neon Highway",   ownerGang: null, income: 65 },
+    dojo:     { name: "⛩️ Sacred Dojo",    ownerGang: null, income: 90 },
+    harbor:   { name: "🌊 Cyber Harbor",   ownerGang: null, income: 70 }
+  }
+};
+
+try {
+  if (fs.existsSync(CITY_DB_FILE)) {
+    const parsed = JSON.parse(fs.readFileSync(CITY_DB_FILE, 'utf8'));
+    cityDB.players = parsed.players || {};
+    cityDB.gangs = parsed.gangs || {};
+    cityDB.turfs = { ...cityDB.turfs, ...(parsed.turfs || {}) };
+  }
+} catch (e) {}
+
+function saveCityDB() {
+  try { fs.writeFileSync(CITY_DB_FILE, JSON.stringify(cityDB, null, 2)); } catch (e) {}
 }
 
-setInterval(() => {
-  if (cityOnline.size === 0) return;
-  const now = Date.now();
-  const list = Array.from(cityOnline.values()).map(p => ({
-    ...p,
-    bubble: (p.bubble && p.bubbleUntil > now) ? p.bubble : ''
-  }));
-  io.to('sammu_city_world').emit('city:state', { players: list, event: cityWorldEvent });
-}, 60);
+function canUseCityAvatar(avId, level, unlockedHosts) {
+  const meta = CITY_AVATAR_META[avId];
+  if (!meta) return { ok: false, msg: "Unknown avatar!" };
+  const unlocked = Array.isArray(unlockedHosts) ? unlockedHosts : [];
+  if (meta.hostOnly && !unlocked.includes(avId)) {
+    return { ok: false, msg: "🔐 Enter the Secret Host Code in 🎭 Avatars to unlock!" };
+  }
+  if (level < meta.reqLv && !unlocked.includes("mahavishnu")) {
+    return { ok: false, msg: `🔒 Requires Dojo Level ${meta.reqLv}! Train in ⛩️ Dojo!` };
+  }
+  return { ok: true };
+}
 
-// Spawn a dynamic Python City Heist / Supply Drop every 45 seconds when players are in Sammu City
+function ensureCityPlayer(uname, isCreator) {
+  const clean = String(uname || 'Citizen').trim();
+  const key = clean.toLowerCase();
+  if (!cityDB.players[key]) {
+    cityDB.players[key] = {
+      username: clean, avatar: 'citizen_biker', gang: null, props: [], kills: 0,
+      level: 1, xp: 0, pvp: false, unlockedHosts: [],
+      maxHp: 115, lastCollect: Date.now() / 1000
+    };
+  }
+  const p = cityDB.players[key];
+  p.username = clean;
+  if (typeof p.level !== 'number') p.level = 1;
+  if (typeof p.xp !== 'number') p.xp = 0;
+  if (typeof p.pvp !== 'boolean') p.pvp = false;
+  if (!Array.isArray(p.unlockedHosts)) p.unlockedHosts = [];
+  if (!canUseCityAvatar(p.avatar, p.level, p.unlockedHosts).ok) p.avatar = 'citizen_biker';
+  p.maxHp = CITY_AVATAR_META[p.avatar].maxHp + (p.level - 1) * 4;
+  return p;
+}
+
+const cityOnline = new Map();
+let cityWorldEvent = null;
+
 setInterval(() => {
-  if (cityOnline.size === 0 || cityWorldEvent) return;
-  runCityPy({ action: 'worldEvent', username: 'System' }, (res) => {
-    if (res && res.ok && res.event) {
-      cityWorldEvent = res.event;
-      io.to('sammu_city_world').emit('city:chatMsg', { username: '🏙️ CITY ALERT', text: res.event.title, color: '#facc15' });
-      setTimeout(() => { cityWorldEvent = null; }, 30000);
-    }
-  });
+  if (!cityOnline.size) return;
+  const now = Date.now();
+  const list = Array.from(cityOnline.values()).map(p => ({ ...p, bubble: (p.bubble && p.bubbleUntil > now) ? p.bubble : '' }));
+  io.to('sammu_city_world').emit('city:state', { players: list, event: cityWorldEvent });
+}, 55);
+
+setInterval(() => {
+  if (!cityOnline.size || cityWorldEvent) return;
+  const evs = [
+    { id: "van", title: "💰 Armored Bank Van in Downtown! (+400🪙)", reward: 400, x: 650, y: 1150 },
+    { id: "drop", title: "📦 Cyber Drop on Neon Highway! (+300🪙)", reward: 300, x: 2650, y: 1650 },
+    { id: "crate", title: "👑 Royal Crate in Empire Skyline! (+350🪙)", reward: 350, x: 2550, y: 550 }
+  ];
+  cityWorldEvent = evs[Math.floor(Math.random() * evs.length)];
+  io.to('sammu_city_world').emit('city:chatMsg', { username: '🏙️ CITY ALERT', text: cityWorldEvent.title, color: '#facc15' });
+  setTimeout(() => { cityWorldEvent = null; }, 35000);
 }, 45000);
 
 io.on('connection', (socket) => {
@@ -4601,72 +4677,61 @@ io.on('connection', (socket) => {
     const uname = String(username || socket.username || 'Citizen').trim().slice(0, 18);
     socket.username = uname;
     if (deviceId) socket.deviceId = String(deviceId);
-    const isCreator = isCreatorDevice(socket);
-
+    const isCreator = isCreatorDevice(socket) || ['samaksh','sammu'].includes(uname.toLowerCase());
     socket.join('sammu_city_world');
-    const initAv = (avatar && (avatar !== 'mahavishnu' || isCreator)) ? avatar : (isCreator ? 'mahavishnu' : 'citizen_biker');
-    const initHp = initAv === 'mahavishnu' ? 250 : (initAv === 'moon_medic' ? 130 : 115);
+    const pData = ensureCityPlayer(uname, isCreator);
+    if (avatar && canUseCityAvatar(avatar, pData.level, pData.unlockedHosts).ok) pData.avatar = avatar;
+    saveCityDB();
     cityOnline.set(socket.id, {
-      id: socket.id, username: uname, avatar: initAv, gang: null,
-      x: 420, y: 360, hp: initHp, maxHp: initHp, isCreator, bubble: '', bubbleUntil: 0
+      id: socket.id, username: uname, avatar: pData.avatar, gang: pData.gang || null,
+      level: pData.level, pvp: Boolean(pData.pvp),
+      x: 1550 + Math.floor(Math.random() * 120), y: 1050 + Math.floor(Math.random() * 120),
+      hp: pData.maxHp, maxHp: pData.maxHp, isCreator, bubble: '', bubbleUntil: 0, moving: false
     });
-    runCityPy({ action: 'init', username: uname, isCreator }, (res) => {
-      const pData = (res && res.player) || { avatar: isCreator ? 'mahavishnu' : 'citizen_biker', gang: null, maxHp: isCreator ? 250 : 100 };
-      const chosenAv = (avatar && (avatar !== 'mahavishnu' || isCreator)) ? avatar : pData.avatar;
-      const maxHp = chosenAv === 'mahavishnu' ? 250 : (chosenAv === 'moon_medic' ? 130 : 115);
-
-      cityOnline.set(socket.id, {
-        id: socket.id,
-        username: uname,
-        avatar: chosenAv,
-        gang: pData.gang || null,
-        x: 380 + Math.floor(Math.random() * 140),
-        y: 320 + Math.floor(Math.random() * 120),
-        hp: maxHp,
-        maxHp,
-        isCreator,
-        bubble: '',
-        bubbleUntil: 0
-      });
-
-      const coins = (typeof getCoins === 'function') ? getCoins(uname) : 500;
-      if (res && res.player && res.player.avatar) applyCityAvatarToSocket(socket, res.player.avatar);
-      socket.emit('city:initData', { ...res, isCreator, coins, selfId: socket.id });
-      io.to('sammu_city_world').emit('city:chatMsg', { username: '🏙️ Sammu City', text: `${uname} entered Sammu City!`, color: '#38bdf8' });
-    });
+    const coins = (typeof getCoins === 'function') ? getCoins(uname) : 500;
+    applyCityAvatarToSocket(socket, pData.avatar);
+    socket.emit('city:initData', { ok: true, player: pData, gangs: cityDB.gangs, turfs: cityDB.turfs, props: CITY_PROPERTIES, isCreator, coins, selfId: socket.id });
+    io.to('sammu_city_world').emit('city:chatMsg', { username: '🏙️ Sammu City', text: `${uname} (Lv.${pData.level}) entered the city!`, color: '#38bdf8' });
   });
 
-  socket.on('city:move', ({ x, y }) => {
+  socket.on('city:move', ({ x, y, moving }) => {
     const p = cityOnline.get(socket.id);
     if (!p) return;
-    p.x = Math.max(40, Math.min(1160, Number(x) || p.x));
-    p.y = Math.max(40, Math.min(760, Number(y) || p.y));
-
-    if (cityWorldEvent && Math.hypot(p.x - cityWorldEvent.x, p.y - cityWorldEvent.y) < 55) {
-      const ev = cityWorldEvent;
-      cityWorldEvent = null;
+    p.x = Math.max(60, Math.min(3140, Number(x) || p.x));
+    p.y = Math.max(60, Math.min(2140, Number(y) || p.y));
+    p.moving = Boolean(moving);
+    if (cityWorldEvent && Math.hypot(p.x - cityWorldEvent.x, p.y - cityWorldEvent.y) < 65) {
+      const ev = cityWorldEvent; cityWorldEvent = null;
       if (typeof addCoins === 'function') addCoins(p.username, ev.reward);
-      io.to('sammu_city_world').emit('city:chatMsg', { username: '💰 HEIST CLAIMED', text: `${p.username} secured +${ev.reward}🪙!`, color: '#4ade80' });
+      io.to('sammu_city_world').emit('city:chatMsg', { username: '💰 HEIST', text: `${p.username} claimed +${ev.reward}🪙!`, color: '#4ade80' });
     }
   });
-
-  socket.on('city:attack', () => {
+    socket.on('city:attack', () => {
     const me = cityOnline.get(socket.id);
     if (!me) return;
-    const dmg = me.avatar === 'mahavishnu' ? 45 : (me.avatar === 'milly_queen' ? 25 : 20);
-    const range = me.avatar === 'mahavishnu' ? 130 : 85;
     io.to('sammu_city_world').emit('city:fx', { type: 'slash', x: me.x, y: me.y, avatar: me.avatar });
-
+    if (me.x >= 1150 && me.x <= 2050 && me.y >= 80 && me.y <= 680) {
+      const pData = ensureCityPlayer(me.username, me.isCreator);
+      const gain = me.avatar === 'mahavishnu' ? 60 : 35;
+      pData.xp += gain;
+      let lvUp = false;
+      while (pData.xp >= pData.level * 100 && pData.level < 50) { pData.xp -= pData.level * 100; pData.level++; lvUp = true; }
+      pData.maxHp = CITY_AVATAR_META[pData.avatar].maxHp + (pData.level - 1) * 4;
+      me.level = pData.level; me.maxHp = pData.maxHp; if (lvUp) me.hp = me.maxHp;
+      saveCityDB();
+      socket.emit('city:initData', { ok: true, player: pData, isCreator: me.isCreator, coins: (typeof getCoins === 'function') ? getCoins(me.username) : 500, selfId: socket.id });
+      return socket.emit('city:toast', lvUp ? `🎉 DOJO LEVEL UP! Reached Lv.${pData.level}!` : `🥋 +${gain} XP (${pData.xp}/${pData.level * 100})`);
+    }
+    if (!me.pvp) return socket.emit('city:toast', '🛡️ Enable PvP (top-left) to duel, or train in ⛩️ Dojo!');
+    const dmg = (me.avatar === 'mahavishnu' ? 55 : 26) + Math.floor(me.level * 1.2);
     for (const [sid, other] of cityOnline.entries()) {
-      if (sid === socket.id) continue;
-      if (me.gang && other.gang && me.gang === other.gang) continue;
-      if (Math.hypot(other.x - me.x, other.y - me.y) <= range) {
+      if (sid === socket.id || !other.pvp || (me.gang && other.gang === me.gang)) continue;
+      if (Math.hypot(other.x - me.x, other.y - me.y) <= (me.avatar === 'mahavishnu' ? 145 : 95)) {
         other.hp = Math.max(0, other.hp - dmg);
-        if (other.hp === 0) {
-          other.hp = other.maxHp;
-          other.x = 420; other.y = 360;
-          if (typeof addCoins === 'function') addCoins(me.username, 60);
-          io.to('sammu_city_world').emit('city:chatMsg', { username: '⚔️ TAKEDOWN', text: `${me.username} eliminated ${other.username} (+60🪙)!`, color: '#f87171' });
+        if (!other.hp) {
+          other.hp = other.maxHp; other.x = 1580; other.y = 1080;
+          if (typeof addCoins === 'function') addCoins(me.username, 75);
+          io.to('sammu_city_world').emit('city:chatMsg', { username: '⚔️ KO', text: `${me.username} defeated ${other.username} (+75🪙)!`, color: '#f87171' });
         }
       }
     }
@@ -4677,76 +4742,83 @@ io.on('connection', (socket) => {
     if (!me) return;
     if (me.avatar === 'moon_medic') {
       io.to('sammu_city_world').emit('city:fx', { type: 'heal', x: me.x, y: me.y });
-      for (const other of cityOnline.values()) {
-        if ((other.id === me.id || (me.gang && other.gang === me.gang)) && Math.hypot(other.x - me.x, other.y - me.y) <= 180) {
-          other.hp = Math.min(other.maxHp, other.hp + 55);
-        }
-      }
-      io.to('sammu_city_world').emit('city:chatMsg', { username: '🩺 MEDIC PULSE', text: `${me.username} deployed Stethoscope Healing Aura!`, color: '#34d399' });
+      for (const o of cityOnline.values()) if ((o.id === me.id || (me.gang && o.gang === me.gang)) && Math.hypot(o.x - me.x, o.y - me.y) <= 210) o.hp = Math.min(o.maxHp, o.hp + 80);
     } else if (me.avatar === 'mahavishnu') {
       io.to('sammu_city_world').emit('city:fx', { type: 'chakra', x: me.x, y: me.y });
-      for (const [sid, other] of cityOnline.entries()) {
-        if (sid === socket.id || (me.gang && other.gang === me.gang)) continue;
-        if (Math.hypot(other.x - me.x, other.y - me.y) <= 210) {
-          other.hp = Math.max(0, other.hp - 85);
-          if (other.hp === 0) {
-            other.hp = other.maxHp; other.x = 420; other.y = 360;
-            if (typeof addCoins === 'function') addCoins(me.username, 80);
-          }
-        }
+      for (const [sid, o] of cityOnline.entries()) {
+        if (sid === socket.id || !o.pvp || (me.gang && o.gang === me.gang)) continue;
+        if (Math.hypot(o.x - me.x, o.y - me.y) <= 240) { o.hp = Math.max(0, o.hp - 110); if (!o.hp) { o.hp = o.maxHp; o.x = 1580; o.y = 1080; } }
       }
-      io.to('sammu_city_world').emit('city:chatMsg', { username: '🔱 DIVINE OP+', text: `${me.username} unleashed Sudarshana Chakra Shockwave!`, color: '#facc15' });
-    } else {
-      io.to('sammu_city_world').emit('city:fx', { type: 'boost', x: me.x, y: me.y });
-    }
+    } else io.to('sammu_city_world').emit('city:fx', { type: 'boost', x: me.x, y: me.y });
   });
-
-  socket.on('city:action', (payload) => {
+    socket.on('city:action', (pl) => {
     const me = cityOnline.get(socket.id);
-    if (!me || !payload) return;
-    const isCreator = isCreatorDevice(socket);
-    runCityPy({ ...payload, username: me.username, isCreator }, (res) => {
-      if (!res || !res.ok) {
-        return socket.emit('city:toast', (res && res.msg) || 'Action failed');
-      }
-      if (payload.action === 'setAvatar' && res.player) {
-        me.avatar = res.player.avatar;
-        applyCityAvatarToSocket(socket, res.player.avatar);
-        me.maxHp = res.player.maxHp;
-        me.hp = me.maxHp;
-      } else if (['createGang', 'joinGang', 'leaveGang'].includes(payload.action) && res.player) {
-        me.gang = res.player.gang;
-      } else if (payload.action === 'buyProp' && res.cost) {
-        const curCoins = (typeof getCoins === 'function') ? getCoins(me.username) : 0;
-        if (curCoins < res.cost) return socket.emit('city:toast', `Need ${res.cost}🪙!`);
-        if (typeof addCoins === 'function') addCoins(me.username, -res.cost);
-      } else if (payload.action === 'collect' && res.earned > 0) {
-        if (typeof addCoins === 'function') addCoins(me.username, res.earned);
-        socket.emit('city:toast', `💰 Collected +${res.earned}🪙 (${res.rate}🪙/min)!`);
-      }
-      const coins = (typeof getCoins === 'function') ? getCoins(me.username) : 500;
-      if (res && res.player && res.player.avatar) applyCityAvatarToSocket(socket, res.player.avatar);
-      socket.emit('city:initData', { ...res, isCreator, coins, selfId: socket.id });
-      if (res.msg) socket.emit('city:toast', res.msg);
-    });
+    if (!me || !pl) return;
+    const pData = ensureCityPlayer(me.username, me.isCreator);
+    let msg = '';
+    if (pl.action === 'unlockHostCode') {
+      const targetAv = HOST_SECRET_CODES[String(pl.code || '').trim().toUpperCase()];
+      if (!targetAv) return socket.emit('city:toast', '❌ Invalid Host Secret Code!');
+      if (!pData.unlockedHosts.includes(targetAv)) pData.unlockedHosts.push(targetAv);
+      pData.avatar = targetAv; me.avatar = targetAv;
+      pData.maxHp = CITY_AVATAR_META[targetAv].maxHp + (pData.level - 1) * 4; me.maxHp = pData.maxHp; me.hp = me.maxHp;
+      applyCityAvatarToSocket(socket, targetAv);
+      msg = `🔓 SECRET HOST AVATAR UNLOCKED: ${targetAv.toUpperCase()}!`;
+    } else if (pl.action === 'togglePvp') {
+      pData.pvp = !pData.pvp; me.pvp = pData.pvp;
+      msg = me.pvp ? '⚔️ PvP COMBAT ON!' : '🛡️ PvP PEACEFUL SHIELD ON!';
+    } else if (pl.action === 'setAvatar') {
+      const chk = canUseCityAvatar(pl.avatar, pData.level, pData.unlockedHosts);
+      if (!chk.ok) return socket.emit('city:toast', chk.msg);
+      pData.avatar = pl.avatar; me.avatar = pl.avatar;
+      pData.maxHp = CITY_AVATAR_META[pl.avatar].maxHp + (pData.level - 1) * 4; me.maxHp = pData.maxHp; me.hp = me.maxHp;
+      applyCityAvatarToSocket(socket, pl.avatar);
+      msg = `✨ Equipped ${pl.avatar.replace('_',' ').toUpperCase()}!`;
+    } else if (pl.action === 'createGang') {
+      const gn = String(pl.gangName || '').trim().slice(0, 16), gt = String(pl.gangTag || '').trim().toUpperCase().slice(0, 4);
+      if (gn.length < 2 || gt.length < 2 || pData.gang || cityDB.gangs[gt.toLowerCase()]) return socket.emit('city:toast', 'Invalid or taken gang!');
+      const gid = gt.toLowerCase();
+      cityDB.gangs[gid] = { id: gid, name: gn, tag: gt, leader: me.username, members: [me.username], max: 4 };
+      pData.gang = gid; me.gang = gid; msg = `🏴‍☠️ Created [${gt}] ${gn}!`;
+    } else if (pl.action === 'joinGang') {
+      const g = cityDB.gangs[String(pl.gangId || '').toLowerCase()];
+      if (!g || pData.gang || g.members.length >= 4) return socket.emit('city:toast', 'Cannot join gang!');
+      g.members.push(me.username); pData.gang = g.id; me.gang = g.id; msg = `🤝 Joined [${g.tag}]!`;
+    } else if (pl.action === 'leaveGang') {
+      const g = cityDB.gangs[pData.gang];
+      if (g) { g.members = g.members.filter(m => m.toLowerCase() !== me.username.toLowerCase()); if (!g.members.length) delete cityDB.gangs[pData.gang]; }
+      pData.gang = null; me.gang = null; msg = 'Left gang.';
+    } else if (pl.action === 'buyProp') {
+      const pr = CITY_PROPERTIES[pl.propId];
+      if (!pr || pData.props.includes(pl.propId)) return;
+      if (((typeof getCoins === 'function') ? getCoins(me.username) : 0) < pr.cost) return socket.emit('city:toast', `Need ${pr.cost}🪙!`);
+      if (typeof addCoins === 'function') addCoins(me.username, -pr.cost);
+      pData.props.push(pl.propId); msg = `🏢 Bought ${pr.name}!`;
+    } else if (pl.action === 'collect') {
+      const now = Date.now() / 1000, mins = Math.min(60, Math.max(0, (now - (pData.lastCollect || now)) / 60));
+      let rate = pData.props.reduce((a, k) => a + (CITY_PROPERTIES[k]?.rate || 0), 0);
+      if (pData.gang) Object.values(cityDB.turfs).forEach(t => { if (t.ownerGang === pData.gang) rate += t.income; });
+      const earned = Math.floor(rate * mins * (pData.avatar === 'mahavishnu' ? 1.6 : 1.1));
+      pData.lastCollect = now; if (earned > 0 && typeof addCoins === 'function') addCoins(me.username, earned);
+      msg = `💰 Collected +${earned}🪙!`;
+    } else if (pl.action === 'captureTurf') {
+      if (!cityDB.turfs[pl.turfId] || !pData.gang) return socket.emit('city:toast', 'Join a gang first!');
+      cityDB.turfs[pl.turfId].ownerGang = pData.gang; msg = `⚔️ Captured ${cityDB.turfs[pl.turfId].name}!`;
+    }
+    saveCityDB();
+    socket.emit('city:initData', { ok: true, player: pData, gangs: cityDB.gangs, turfs: cityDB.turfs, props: CITY_PROPERTIES, isCreator: me.isCreator, coins: (typeof getCoins === 'function') ? getCoins(me.username) : 500, selfId: socket.id });
+    if (msg) socket.emit('city:toast', msg);
   });
 
   socket.on('city:chat', (txt) => {
-    const me = cityOnline.get(socket.id);
-    const clean = String(txt || '').trim().slice(0, 110);
+    const me = cityOnline.get(socket.id), clean = String(txt || '').trim().slice(0, 110);
     if (!me || !clean) return;
-    me.bubble = clean;
-    me.bubbleUntil = Date.now() + 5500;
-    io.to('sammu_city_world').emit('city:chatMsg', {
-      username: (me.gang ? `[${me.gang.toUpperCase()}] ` : '') + me.username,
-      text: clean,
-      color: me.avatar === 'mahavishnu' ? '#facc15' : (me.avatar === 'milly_queen' ? '#f472b6' : (me.avatar === 'moon_medic' ? '#34d399' : '#ffffff'))
-    });
+    me.bubble = clean; me.bubbleUntil = Date.now() + 5500;
+    io.to('sammu_city_world').emit('city:chatMsg', { username: (me.gang ? `[${me.gang.toUpperCase()}] ` : '') + me.username, text: clean, color: me.avatar === 'mahavishnu' ? '#facc15' : '#ffffff' });
   });
 
   socket.on('disconnect', () => cityOnline.delete(socket.id));
 });
-
 
 // ============================================================================
 // 🎭 SYNC SAMMU CITY AVATAR INTO MAIN LOBBY CHAT & PLAYER BADGES
