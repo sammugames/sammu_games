@@ -2054,7 +2054,7 @@ module.exports = function initMultiServers(app, io) {
       };
 
       function setupPhonkDjAndAntiDrop() {
-        if (!document.getElementById('openPhonkDjBtn')) {
+        if (false && !document.getElementById('openPhonkDjBtn')) {
           const anchor = document.getElementById('openChefBtn') || document.getElementById('openMakeupBtn') ||
             Array.from(document.querySelectorAll('button, a, div[onclick]')).find(el => el.children.length === 0 && /jam|🎹/i.test(el.textContent || ''));
           if (anchor && anchor.parentNode) {
@@ -2123,7 +2123,7 @@ module.exports = function initMultiServers(app, io) {
     app.use((req, res, next) => {
         const origSend = res.send;
         res.send = function(body) {
-            if (false && typeof body === 'string') {
+            if (false && typeof body === 'string' && body.includes('</body>') && !body.includes('phonkDjModal')) {
                 body = body.replace('</body>', PHONK_DJ_WIDGET + '\n</body>');
             }
             return origSend.call(this, body);
@@ -2277,6 +2277,11 @@ module.exports = function initMultiServers(app, io) {
                 _serverId: socket.activeServerId
             });
         });
+        
+        socket.on('requestPhonkDjWidget', () => {
+            socket.emit('deliverPhonkDjWidget', PHONK_DJ_WIDGET + '\n' + PHONK_PRO_UPGRADE);
+        });
+
         socket.on('phonkTrackSync', (data) => {
             if (!socket.activeServerId || !data) return;
             socket.to(socket.activeServerId).emit('incomingPhonkTrack', {
@@ -2493,7 +2498,7 @@ module.exports = function initMultiServers(app, io) {
     app.use((req, res, next) => {
         const origSend = res.send;
         res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('proFilterBar')) {
+            if (typeof body === 'string' && body.includes('</body>') && !body.includes('proFilterBar')) {
                 body = body.replace('</body>', PHONK_PRO_UPGRADE + '\n</body>');
             }
             return origSend.call(this, body);
@@ -4270,21 +4275,21 @@ module.exports = function initMultiServers(app, io) {
     (function() {
       const WP_CLASSES = ['wp-pokemon','wp-cute-babies','wp-royal-queen','wp-cyber-aurora','wp-golden-empire','wp-emerald-matrix','wp-crimson-dragon','wp-diamond-frost'];
       const MAP = {
-        srv_antim:   { cls: 'wp-pokemon',        label: '⚡ Pokémon Arena WP' },
-        srv_shubhi:  { cls: 'wp-cute-babies',    label: '🍼 Cute Babies Pastel WP' },
-        srv_sus:     { cls: 'wp-royal-queen',    label: '👑 Royal Queen & Princess WP' },
-        srv_samaksh: { cls: 'wp-diamond-frost',  label: '💎 Diamond Frost WP' },
-        srv_advait:  { cls: 'wp-diamond-frost',  label: '⚡ Lightning Citadel WP' },
-        srv_zoro:    { cls: 'wp-emerald-matrix', label: '⚔️ Dojo Emerald WP' },
-        srv_milly:   { cls: 'wp-golden-empire',  label: '👑 Royal Gold Palace WP' },
-        srv_ishika:  { cls: 'wp-golden-empire',  label: '✨ Golden Lounge WP' },
-        srv_ruwii:   { cls: 'wp-golden-empire',  label: '🌺 Sunset Garden WP' },
-        srv_sid:     { cls: 'wp-golden-empire',  label: '🦁 Lion Kingdom WP' },
-        srv_moon:    { cls: 'wp-cyber-aurora',   label: '🌙 Cosmic Galaxy WP' },
-        srv_sarah:   { cls: 'wp-cyber-aurora',   label: '🦋 Butterfly Aurora WP' },
-        srv_zaira:   { cls: 'wp-cyber-aurora',   label: '🪐 Nebula Orbit WP' },
-        srv_heer:    { cls: 'wp-crimson-dragon', label: '🌸 Cherry Crimson WP' },
-        srv_izzan:   { cls: 'wp-crimson-dragon', label: '🔥 Infernal Fortress WP' }
+        srv_antim: { cls: '', label: '' },
+        srv_shubhi: { cls: '', label: '' },
+        srv_sus: { cls: '', label: '' },
+        srv_samaksh: { cls: '', label: '' },
+        srv_advait: { cls: '', label: '' },
+        srv_zoro: { cls: '', label: '' },
+        srv_milly: { cls: '', label: '' },
+        srv_ishika: { cls: '', label: '' },
+        srv_ruwii: { cls: '', label: '' },
+        srv_sid: { cls: '', label: '' },
+        srv_moon: { cls: '', label: '' },
+        srv_sarah: { cls: '', label: '' },
+        srv_zaira: { cls: '', label: '' },
+        srv_heer: { cls: '', label: '' },
+        srv_izzan: { cls: '', label: '' }
       };
       let wpOn = false;
       function setSrvWp(on) {
@@ -4292,7 +4297,7 @@ module.exports = function initMultiServers(app, io) {
         WP_CLASSES.forEach(c => document.body.classList.remove(c));
         const badge = document.getElementById('wpFloatingBadge');
         if (!wpOn) { if (badge) badge.style.display = 'none'; return; }
-        const cfg = MAP[window.selectedServerId] || { cls: 'wp-cyber-aurora', label: '🌌 Cosmic Aurora WP' };
+        const cfg = MAP[window.selectedServerId] || { cls: '', label: '' };
         document.body.classList.add(cfg.cls);
         if (badge) { badge.textContent = cfg.label; badge.style.display = 'block'; }
       }
@@ -11200,12 +11205,20 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
         const cleanPath = (req.originalUrl || req.url || '').split('?').at(0).toLowerCase();
         if (cleanPath === '/sv-songs') {
             try {
-                const songsDir = path.join(__dirname, 'public', 'songs');
-                if (!fs.existsSync(songsDir)) return res.json({ songs: [] });
-                const list = fs.readdirSync(songsDir)
-                    .filter(fn => /\.(opus|mp3|m4a|ogg)$/i.test(fn))
-                    .map(fn => ({ file: fn, title: fn.replace(/\.[^.]+$/, ''), url: '/songs/' + encodeURIComponent(fn) }))
-                    .sort((a, b) => a.title.localeCompare(b.title));
+                const pubDir = path.join(__dirname, 'public');
+                const songsDir = path.join(pubDir, 'songs');
+                const list = [];
+                if (fs.existsSync(pubDir)) {
+                    fs.readdirSync(pubDir)
+                        .filter(fn => /\.(opus|mp3|m4a|ogg|wav)$/i.test(fn))
+                        .forEach(fn => list.push({ file: fn, title: fn.replace(/\.[^.]+$/, ''), url: '/' + encodeURIComponent(fn) }));
+                }
+                if (fs.existsSync(songsDir)) {
+                    fs.readdirSync(songsDir)
+                        .filter(fn => /\.(opus|mp3|m4a|ogg|wav)$/i.test(fn))
+                        .forEach(fn => list.push({ file: fn, title: fn.replace(/\.[^.]+$/, ''), url: '/songs/' + encodeURIComponent(fn) }));
+                }
+                list.sort((a, b) => a.title.localeCompare(b.title));
                 return res.json({ songs: list });
             } catch (e) { return res.json({ songs: [] }); }
         }
@@ -11215,13 +11228,22 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
 
         // 1. Check local downloaded .opus/.mp3 files in public/songs/ first!
         try {
-            const songsDir = path.join(__dirname, 'public', 'songs');
+            const pubDir = path.join(__dirname, 'public');
+            const songsDir = path.join(pubDir, 'songs');
+            const allLocal = [];
+            if (fs.existsSync(pubDir)) {
+                fs.readdirSync(pubDir).filter(fn => /\.(opus|mp3|m4a|ogg|wav)$/i.test(fn)).forEach(fn => allLocal.push({ fn, url: '/' + encodeURIComponent(fn) }));
+            }
             if (fs.existsSync(songsDir)) {
-                const audioFiles = fs.readdirSync(songsDir).filter(fn => /\.(opus|mp3|m4a|ogg)$/i.test(fn));
+                fs.readdirSync(songsDir).filter(fn => /\.(opus|mp3|m4a|ogg|wav)$/i.test(fn)).forEach(fn => allLocal.push({ fn, url: '/songs/' + encodeURIComponent(fn) }));
+            }
+            if (allLocal.length > 0) {
+                const audioFiles = allLocal.map(x => x.fn);
+                const getUrlFor = (f) => (allLocal.find(x => x.fn === f) || {}).url;
                 if (audioFiles.length > 0) {
                     if (q.toLowerCase() === 'random') {
                         const pick = audioFiles[Math.floor(Math.random() * audioFiles.length)];
-                        return res.json({ url: '/songs/' + encodeURIComponent(pick), title: pick.replace(/\.[^.]+$/, '') });
+                        return res.json({ url: getUrlFor(pick), title: pick.replace(/\.[^.]+$/, '') });
                     }
                     const words = q.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
                     const match = audioFiles.find(fn => {
@@ -11229,7 +11251,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
                         return words.length > 0 && words.every(w => lowFn.includes(w));
                     }) || audioFiles.find(fn => fn.toLowerCase().includes(q.toLowerCase()));
                     if (match) {
-                        return res.json({ url: '/songs/' + encodeURIComponent(match), title: match.replace(/\.[^.]+$/, '') });
+                        return res.json({ url: getUrlFor(match), title: match.replace(/\.[^.]+$/, '') });
                     }
                 }
             }
@@ -11346,7 +11368,15 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
           if (d?._serverId && window.selectedServerId && d._serverId !== window.selectedServerId) return;
           const dock = document.getElementById('svMusicDock'), title = document.getElementById('svMusicTitle'), audio = document.getElementById('svMusicAudio');
           if (!dock || !audio) return;
-          dock.style.display = 'block'; title.textContent = '⏳ Finding: ' + d.query;
+          dock.style.setProperty('display', 'block', 'important');
+          dock.style.zIndex = '9999999';
+          if (d.url) {
+            title.textContent = '🎵 ' + (d.title || d.query);
+            audio.src = d.url;
+            audio.play().catch(() => { title.textContent = '▶ Tap Play: ' + (d.title || d.query); });
+            return;
+          }
+          title.textContent = '⏳ Finding: ' + d.query;
           try {
             const r = await fetch('/sv-music?q=' + encodeURIComponent(d.query));
             const data = await r.json();

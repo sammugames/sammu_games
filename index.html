@@ -263,14 +263,14 @@
 
 /* === SERVER_WP_PACK === */
 .srv-card.pokemon { border-color:#facc15; background:linear-gradient(90deg,rgba(220,38,38,0.35),rgba(250,204,21,0.25)); box-shadow:0 0 15px rgba(250,204,21,0.4); }
-      body.wp-pokemon { background: radial-gradient(circle at 50% 18%, #dc2626 0%, #991b1b 32%, #f8fafc 33%, #f8fafc 36%, #1e293b 37%, #090d16 100%) !important; }
-      body.wp-cute-babies { background: linear-gradient(160deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%) !important; }
-      body.wp-royal-queen { background: radial-gradient(circle at top, #831843 0%, #4c0519 45%, #1e1b4b 100%) !important; }
-      body.wp-cyber-aurora { background: radial-gradient(circle at 20% 20%, #0e7490 0%, #1e1b4b 50%, #090d16 100%) !important; }
-      body.wp-golden-empire { background: linear-gradient(155deg, #422006 0%, #713f12 45%, #0f172a 100%) !important; }
-      body.wp-emerald-matrix { background: radial-gradient(circle at center, #064e3b 0%, #022c22 55%, #050a08 100%) !important; }
-      body.wp-crimson-dragon { background: linear-gradient(160deg, #7f1d1d 0%, #450a0a 50%, #0f172a 100%) !important; }
-      body.wp-diamond-frost { background: linear-gradient(145deg, #083344 0%, #1d4ed8 45%, #311042 100%) !important; }
+      
+      
+      
+      
+      
+      
+      
+      
       #wpFloatingBadge { position:fixed; bottom:54px; right:12px; z-index:99990; background:rgba(15,23,42,0.85); border:1.5px solid #38bdf8; color:#fff; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:bold; pointer-events:none; display:none; }
 
 /* === SV_UI_HTML_PART1 === */
@@ -340,6 +340,27 @@
 </style>
 
 <style>#makeupModal,#chefModal,#cookModal,#skincareModal,#dollModal{display:none!important;}</style>
+<style id="sammuProMaxCss">
+  html, body {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.22), transparent 42%),
+      radial-gradient(circle at 82% 18%, rgba(168, 85, 247, 0.24), transparent 45%),
+      radial-gradient(circle at 50% 92%, rgba(236, 72, 153, 0.18), transparent 50%),
+      #040712 !important;
+    color: #f8fafc !important;
+  }
+  button, .chirp-btn, .btn-disco, .reaction-btn {
+    border-radius: 999px !important;
+    font-weight: 900 !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+    box-shadow: 0 4px 0 rgba(4, 7, 18, 0.9), 0 7px 16px rgba(0, 0, 0, 0.5) !important;
+    transition: transform 0.09s ease, box-shadow 0.09s ease !important;
+  }
+  button:active, .chirp-btn:active, .btn-disco:active, .reaction-btn:active {
+    transform: translateY(3px) scale(0.96) !important;
+    box-shadow: 0 1px 0 rgba(4, 7, 18, 0.95) !important;
+  }
+</style>
 </head>
 <body>
     <div id="floating-container"></div>
@@ -737,7 +758,7 @@
         </div>
 
         <div class="chirp-row">
-            <button class="chirp-btn" onclick="openDrawPad()">🎨 Draw Pad</button>
+            <button id="arenaLeftSongsBtn" class="chirp-btn" onclick="var m=document.getElementById('svDjClubModal');if(m){document.body.appendChild(m);m.style.setProperty('display','flex','important');m.style.zIndex='9999999';}if(typeof window.openSammuDjHub==='function')window.openSammuDjHub();" style="background:linear-gradient(90deg,#0284c7,#3b82f6);color:#fff;border:1.5px solid #38bdf8;">🎵 Songs</button>
             <button class="chirp-btn" onclick="toggleMusicStudio()">🎸 Jam</button>
             <button class="chirp-btn" onclick="toggleGifDrawer()">🎬 GIFs (50)</button>
             <button class="chirp-btn" onclick="quickBotCmd('!task')">⚡ !task</button>
@@ -2291,14 +2312,14 @@
  
 <style>
   .srv-card.pokemon { border-color:#facc15 !important; background:linear-gradient(90deg,rgba(220,38,38,0.35),rgba(250,204,21,0.25)) !important; box-shadow:0 0 15px rgba(250,204,21,0.4) !important; }
-  html.wp-pokemon, html.wp-pokemon body { background: radial-gradient(circle at 50% 18%, #dc2626 0%, #991b1b 32%, #f8fafc 33%, #f8fafc 36%, #1e293b 37%, #090d16 100%) fixed !important; }
-  html.wp-cute-babies, html.wp-cute-babies body { background: linear-gradient(160deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%) fixed !important; }
-  html.wp-royal-queen, html.wp-royal-queen body { background: radial-gradient(circle at top, #831843 0%, #4c0519 45%, #1e1b4b 100%) fixed !important; }
-  html.wp-cyber-aurora, html.wp-cyber-aurora body { background: radial-gradient(circle at 20% 20%, #0e7490 0%, #1e1b4b 50%, #090d16 100%) fixed !important; }
-  html.wp-golden-empire, html.wp-golden-empire body { background: linear-gradient(155deg, #422006 0%, #713f12 45%, #0f172a 100%) fixed !important; }
-  html.wp-emerald-matrix, html.wp-emerald-matrix body { background: radial-gradient(circle at center, #064e3b 0%, #022c22 55%, #050a08 100%) fixed !important; }
-  html.wp-crimson-dragon, html.wp-crimson-dragon body { background: linear-gradient(160deg, #7f1d1d 0%, #450a0a 50%, #0f172a 100%) fixed !important; }
-  html.wp-diamond-frost, html.wp-diamond-frost body { background: linear-gradient(145deg, #083344 0%, #1d4ed8 45%, #311042 100%) fixed !important; }
+  html
+  html
+  html
+  html
+  html
+  html
+  html
+  html
   #wpFloatingBadge { position:fixed; bottom:54px; right:12px; z-index:99990; background:rgba(15,23,42,0.88); border:1.5px solid #38bdf8; color:#fff; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:bold; pointer-events:none; display:none; }
 </style>
 <div id="wpFloatingBadge"></div>
@@ -2675,16 +2696,16 @@
     banner.id = 'svHeroLauncher';
     banner.innerHTML =
       '<div style="text-align:left;">' +
-        '<div style="font-weight:900;font-size:13px;color:#fde047;">🏙️ SAMMU CITY MMO (LANDSCAPE OPEN WORLD)</div>' +
+
         '<div style="font-size:10px;color:#e9d5ff;">Mahavishnu OP+ • Milly • Moon Medic • 4-Player Gangs • Empire</div>' +
       '</div>' +
       '<span style="background:#facc15;color:#111;font-weight:900;font-size:11px;padding:5px 10px;border-radius:10px;">PLAY ⚡</span>';
-    banner.onclick = function() { window.open('/sammu-city.html', '_blank'); };
+
     chatBox.parentNode.insertBefore(banner, chatBox);
   }
   setInterval(injectHeroBanner, 1200);
 
-  window.openSammuVerseModal = function() { window.open('/sammu-city.html', '_blank'); return;
+
     document.getElementById('svModal').style.display = 'flex';
     renderSvPowers(); renderDojoShop(); refreshOpponentDropdown();
     if (typeof socket !== 'undefined') { socket.emit('svGetStats'); socket.emit('svRequestLogs'); }
@@ -2912,7 +2933,7 @@
         const bar = document.createElement('div');
         bar.id = 'svDiscoBanner';
         bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#3b0764,#701a75,#1e1b4b);border:2px solid #facc15;border-radius:14px;padding:7px 12px;margin:6px auto;max-width:440px;width:96%;color:#fff;box-shadow:0 0 16px rgba(250,204,21,0.4);cursor:pointer;';
-        bar.innerHTML = '<div><b style="font-size:13px;color:#fde047;">🏙️ SAMMU CITY MMO (LANDSCAPE OPEN WORLD)</b><br><span style="font-size:10px;color:#e9d5ff;">21 Powers  • Dojo • Pets</span></div><span style="background:#facc15;color:#111;font-weight:900;font-size:11px;padding:5px 11px;border-radius:10px;">PLAY ⚡</span>';
+
         bar.onclick = function() {
           if (typeof window.openSammuVerseModal === 'function') {
             window.openSammuVerseModal();
@@ -10276,8 +10297,8 @@ document.addEventListener('click', function(e) {
   #svModal, #sv3dModal, #waterIoModal, #sammuverseModal, #sammuverse3dModal, #waterModal,
 </style>
 <div style="margin:8px auto;max-width:420px;text-align:center;">
-  <button onclick="window.open('/sammu-city.html','_blank')"
-    🏙️ ENTER SAMMU CITY (LANDSCAPE MMO)
+
+
   </button>
 </div>
 
@@ -10298,7 +10319,7 @@ document.addEventListener('click', function(e) {
       hero.dataset.cityPatched = '1';
       hero.style.background = 'linear-gradient(135deg, #f59e0b, #db2777, #4f46e5)';
       hero.style.border = '2px solid #fde047';
-      hero.onclick = function(e){ e.preventDefault(); e.stopPropagation(); window.open('/sammu-city.html', '_blank'); };
+
     }
     document.querySelectorAll('div, button, a').forEach(function(el){
       if (el.id === 'svHeroLauncher' || el.closest('#svHeroLauncher')) return;

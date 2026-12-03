@@ -33,7 +33,8 @@ io.use((socket, next) => {
 });
 
 io.on('connection', (socket) => {
-    socket.setMaxListeners(30);
+    socket.setMaxListeners(50);
+  socket.on('arenaPrankAlert', (data) => { io.emit('arenaPrankAlert', data); });
     let eventCount = 0;
     const resetTimer = setInterval(() => { eventCount = 0; }, 2000);
     socket.on('disconnect', () => clearInterval(resetTimer));
@@ -317,7 +318,6 @@ function startIslandGame() { ISLAND_STATE.day = 1; ISLAND_STATE.food = 100; ISLA
 function islandChoose(socket, action) { if (ISLAND_STATE.phase !== 'choose') return; const name = socket.username || 'Player'; if (action === 'Forage') { ISLAND_STATE.food += 20; } if (action === 'Stoke Fire') { ISLAND_STATE.fire += 20; } if (action === 'Hoard Rations') { ISLAND_STATE.food += 10; } ISLAND_STATE.phase = 'waiting'; }
 // ... more code ...
 
-app.get('/sammu-city.html', (req, res) => res.sendFile(path.join(__dirname, 'public', 'sammu-city.html')));
 
 require('./multi_servers')(app, io);
 const MAKEUP_STUDIO_WIDGET = `
@@ -1060,79 +1060,294 @@ app.get(['/', '/index.html'], (req, res, next) => {
     fs.readFile(indexPath, 'utf8', (err, html) => {
         if (err) return next();
         const CLEAN_DIRECT_PATCH = `
-<script id="sammuCleanDirectPatch">
-(function() {
-  function applyDirectUiFixes() {
-    // 1. Remove Makeup & Cook buttons permanently
-    document.querySelectorAll('button, a, div[onclick]').forEach(function(el) {
-      if (el.children.length === 0) {
-        var t = (el.textContent || '').trim();
-        var oc = el.getAttribute('onclick') || '';
-        if (/^(💄\s*)?makeup$/i.test(t) || /^(🍕\s*)?cook$/i.test(t) || /openMakeupBtn|openChefBtn/i.test(el.id || '')) {
-          el.remove();
-        }
-      }
-    });
 
-    // 2. Ensure Animate button is placed right beside Meme Studio
-    var memeBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
-      return /meme studio/i.test(b.textContent || '');
+`;
+        
+
+        const SONGS_MODAL_WIDGET = `
+
+
+
+<div id="svSongsModal" style="display:none;position:fixed;inset:0;background:rgba(5,8,20,0.95);z-index:9999999;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(10px);">
+  <div style="background:linear-gradient(155deg,#0f172a,#1e1b4b);border:2px solid #38bdf8;border-radius:20px;padding:14px;width:100%;max-width:410px;max-height:85vh;display:flex;flex-direction:column;color:#fff;box-shadow:0 0 35px rgba(56,189,248,0.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-weight:900;font-size:15px;color:#38bdf8;">🎵 ARENA SONG LIBRARY</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" onclick="playRandomArenaSong()" style="background:#f59e0b;border:none;color:#111;border-radius:8px;padding:4px 9px;font-weight:900;font-size:11px;cursor:pointer;">🎲 Shuffle</button>
+        <button type="button" onclick="document.getElementById('svSongsModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:8px;padding:4px 10px;font-weight:bold;cursor:pointer;">✕</button>
+      </div>
+    </div>
+    <input id="svSongSearchInput" oninput="filterArenaSongs()" placeholder="🔍 Search your songs..." style="width:100%;padding:8px 10px;border-radius:10px;border:1.5px solid #38bdf8;background:#090d16;color:#fff;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
+    <div id="svSongsListBox" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;min-height:140px;">
+      <div style="text-align:center;color:#94a3b8;font-size:12px;padding:16px;">Loading songs... ⏳</div>
+    </div>
+  </div>
+</div>
+<script id="svSongsHubScript">
+(function() {
+  window._allArenaSongs = [];
+
+  window.openSongsModal = async function() {
+    var modal = document.getElementById('svSongsModal');
+    var box = document.getElementById('svSongsListBox');
+    if (!modal || !box) return;
+    modal.style.setProperty('display', 'flex', 'important');
+    box.innerHTML = '<div style="text-align:center;color:#38bdf8;font-size:12px;padding:18px;">Loading songs from library... ⏳</div>';
+    try {
+      var res = await fetch('/sv-songs');
+      var data = await res.json();
+      window._allArenaSongs = Array.isArray(data.songs) ? data.songs : [];
+      renderArenaSongs(window._allArenaSongs);
+    } catch (e) {
+      box.innerHTML = '<div style="text-align:center;color:#f87171;font-size:12px;padding:18px;">⚠️ Could not fetch /sv-songs.</div>';
+    }
+  };
+
+  window.filterArenaSongs = function() {
+    var q = (document.getElementById('svSongSearchInput')?.value || '').toLowerCase().trim();
+    var filtered = window._allArenaSongs.filter(function(s) {
+      return (s.title || '').toLowerCase().includes(q);
     });
-    if (memeBtn && memeBtn.parentElement && !document.getElementById('btnOpenSammuFlip')) {
-      var animBtn = memeBtn.cloneNode(true);
-      animBtn.id = 'btnOpenSammuFlip';
-      animBtn.removeAttribute('onclick');
-      animBtn.innerHTML = '🎬 Animate';
-      animBtn.style.background = 'linear-gradient(90deg, #00f5d4, #0284c7)';
-      animBtn.style.color = '#052e16';
-      animBtn.onclick = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var m = document.getElementById('sfArenaModal');
-        if (m) {
-          m.style.display = 'flex';
-          if (typeof window.sfLoadFrame === 'function') window.sfLoadFrame(0);
-        }
-      };
-      memeBtn.parentElement.insertBefore(animBtn, memeBtn.nextSibling);
+    renderArenaSongs(filtered);
+  };
+
+  window.playSelectedArenaSong = function(song) {
+    if (!song) return;
+    var modal = document.getElementById('svSongsModal');
+    if (modal) modal.style.setProperty('display', 'none', 'important');
+
+    var sock = (typeof socket !== 'undefined') ? socket : window.socket;
+    if (sock && typeof sock.emit === 'function') {
+      sock.emit('svHubPlayAll', {
+        query: song.title,
+        url: song.url,
+        title: song.title,
+        serverId: window.selectedServerId || 'srv_samaksh'
+      });
     }
 
-    // 3. Remove the bottom purple bar that opens SammuCity
-    Array.from(document.querySelectorAll('div, button, a')).forEach(function(el) {
-      var st = (el.getAttribute('style') || '').toLowerCase();
-      var oc = (el.getAttribute('onclick') || '').toLowerCase();
-      var txt = (el.textContent || '').trim();
-      if ((st.includes('bottom:0') || st.includes('bottom: 0')) && (oc.includes('sammu-city') || /sammu\s*city|arena/i.test(txt)) && el.offsetHeight > 0 && el.offsetHeight < 80) {
-        el.remove();
-      }
-    });
+    var dock = document.getElementById('svMusicDock');
+    var tEl = document.getElementById('svMusicTitle');
+    var aud = document.getElementById('svMusicAudio');
+    if (dock && aud) {
+      dock.style.setProperty('display', 'block', 'important');
+      dock.style.zIndex = '9999999';
+      if (tEl) tEl.textContent = '🎵 ' + song.title;
+      aud.pause();
+      aud.src = song.url;
+      aud.load();
+      aud.play().catch(function(err) {
+        if (tEl) tEl.textContent = '▶ Tap Play on bar: ' + song.title;
+      });
+    }
+  };
 
-    // 4. Make SammuVerse button/banner open Sammu City directly (and disable SammuVerse RPG modal)
-    window.openSammuVerseModal = function() {
-      window.open('/sammu-city.html', '_blank');
-    };
-    Array.from(document.querySelectorAll('button, div, a')).forEach(function(el) {
-      if (el.children.length <= 3 && /sammuverse/i.test(el.textContent || '') && !el.closest('#svMusicDock')) {
-        el.onclick = function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          window.open('/sammu-city.html', '_blank');
-        };
-      }
+  window.playRandomArenaSong = function() {
+    if (!window._allArenaSongs.length) return;
+    var pick = window._allArenaSongs[Math.floor(Math.random() * window._allArenaSongs.length)];
+    window.playSelectedArenaSong(pick);
+  };
+
+  function renderArenaSongs(list) {
+    var box = document.getElementById('svSongsListBox');
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:18px;">No songs found in public/songs! 🎶</div>';
+      return;
+    }
+    box.innerHTML = '';
+    list.forEach(function(song) {
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.08);border:1px solid rgba(56,189,248,0.4);border-radius:11px;padding:8px 10px;gap:8px;cursor:pointer;';
+      row.onclick = function() { window.playSelectedArenaSong(song); };
+
+      var title = document.createElement('span');
+      title.style.cssText = 'font-size:12px;font-weight:bold;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left;';
+      title.textContent = '🎶 ' + song.title;
+
+      var playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.style.cssText = 'background:linear-gradient(90deg,#10b981,#059669);border:none;color:#fff;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;';
+      playBtn.textContent = '▶ Play';
+
+      row.appendChild(title);
+      row.appendChild(playBtn);
+      box.appendChild(row);
     });
   }
-  window.addEventListener('DOMContentLoaded', applyDirectUiFixes);
-  setInterval(applyDirectUiFixes, 900);
+
+  // Capture-phase global listener: guarantees tapping ANY "🎵 Songs" button opens the modal immediately!
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button, a, div') : null;
+    if (!btn || btn.closest('#svSongsModal')) return;
+    var txt = (btn.textContent || '').trim();
+    if (btn.id === 'openSongsHubBtn' || /^🎵\s*songs$/i.test(txt)) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.openSammuDjHub();
+    }
+  }, true);
+})();
+</script>`;
+        const allWidgets = new Array(SONGS_MODAL_WIDGET, CLEAN_DIRECT_PATCH, DIDI_PROMO_WIDGET, NEW_ARENAS_WIDGET, PROMAX_VOICE_WIDGET, app.locals.AVATAR_RPG_UI || '').join('\n');
+        res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.send(html.replace('</head>', `
+<style id="sammuProMaxCss">
+  /* 1. 3D Perspective Stage & Cyber Grid Floor */
+  html {
+    perspective: 1200px;
+    background: #040711 !important;
+  }
+  body {
+    background:
+      radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.22), transparent 42%),
+      radial-gradient(circle at 80% 15%, rgba(168, 85, 247, 0.24), transparent 45%),
+      radial-gradient(circle at 50% 95%, rgba(236, 72, 153, 0.18), transparent 50%),
+      #050814 !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    color: #f8fafc !important;
+    transform-style: preserve-3d;
+  }
+
+  /* Subtle 3D Animated Perspective Grid Backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168, 85, 247, 0.08) 1px, transparent 1px);
+    background-size: 38px 38px;
+    transform: perspective(600px) rotateX(35deg) scale(1.35);
+    transform-origin: center bottom;
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent 75%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent 75%);
+  }
+
+  /* 2. 3D Floating Glass Cards & Team Panels */
+  .card, .lobby-box, .team-card, .player-list-card, [class*="card"], [class*="panel"] {
+    background: linear-gradient(155deg, rgba(22, 33, 62, 0.78), rgba(11, 17, 34, 0.88)) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(125, 211, 252, 0.25) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    border-radius: 20px !important;
+    box-shadow:
+      0 12px 0 rgba(4, 7, 18, 0.75),
+      0 18px 35px rgba(0, 0, 0, 0.6),
+      inset 0 1px 1px rgba(255, 255, 255, 0.16) !important;
+    transform: translateZ(10px);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease !important;
+  }
+
+  /* 3. Tactile 3D Extruded Keycap Buttons */
+  button, .chirp-btn, .btn-disco {
+    border-radius: 999px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.25px !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.38) !important;
+    box-shadow:
+      0 4px 0 rgba(5, 8, 20, 0.85),
+      0 8px 18px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+    transform: translate3d(0, 0, 6px);
+    transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.1s ease, filter 0.15s ease !important;
+  }
+  button:active, .chirp-btn:active, .btn-disco:active {
+    transform: translate3d(0, 3px, 0) scale(0.97) !important;
+    box-shadow:
+      0 1px 0 rgba(5, 8, 20, 0.9),
+      0 3px 8px rgba(0, 0, 0, 0.4) !important;
+    filter: brightness(1.15) !important;
+  }
+
+  /* 4. 3D Floating Headings with Neon Depth */
+  h1, h2, h3 {
+    text-shadow:
+      0 2px 0 rgba(15, 23, 42, 0.95),
+      0 4px 14px rgba(56, 189, 248, 0.45) !important;
+    letter-spacing: 0.4px !important;
+  }
+
+  /* 5. Smooth 3D Scrollable Chirp Row */
+  .chirp-row {
+    display: flex !important;
+    gap: 8px !important;
+    padding: 8px 4px 10px 4px !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  .chirp-row::-webkit-scrollbar { display: none !important; }
+
+  /* 6. 3D Layered Chat Bubbles */
+  #chat-box > div, .chat-msg, .msg-bubble {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.9)) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: 18px !important;
+    box-shadow:
+      0 4px 0 rgba(6, 9, 20, 0.65),
+      0 8px 18px rgba(0, 0, 0, 0.35) !important;
+    animation: proMax3dMsg 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes proMax3dMsg {
+    from { opacity: 0; transform: perspective(600px) rotateX(-14deg) translateY(10px) scale(0.96); }
+    to { opacity: 1; transform: perspective(600px) rotateX(0deg) translateY(0) scale(1); }
+  }
+
+  /* 7. Recessed 3D Input Well */
+  input[type="text"], input:not([type]) {
+    background: rgba(6, 10, 22, 0.9) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+    border-radius: 999px !important;
+    color: #fff !important;
+    padding: 10px 15px !important;
+    box-shadow:
+      inset 0 3px 7px rgba(0, 0, 0, 0.75),
+      0 2px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+  input[type="text"]:focus, input:not([type]):focus {
+    outline: none !important;
+    border-color: #38bdf8 !important;
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.7),
+      0 0 18px rgba(56, 189, 248, 0.55) !important;
+  }
+</style>
+<script id="sammu3dTiltEngine">
+(function() {
+  // Interactive 3D touch/pointer tilt on cards & team panels
+  function attach3dTilt() {
+    document.querySelectorAll('.card, .lobby-box, .team-card, .player-list-card').forEach(function(card) {
+      if (card.dataset.tilt3dBound) return;
+      card.dataset.tilt3dBound = '1';
+      card.addEventListener('pointermove', function(e) {
+        var rect = card.getBoundingClientRect();
+        var x = (e.clientX - rect.left) / rect.width - 0.5;
+        var y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = 'perspective(800px) rotateX(' + (-y * 7).toFixed(1) + 'deg) rotateY(' + (x * 7).toFixed(1) + 'deg) translateZ(12px)';
+      });
+      card.addEventListener('pointerleave', function() {
+        card.style.transform = 'translateZ(10px)';
+      });
+    });
+  }
+  setInterval(attach3dTilt, 1500);
 })();
 </script>
-`;
-        const allWidgets = new Array(CLEAN_DIRECT_PATCH, DIDI_PROMO_WIDGET, NEW_ARENAS_WIDGET, PROMAX_VOICE_WIDGET, app.locals.AVATAR_RPG_UI || '').join('\n');
-        res.send(html.replace('</body>', allWidgets + '\n</body>'));
+` + '\n</head>').replace('</body>', allWidgets + '\n</body>'));
     });
 });
 
 
 
+app.get('/sammu-city.html', (req, res) => {
+    res.send('<script>window.close(); location.replace("/");</script>');
+});
 app.use(express.static(__dirname));
 app.use(express.static(path.join(__dirname, 'public')));
 io.engine.pingTimeout = 60000;
@@ -4560,298 +4775,3 @@ io.on('connection', (socket) => {
 });
 
 // ============================================================================
-// 🏙️ SAMMU CITY V2 NATIVE SERVER HUB
-// ============================================================================
-const CITY_DB_FILE = path.join(__dirname, 'sammu_city.json');
-const CITY_PROPERTIES = {
-  neon_cafe:    { name: "☕ Neon Cafe",         cost: 300,  rate: 25 },
-  cyber_arcade: { name: "🕹️ Cyber Arcade",      cost: 700,  rate: 65 },
-  phonk_club:   { name: "🎧 Phonk VIP Club",    cost: 1500, rate: 150 },
-  dojo_academy: { name: "⛩️ Dojo Wing",         cost: 2500, rate: 260 },
-  gold_vault:   { name: "🏦 Skyline Gold Vault",cost: 4000, rate: 420 }
-};
-
-const CITY_AVATAR_META = {
-  citizen_biker:    { reqLv: 1,  hostOnly: null,      maxHp: 115 },
-  citizen_ninja:    { reqLv: 5,  hostOnly: null,      maxHp: 135 },
-  citizen_hacker:   { reqLv: 10, hostOnly: null,      maxHp: 155 },
-  inferno_striker:  { reqLv: 15, hostOnly: null,      maxHp: 180 },
-  dragon_sovereign: { reqLv: 22, hostOnly: null,      maxHp: 210 },
-  cosmic_ascendant: { reqLv: 30, hostOnly: null,      maxHp: 245 },
-  milly_queen:      { reqLv: 1,  hostOnly: "milly",   maxHp: 260 },
-  moon_medic:       { reqLv: 1,  hostOnly: "moon",    maxHp: 275 },
-  mahavishnu:       { reqLv: 1,  hostOnly: "creator", maxHp: 350 }
-};
-
-const HOST_SECRET_CODES = {
-  "SAMAKSH777": "mahavishnu",
-  "MOON777":    "moon_medic",
-  "MILLY777":   "milly_queen"
-};
-
-let cityDB = {
-  players: {}, gangs: {},
-  turfs: {
-    downtown: { name: "🏙️ Downtown Plaza", ownerGang: null, income: 45 },
-    empire:   { name: "🏢 Empire Skyline", ownerGang: null, income: 85 },
-    turf:     { name: "⚔️ Bloodline Turf", ownerGang: null, income: 110 },
-    highway:  { name: "🏎️ Neon Highway",   ownerGang: null, income: 65 },
-    dojo:     { name: "⛩️ Sacred Dojo",    ownerGang: null, income: 90 },
-    harbor:   { name: "🌊 Cyber Harbor",   ownerGang: null, income: 70 }
-  }
-};
-
-try {
-  if (fs.existsSync(CITY_DB_FILE)) {
-    const parsed = JSON.parse(fs.readFileSync(CITY_DB_FILE, 'utf8'));
-    cityDB.players = parsed.players || {};
-    cityDB.gangs = parsed.gangs || {};
-    cityDB.turfs = { ...cityDB.turfs, ...(parsed.turfs || {}) };
-  }
-} catch (e) {}
-
-function saveCityDB() {
-  try { fs.writeFileSync(CITY_DB_FILE, JSON.stringify(cityDB, null, 2)); } catch (e) {}
-}
-
-function canUseCityAvatar(avId, level, unlockedHosts) {
-  const meta = CITY_AVATAR_META[avId];
-  if (!meta) return { ok: false, msg: "Unknown avatar!" };
-  const unlocked = Array.isArray(unlockedHosts) ? unlockedHosts : [];
-  if (meta.hostOnly && !unlocked.includes(avId)) {
-    return { ok: false, msg: "🔐 Enter the Secret Host Code in 🎭 Avatars to unlock!" };
-  }
-  if (level < meta.reqLv && !unlocked.includes("mahavishnu")) {
-    return { ok: false, msg: `🔒 Requires Dojo Level ${meta.reqLv}! Train in ⛩️ Dojo!` };
-  }
-  return { ok: true };
-}
-
-function ensureCityPlayer(uname, isCreator) {
-  const clean = String(uname || 'Citizen').trim();
-  const key = clean.toLowerCase();
-  if (!cityDB.players[key]) {
-    cityDB.players[key] = {
-      username: clean, avatar: 'citizen_biker', gang: null, props: [], kills: 0,
-      level: 1, xp: 0, pvp: false, unlockedHosts: [],
-      maxHp: 115, lastCollect: Date.now() / 1000
-    };
-  }
-  const p = cityDB.players[key];
-  p.username = clean;
-  if (typeof p.level !== 'number') p.level = 1;
-  if (typeof p.xp !== 'number') p.xp = 0;
-  if (typeof p.pvp !== 'boolean') p.pvp = false;
-  if (!Array.isArray(p.unlockedHosts)) p.unlockedHosts = [];
-  if (!canUseCityAvatar(p.avatar, p.level, p.unlockedHosts).ok) p.avatar = 'citizen_biker';
-  p.maxHp = CITY_AVATAR_META[p.avatar].maxHp + (p.level - 1) * 4;
-  return p;
-}
-
-const cityOnline = new Map();
-let cityWorldEvent = null;
-
-setInterval(() => {
-  if (!cityOnline.size) return;
-  const now = Date.now();
-  const list = Array.from(cityOnline.values()).map(p => ({ ...p, bubble: (p.bubble && p.bubbleUntil > now) ? p.bubble : '' }));
-  io.to('sammu_city_world').emit('city:state', { players: list, event: cityWorldEvent });
-}, 55);
-
-setInterval(() => {
-  if (!cityOnline.size || cityWorldEvent) return;
-  const evs = [
-    { id: "van", title: "💰 Armored Bank Van in Downtown! (+400🪙)", reward: 400, x: 650, y: 1150 },
-    { id: "drop", title: "📦 Cyber Drop on Neon Highway! (+300🪙)", reward: 300, x: 2650, y: 1650 },
-    { id: "crate", title: "👑 Royal Crate in Empire Skyline! (+350🪙)", reward: 350, x: 2550, y: 550 }
-  ];
-  cityWorldEvent = evs[Math.floor(Math.random() * evs.length)];
-  io.to('sammu_city_world').emit('city:chatMsg', { username: '🏙️ CITY ALERT', text: cityWorldEvent.title, color: '#facc15' });
-  setTimeout(() => { cityWorldEvent = null; }, 35000);
-}, 45000);
-
-io.on('connection', (socket) => {
-  socket.on('city:join', ({ username, avatar, deviceId }) => {
-    const uname = String(username || socket.username || 'Citizen').trim().slice(0, 18);
-    socket.username = uname;
-    if (deviceId) socket.deviceId = String(deviceId);
-    const isCreator = isCreatorDevice(socket) || ['samaksh','sammu'].includes(uname.toLowerCase());
-    socket.join('sammu_city_world');
-    const pData = ensureCityPlayer(uname, isCreator);
-    if (avatar && canUseCityAvatar(avatar, pData.level, pData.unlockedHosts).ok) pData.avatar = avatar;
-    saveCityDB();
-    cityOnline.set(socket.id, {
-      id: socket.id, username: uname, avatar: pData.avatar, gang: pData.gang || null,
-      level: pData.level, pvp: Boolean(pData.pvp),
-      x: 1550 + Math.floor(Math.random() * 120), y: 1050 + Math.floor(Math.random() * 120),
-      hp: pData.maxHp, maxHp: pData.maxHp, isCreator, bubble: '', bubbleUntil: 0, moving: false
-    });
-    const coins = (typeof getCoins === 'function') ? getCoins(uname) : 500;
-    applyCityAvatarToSocket(socket, pData.avatar);
-    socket.emit('city:initData', { ok: true, player: pData, gangs: cityDB.gangs, turfs: cityDB.turfs, props: CITY_PROPERTIES, isCreator, coins, selfId: socket.id });
-    io.to('sammu_city_world').emit('city:chatMsg', { username: '🏙️ Sammu City', text: `${uname} (Lv.${pData.level}) entered the city!`, color: '#38bdf8' });
-  });
-
-  socket.on('city:move', ({ x, y, moving }) => {
-    const p = cityOnline.get(socket.id);
-    if (!p) return;
-    p.x = Math.max(60, Math.min(3140, Number(x) || p.x));
-    p.y = Math.max(60, Math.min(2140, Number(y) || p.y));
-    p.moving = Boolean(moving);
-    if (cityWorldEvent && Math.hypot(p.x - cityWorldEvent.x, p.y - cityWorldEvent.y) < 65) {
-      const ev = cityWorldEvent; cityWorldEvent = null;
-      if (typeof addCoins === 'function') addCoins(p.username, ev.reward);
-      io.to('sammu_city_world').emit('city:chatMsg', { username: '💰 HEIST', text: `${p.username} claimed +${ev.reward}🪙!`, color: '#4ade80' });
-    }
-  });
-    socket.on('city:attack', () => {
-    const me = cityOnline.get(socket.id);
-    if (!me) return;
-    io.to('sammu_city_world').emit('city:fx', { type: 'slash', x: me.x, y: me.y, avatar: me.avatar });
-    if (me.x >= 1150 && me.x <= 2050 && me.y >= 80 && me.y <= 680) {
-      const pData = ensureCityPlayer(me.username, me.isCreator);
-      const gain = me.avatar === 'mahavishnu' ? 60 : 35;
-      pData.xp += gain;
-      let lvUp = false;
-      while (pData.xp >= pData.level * 100 && pData.level < 50) { pData.xp -= pData.level * 100; pData.level++; lvUp = true; }
-      pData.maxHp = CITY_AVATAR_META[pData.avatar].maxHp + (pData.level - 1) * 4;
-      me.level = pData.level; me.maxHp = pData.maxHp; if (lvUp) me.hp = me.maxHp;
-      saveCityDB();
-      socket.emit('city:initData', { ok: true, player: pData, isCreator: me.isCreator, coins: (typeof getCoins === 'function') ? getCoins(me.username) : 500, selfId: socket.id });
-      return socket.emit('city:toast', lvUp ? `🎉 DOJO LEVEL UP! Reached Lv.${pData.level}!` : `🥋 +${gain} XP (${pData.xp}/${pData.level * 100})`);
-    }
-    if (!me.pvp) return socket.emit('city:toast', '🛡️ Enable PvP (top-left) to duel, or train in ⛩️ Dojo!');
-    const dmg = (me.avatar === 'mahavishnu' ? 55 : 26) + Math.floor(me.level * 1.2);
-    for (const [sid, other] of cityOnline.entries()) {
-      if (sid === socket.id || !other.pvp || (me.gang && other.gang === me.gang)) continue;
-      if (Math.hypot(other.x - me.x, other.y - me.y) <= (me.avatar === 'mahavishnu' ? 145 : 95)) {
-        other.hp = Math.max(0, other.hp - dmg);
-        if (!other.hp) {
-          other.hp = other.maxHp; other.x = 1580; other.y = 1080;
-          if (typeof addCoins === 'function') addCoins(me.username, 75);
-          io.to('sammu_city_world').emit('city:chatMsg', { username: '⚔️ KO', text: `${me.username} defeated ${other.username} (+75🪙)!`, color: '#f87171' });
-        }
-      }
-    }
-  });
-
-  socket.on('city:ability', () => {
-    const me = cityOnline.get(socket.id);
-    if (!me) return;
-    if (me.avatar === 'moon_medic') {
-      io.to('sammu_city_world').emit('city:fx', { type: 'heal', x: me.x, y: me.y });
-      for (const o of cityOnline.values()) if ((o.id === me.id || (me.gang && o.gang === me.gang)) && Math.hypot(o.x - me.x, o.y - me.y) <= 210) o.hp = Math.min(o.maxHp, o.hp + 80);
-    } else if (me.avatar === 'mahavishnu') {
-      io.to('sammu_city_world').emit('city:fx', { type: 'chakra', x: me.x, y: me.y });
-      for (const [sid, o] of cityOnline.entries()) {
-        if (sid === socket.id || !o.pvp || (me.gang && o.gang === me.gang)) continue;
-        if (Math.hypot(o.x - me.x, o.y - me.y) <= 240) { o.hp = Math.max(0, o.hp - 110); if (!o.hp) { o.hp = o.maxHp; o.x = 1580; o.y = 1080; } }
-      }
-    } else io.to('sammu_city_world').emit('city:fx', { type: 'boost', x: me.x, y: me.y });
-  });
-    socket.on('city:action', (pl) => {
-    const me = cityOnline.get(socket.id);
-    if (!me || !pl) return;
-    const pData = ensureCityPlayer(me.username, me.isCreator);
-    let msg = '';
-    if (pl.action === 'unlockHostCode') {
-      const targetAv = HOST_SECRET_CODES[String(pl.code || '').trim().toUpperCase()];
-      if (!targetAv) return socket.emit('city:toast', '❌ Invalid Host Secret Code!');
-      if (!pData.unlockedHosts.includes(targetAv)) pData.unlockedHosts.push(targetAv);
-      pData.avatar = targetAv; me.avatar = targetAv;
-      pData.maxHp = CITY_AVATAR_META[targetAv].maxHp + (pData.level - 1) * 4; me.maxHp = pData.maxHp; me.hp = me.maxHp;
-      applyCityAvatarToSocket(socket, targetAv);
-      msg = `🔓 SECRET HOST AVATAR UNLOCKED: ${targetAv.toUpperCase()}!`;
-    } else if (pl.action === 'togglePvp') {
-      pData.pvp = !pData.pvp; me.pvp = pData.pvp;
-      msg = me.pvp ? '⚔️ PvP COMBAT ON!' : '🛡️ PvP PEACEFUL SHIELD ON!';
-    } else if (pl.action === 'setAvatar') {
-      const chk = canUseCityAvatar(pl.avatar, pData.level, pData.unlockedHosts);
-      if (!chk.ok) return socket.emit('city:toast', chk.msg);
-      pData.avatar = pl.avatar; me.avatar = pl.avatar;
-      pData.maxHp = CITY_AVATAR_META[pl.avatar].maxHp + (pData.level - 1) * 4; me.maxHp = pData.maxHp; me.hp = me.maxHp;
-      applyCityAvatarToSocket(socket, pl.avatar);
-      msg = `✨ Equipped ${pl.avatar.replace('_',' ').toUpperCase()}!`;
-    } else if (pl.action === 'createGang') {
-      const gn = String(pl.gangName || '').trim().slice(0, 16), gt = String(pl.gangTag || '').trim().toUpperCase().slice(0, 4);
-      if (gn.length < 2 || gt.length < 2 || pData.gang || cityDB.gangs[gt.toLowerCase()]) return socket.emit('city:toast', 'Invalid or taken gang!');
-      const gid = gt.toLowerCase();
-      cityDB.gangs[gid] = { id: gid, name: gn, tag: gt, leader: me.username, members: [me.username], max: 4 };
-      pData.gang = gid; me.gang = gid; msg = `🏴‍☠️ Created [${gt}] ${gn}!`;
-    } else if (pl.action === 'joinGang') {
-      const g = cityDB.gangs[String(pl.gangId || '').toLowerCase()];
-      if (!g || pData.gang || g.members.length >= 4) return socket.emit('city:toast', 'Cannot join gang!');
-      g.members.push(me.username); pData.gang = g.id; me.gang = g.id; msg = `🤝 Joined [${g.tag}]!`;
-    } else if (pl.action === 'leaveGang') {
-      const g = cityDB.gangs[pData.gang];
-      if (g) { g.members = g.members.filter(m => m.toLowerCase() !== me.username.toLowerCase()); if (!g.members.length) delete cityDB.gangs[pData.gang]; }
-      pData.gang = null; me.gang = null; msg = 'Left gang.';
-    } else if (pl.action === 'buyProp') {
-      const pr = CITY_PROPERTIES[pl.propId];
-      if (!pr || pData.props.includes(pl.propId)) return;
-      if (((typeof getCoins === 'function') ? getCoins(me.username) : 0) < pr.cost) return socket.emit('city:toast', `Need ${pr.cost}🪙!`);
-      if (typeof addCoins === 'function') addCoins(me.username, -pr.cost);
-      pData.props.push(pl.propId); msg = `🏢 Bought ${pr.name}!`;
-    } else if (pl.action === 'collect') {
-      const now = Date.now() / 1000, mins = Math.min(60, Math.max(0, (now - (pData.lastCollect || now)) / 60));
-      let rate = pData.props.reduce((a, k) => a + (CITY_PROPERTIES[k]?.rate || 0), 0);
-      if (pData.gang) Object.values(cityDB.turfs).forEach(t => { if (t.ownerGang === pData.gang) rate += t.income; });
-      const earned = Math.floor(rate * mins * (pData.avatar === 'mahavishnu' ? 1.6 : 1.1));
-      pData.lastCollect = now; if (earned > 0 && typeof addCoins === 'function') addCoins(me.username, earned);
-      msg = `💰 Collected +${earned}🪙!`;
-    } else if (pl.action === 'captureTurf') {
-      if (!cityDB.turfs[pl.turfId] || !pData.gang) return socket.emit('city:toast', 'Join a gang first!');
-      cityDB.turfs[pl.turfId].ownerGang = pData.gang; msg = `⚔️ Captured ${cityDB.turfs[pl.turfId].name}!`;
-    }
-    saveCityDB();
-    socket.emit('city:initData', { ok: true, player: pData, gangs: cityDB.gangs, turfs: cityDB.turfs, props: CITY_PROPERTIES, isCreator: me.isCreator, coins: (typeof getCoins === 'function') ? getCoins(me.username) : 500, selfId: socket.id });
-    if (msg) socket.emit('city:toast', msg);
-  });
-
-  socket.on('city:chat', (txt) => {
-    const me = cityOnline.get(socket.id), clean = String(txt || '').trim().slice(0, 110);
-    if (!me || !clean) return;
-    me.bubble = clean; me.bubbleUntil = Date.now() + 5500;
-    io.to('sammu_city_world').emit('city:chatMsg', { username: (me.gang ? `[${me.gang.toUpperCase()}] ` : '') + me.username, text: clean, color: me.avatar === 'mahavishnu' ? '#facc15' : '#ffffff' });
-  });
-
-  socket.on('disconnect', () => cityOnline.delete(socket.id));
-});
-
-// ============================================================================
-// 🎭 SYNC SAMMU CITY AVATAR INTO MAIN LOBBY CHAT & PLAYER BADGES
-// ============================================================================
-const CITY_AVATAR_ICONS = {
-  mahavishnu: '🔱',
-  milly_queen: '👑',
-  moon_medic: '🩺',
-  citizen_biker: '🏍️',
-  citizen_ninja: '🥷',
-  citizen_hacker: '🕶️'
-};
-
-function applyCityAvatarToSocket(socket, avKey) {
-  const icon = CITY_AVATAR_ICONS[avKey];
-  if (!icon || !socket) return;
-  socket.avatar = icon;
-  socket.cityAvatarKey = avKey;
-  if (typeof sessionMemory !== 'undefined' && sessionMemory[socket.id]) {
-    sessionMemory[socket.id].avatar = icon;
-  }
-  const srvId = socket.activeServerId;
-  if (srvId && srvId !== 'global') {
-    runInServerRoom(srvId, () => {
-      const p = players.find(x => x.id === socket.id || (socket.username && x.username.toLowerCase() === socket.username.toLowerCase()));
-      if (p) p.avatar = icon;
-      io.to(srvId).emit('updatePlayers', players);
-    });
-  }
-}
-
-io.on('connection', (socket) => {
-  socket.prependListener('chatMessage', (payload) => {
-    if (socket.avatar && payload && typeof payload === 'object' && !payload.avatar) {
-      payload.avatar = socket.avatar;
-    }
-  });
-});
