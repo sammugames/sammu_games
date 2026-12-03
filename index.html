@@ -220,6 +220,13 @@
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
   }
 
+
+  /* Hide leftover empty purple bar above chirp-row */
+  #sammuVerseBar, .sammuverse-bar, div[style*="border: 2px solid #a855f7"][style*="border-radius: 999px"]:empty,
+  div[style*="border:2px solid #a855f7"]:empty {
+    display: none !important;
+  }
+
 </style>
   <style>
 /* === MULTI_SERVER_UI === */
@@ -6017,8 +6024,8 @@ try {
             Array.from(document.querySelectorAll('button, a, div[onclick]')).find(el => el.children.length === 0 && /jam|🎹/i.test(el.textContent || ''));
           if (anchor && anchor.parentNode) {
             const btn = anchor.cloneNode(true);
-            btn.id = 'openPhonkDjBtn'; btn.removeAttribute('onclick'); btn.textContent = '🎧 Phonk DJ';
-            btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); document.getElementById('phonkDjModal').style.display = 'flex'; };
+            btn.id = 'openPhonkDjBtn'; btn.removeAttribute('onclick'); btn.id = 'arenaSongsBtn'; btn.textContent = '🎵 Songs'; btn.style.background = 'linear-gradient(90deg,#0284c7,#3b82f6)'; btn.style.color = '#fff'; btn.style.border = '1.5px solid #38bdf8';
+            btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); var m=document.getElementById('svDjClubModal');if(m){document.body.appendChild(m);m.style.setProperty('display','flex','important');m.style.zIndex='9999999';}if(typeof window.openSammuDjHub==='function')window.openSammuDjHub(); };
             anchor.parentNode.insertBefore(btn, anchor.nextSibling);
           }
         }
