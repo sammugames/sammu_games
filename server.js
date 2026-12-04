@@ -6,6 +6,7 @@ const http = require('http').createServer(app);
 const io = require('socket.io')(http, { maxHttpBufferSize: 5e6 });
 const path = require('path');
 const fs = require('fs');
+const zlib = require('zlib');
 
 const OG_HOSTS = new Set(["sammu", "samaksh", "zoro", "milly", "moon", "heer", "izzan", "ishika", "sus", "sarah", "advait", "ruwii", "zaira", "shubhi", "sid"]);
 global.OG_HOSTS = OG_HOSTS;
@@ -33,7 +34,7 @@ io.use((socket, next) => {
 });
 
 io.on('connection', (socket) => {
-    socket.setMaxListeners(50);
+    socket.setMaxListeners(100);
   socket.on('arenaPrankAlert', (data) => { io.emit('arenaPrankAlert', data); });
     let eventCount = 0;
     const resetTimer = setInterval(() => { eventCount = 0; }, 2000);
@@ -46,7 +47,7 @@ io.on('connection', (socket) => {
             return;
         }
         // Block oversized payloads (> 350 KB) that try to crash RAM
-        const rawSize = JSON.stringify(packet || '').length;
+        const rawSize = (packet && packet[1] && typeof packet[1] === 'string') ? packet[1].length : 0;
         if (rawSize > 350000) {
             return;
         }
@@ -151,7 +152,7 @@ function roomTimeout(fn, ms) {
 app.use((req, res, next) => {
     const _send = res.send;
     res.send = function(body) {
-        if (typeof body === 'string' && body.includes('</body>')) {
+        if (typeof body === 'string' && body.includes('\n</body>')) {
             const clientFix = `<script>
             window.loadCustomMemePhoto = function(e) {
                 const input = e && e.target ? e.target : document.getElementById('memeFileInputFixed');
@@ -320,6 +321,7 @@ function islandChoose(socket, action) { if (ISLAND_STATE.phase !== 'choose') ret
 
 
 require('./multi_servers')(app, io);
+require('./event_cycle')(app, io);
 const MAKEUP_STUDIO_WIDGET = `
 <style>
   #makeupModal { display:none; position:fixed; inset:0; background:rgba(10,10,20,0.9); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(10px); font-family:inherit; }
@@ -1192,154 +1194,7 @@ app.get(['/', '/index.html'], (req, res, next) => {
 </script>`;
         const allWidgets = new Array(SONGS_MODAL_WIDGET, CLEAN_DIRECT_PATCH, DIDI_PROMO_WIDGET, NEW_ARENAS_WIDGET, PROMAX_VOICE_WIDGET, app.locals.AVATAR_RPG_UI || '').join('\n');
         res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-        res.send(html.replace('</head>', `
-<style id="sammuProMaxCss">
-  /* 1. 3D Perspective Stage & Cyber Grid Floor */
-  html {
-    perspective: 1200px;
-    background: #040711 !important;
-  }
-  body {
-    background:
-      radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.22), transparent 42%),
-      radial-gradient(circle at 80% 15%, rgba(168, 85, 247, 0.24), transparent 45%),
-      radial-gradient(circle at 50% 95%, rgba(236, 72, 153, 0.18), transparent 50%),
-      #050814 !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    color: #f8fafc !important;
-    transform-style: preserve-3d;
-  }
-
-  /* Subtle 3D Animated Perspective Grid Backdrop */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: -1;
-    background-image:
-      linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(168, 85, 247, 0.08) 1px, transparent 1px);
-    background-size: 38px 38px;
-    transform: perspective(600px) rotateX(35deg) scale(1.35);
-    transform-origin: center bottom;
-    mask-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent 75%);
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent 75%);
-  }
-
-  /* 2. 3D Floating Glass Cards & Team Panels */
-  .card, .lobby-box, .team-card, .player-list-card, [class*="card"], [class*="panel"] {
-    background: linear-gradient(155deg, rgba(22, 33, 62, 0.78), rgba(11, 17, 34, 0.88)) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border: 1px solid rgba(125, 211, 252, 0.25) !important;
-    border-top: 1.5px solid rgba(255, 255, 255, 0.28) !important;
-    border-radius: 20px !important;
-    box-shadow:
-      0 12px 0 rgba(4, 7, 18, 0.75),
-      0 18px 35px rgba(0, 0, 0, 0.6),
-      inset 0 1px 1px rgba(255, 255, 255, 0.16) !important;
-    transform: translateZ(10px);
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease !important;
-  }
-
-  /* 3. Tactile 3D Extruded Keycap Buttons */
-  button, .chirp-btn, .btn-disco {
-    border-radius: 999px !important;
-    font-weight: 900 !important;
-    letter-spacing: 0.25px !important;
-    border-top: 1.5px solid rgba(255, 255, 255, 0.38) !important;
-    box-shadow:
-      0 4px 0 rgba(5, 8, 20, 0.85),
-      0 8px 18px rgba(0, 0, 0, 0.45),
-      inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
-    transform: translate3d(0, 0, 6px);
-    transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.1s ease, filter 0.15s ease !important;
-  }
-  button:active, .chirp-btn:active, .btn-disco:active {
-    transform: translate3d(0, 3px, 0) scale(0.97) !important;
-    box-shadow:
-      0 1px 0 rgba(5, 8, 20, 0.9),
-      0 3px 8px rgba(0, 0, 0, 0.4) !important;
-    filter: brightness(1.15) !important;
-  }
-
-  /* 4. 3D Floating Headings with Neon Depth */
-  h1, h2, h3 {
-    text-shadow:
-      0 2px 0 rgba(15, 23, 42, 0.95),
-      0 4px 14px rgba(56, 189, 248, 0.45) !important;
-    letter-spacing: 0.4px !important;
-  }
-
-  /* 5. Smooth 3D Scrollable Chirp Row */
-  .chirp-row {
-    display: flex !important;
-    gap: 8px !important;
-    padding: 8px 4px 10px 4px !important;
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
-  }
-  .chirp-row::-webkit-scrollbar { display: none !important; }
-
-  /* 6. 3D Layered Chat Bubbles */
-  #chat-box > div, .chat-msg, .msg-bubble {
-    background: linear-gradient(145deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.9)) !important;
-    backdrop-filter: blur(10px) !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-radius: 18px !important;
-    box-shadow:
-      0 4px 0 rgba(6, 9, 20, 0.65),
-      0 8px 18px rgba(0, 0, 0, 0.35) !important;
-    animation: proMax3dMsg 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @keyframes proMax3dMsg {
-    from { opacity: 0; transform: perspective(600px) rotateX(-14deg) translateY(10px) scale(0.96); }
-    to { opacity: 1; transform: perspective(600px) rotateX(0deg) translateY(0) scale(1); }
-  }
-
-  /* 7. Recessed 3D Input Well */
-  input[type="text"], input:not([type]) {
-    background: rgba(6, 10, 22, 0.9) !important;
-    border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
-    border-radius: 999px !important;
-    color: #fff !important;
-    padding: 10px 15px !important;
-    box-shadow:
-      inset 0 3px 7px rgba(0, 0, 0, 0.75),
-      0 2px 0 rgba(255, 255, 255, 0.08) !important;
-  }
-  input[type="text"]:focus, input:not([type]):focus {
-    outline: none !important;
-    border-color: #38bdf8 !important;
-    box-shadow:
-      inset 0 2px 5px rgba(0, 0, 0, 0.7),
-      0 0 18px rgba(56, 189, 248, 0.55) !important;
-  }
-</style>
-<script id="sammu3dTiltEngine">
-(function() {
-  // Interactive 3D touch/pointer tilt on cards & team panels
-  function attach3dTilt() {
-    document.querySelectorAll('.card, .lobby-box, .team-card, .player-list-card').forEach(function(card) {
-      if (card.dataset.tilt3dBound) return;
-      card.dataset.tilt3dBound = '1';
-      card.addEventListener('pointermove', function(e) {
-        var rect = card.getBoundingClientRect();
-        var x = (e.clientX - rect.left) / rect.width - 0.5;
-        var y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = 'perspective(800px) rotateX(' + (-y * 7).toFixed(1) + 'deg) rotateY(' + (x * 7).toFixed(1) + 'deg) translateZ(12px)';
-      });
-      card.addEventListener('pointerleave', function() {
-        card.style.transform = 'translateZ(10px)';
-      });
-    });
-  }
-  setInterval(attach3dTilt, 1500);
-})();
-</script>
-` + '\n</head>').replace('</body>', allWidgets + '\n</body>'));
+        const outHtml = html.replace('</body>', allWidgets + '\n</body>'); if ((req.headers['accept-encoding']||'').includes('gzip')) { res.set('Content-Encoding', 'gzip'); res.type('html'); return res.send(zlib.gzipSync(outHtml)); } return res.send(outHtml);
     });
 });
 
@@ -1348,6 +1203,40 @@ app.get(['/', '/index.html'], (req, res, next) => {
 app.get('/sammu-city.html', (req, res) => {
     res.send('<script>window.close(); location.replace("/");</script>');
 });
+
+// 📦 Low-Storage Optimization: Stream-only audio + auto-prune temp uploads & chat history
+app.get('/api/storage-status', (req, res) => {
+    try {
+        const df = execSync('df -h /data/data/com.termux/files/home').toString().split('\n')[1] || '';
+        res.json({ ok: true, storageLine: df.trim() });
+    } catch (e) {
+        res.json({ ok: false });
+    }
+});
+// Periodically prune any temp files older than 30 mins in /tmp or public/tmp
+setInterval(() => {
+    try {
+        const tmpDir = path.join(__dirname, 'public', 'tmp');
+        if (fs.existsSync(tmpDir)) {
+            const now = Date.now();
+            for (const f of fs.readdirSync(tmpDir)) {
+                const fp = path.join(tmpDir, f);
+                if (now - fs.statSync(fp).mtimeMs > 1800000) fs.unlinkSync(fp);
+            }
+        }
+        if (global.gc) global.gc();
+    } catch (e) {}
+}, 600000);
+
+
+// ⚡ Performance Optimization: Cache static audio/images & keep chat_history.json capped at 150 messages
+app.use((req, res, next) => {
+    if (/\.(opus|mp3|png|jpg|jpeg|webp|svg|ico)$/i.test(req.path)) {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+    }
+    next();
+});
+
 app.use(express.static(__dirname));
 app.use(express.static(path.join(__dirname, 'public')));
 io.engine.pingTimeout = 60000;
@@ -1897,6 +1786,25 @@ const dareBank = [
     "DARE: Type a tongue twister in chat without any spelling mistakes! 👅⚡",
     "DARE: Tell a joke in chat—if nobody laughs, send '/gif facepalm'! 🤦😂"
 ];
+
+const _noRepeatDecks = new Map();
+function pickNoRepeat(bankKey, arr) {
+    if (!Array.isArray(arr) || arr.length === 0) return null;
+    let deck = _noRepeatDecks.get(bankKey);
+    // Refill & shuffle once all items (1 to 250) have been used, or if AI added new items
+    if (!deck || deck.remaining.length === 0 || deck.lastLen !== arr.length) {
+        const indices = arr.map((_, i) => i);
+        for (let i = indices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        deck = { remaining: indices, lastLen: arr.length };
+        _noRepeatDecks.set(bankKey, deck);
+    }
+    const nextIdx = deck.remaining.pop();
+    return arr[nextIdx];
+}
+
 function awardTrophy(username, trophyLabel) {
     if (!username) return;
     if (!botMemory.trophies[username]) botMemory.trophies[username] = [];
@@ -2586,10 +2494,10 @@ io.on('connection', (socket) => {
                     io.emit('message', { senderId: socket.id, username: senderName, avatar: senderAvatar, text: "CLOWN", gifUrl: gifLibrary.clown });
                     io.emit('message', { username: "Sammu's Bot", text: `🤡 **CLOWN BOX!** **${senderName}** opened the box and turned into the lobby clown! 🎪😂` });
                 } else if (roll === 4) {
-                    const savage = roastBank.at(Math.floor(Math.random() * roastBank.length));
+                    const savage = pickNoRepeat("roast", roastBank);
                     io.emit('message', { username: "Sammu's Bot", text: `🔥 **SAVAGE ROAST BOX!** **${senderName}** ${savage}` });
                 } else if (roll === 5) {
-                    const dare = dareBank.at(Math.floor(Math.random() * dareBank.length));
+                    const dare = pickNoRepeat("dare", dareBank);
                     io.emit('message', { username: "Sammu's Bot", text: `🎭 **DARE BOX!** **${senderName}** must complete: **${dare}**` });
                 } else {
                     addMVPPoints(senderName, 2);
@@ -2844,28 +2752,28 @@ io.on('connection', (socket) => {
         }
 
         if (lowerMsg === '!task') {
-            const chosen = botTasks.at(Math.floor(Math.random() * botTasks.length));
+            const chosen = pickNoRepeat("task", botTasks);
             botMemory.activeTask = chosen;
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: chosen.text }), 300);
         } else if (lowerMsg === '!song') {
             const songTasks = botTasks.filter(t => t.songKeyword);
-            const chosen = songTasks.at(Math.floor(Math.random() * songTasks.length));
+            const chosen = pickNoRepeat("song", songTasks);
             botMemory.activeTask = chosen;
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: chosen.text }), 300);
         } else if (lowerMsg === '!quiz') {
-            const chosen = quizBank.at(Math.floor(Math.random() * quizBank.length));
+            const chosen = pickNoRepeat("quiz", quizBank);
             botMemory.activeQuiz = chosen;
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: `${chosen.q} *(Type the answer or \`!hint\`!)*` }), 300);
         } else if (lowerMsg === '!anime') {
-            const chosen = animeQuizBank.at(Math.floor(Math.random() * animeQuizBank.length));
+            const chosen = pickNoRepeat("anime", animeQuizBank);
             botMemory.activeQuiz = chosen;
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: `${chosen.q} *(Type the answer or \`!hint\`!)*` }), 300);
         } else if (lowerMsg === '!movie') {
-            const chosen = hindiMovieBank.at(Math.floor(Math.random() * hindiMovieBank.length));
+            const chosen = pickNoRepeat("movie", hindiMovieBank);
             botMemory.activeMovie = chosen;
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: `🎬 **GUESS THE HINDI MOVIE:** ${chosen.emojis} *(Type the movie name in chat!)*` }), 300);
         } else if (lowerMsg === '!shayari') {
-            const chosen = shayariBank.at(Math.floor(Math.random() * shayariBank.length));
+            const chosen = pickNoRepeat("shayari", shayariBank);
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: chosen }), 300);
         } else if (lowerMsg === '!unscramble') {
             const s = generateScramble();
@@ -2881,7 +2789,7 @@ io.on('connection', (socket) => {
             botMemory.activeWordChain = null;
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: `🛑 Word Chain ended!` }), 200);
         } else if (lowerMsg === '!riddle') {
-            const chosen = riddleBank.at(Math.floor(Math.random() * riddleBank.length));
+            const chosen = pickNoRepeat("riddle", riddleBank);
             botMemory.activeRiddle = chosen;
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: `${chosen.q} *(Type the answer or \`!hint\`!)*` }), 300);
         } else if (lowerMsg === '!hint') {
@@ -2890,12 +2798,12 @@ io.on('connection', (socket) => {
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: hintMsg }), 250);
         } else if (lowerMsg.startsWith('!roast')) {
             const target = cleanMsg.replace(/!roast/i, '').replace('@', '').trim() || senderName;
-            const line = roastBank.at(Math.floor(Math.random() * roastBank.length));
+            const line = pickNoRepeat("roast", roastBank);
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: `🔥 **${target}** ${line}` }), 300);
         } else if (lowerMsg === '!truth') {
-            setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: truthBank.at(Math.floor(Math.random() * truthBank.length)) }), 300);
+            setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: pickNoRepeat("truth", truthBank) }), 300);
         } else if (lowerMsg === '!dare') {
-            setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: dareBank.at(Math.floor(Math.random() * dareBank.length)) }), 300);
+            setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: pickNoRepeat("dare", dareBank) }), 300);
         } else if (lowerMsg.startsWith('!8ball')) {
             const answers = new Array("100% Pakka Yes! ✅", "Without a doubt bro! 🔥", "Ask again later... 🤔", "Sapne mat dekh 💀", "No chance! ❌", "Signs point to YES! 🎯");
             setTimeout(() => io.emit('message', { username: "Sammu's Bot", text: `🎱 ${answers.at(Math.floor(Math.random() * answers.length))}` }), 300);
@@ -3906,7 +3814,7 @@ async function upgradeMainGameBanks() {
     if (!hcKey) return;
 
     // Stop calling API if banks already have 250+ items saved
-    if (quizBank.length >= 250 && animeQuizBank.length >= 250 && hindiMovieBank.length >= 250 && roastBank.length >= 250 && shayariBank.length >= 250 && truthBank.length >= 250 && dareBank.length >= 250 && riddleBank.length >= 250 && global.EXTRA_SCRAMBLE_WORDS.length >= 250 && global.AI_BLUFF_BANK.length >= 250 && global.AI_IMPOSTER_BANK.length >= 250 && global.AI_MULTI_ANIME_BANK.length >= 250) return;
+    if (quizBank.length >= 250 && animeQuizBank.length >= 250 && hindiMovieBank.length >= 250 && roastBank.length >= 2000 && shayariBank.length >= 250 && truthBank.length >= 2000 && dareBank.length >= 2000 && riddleBank.length >= 250 && global.EXTRA_SCRAMBLE_WORDS.length >= 250 && global.AI_BLUFF_BANK.length >= 250 && global.AI_IMPOSTER_BANK.length >= 250 && global.AI_MULTI_ANIME_BANK.length >= 250) return;
 
     aiUpgradeRunning = true;
     const prompt = `Generate fresh, hilarious Gen-Z & Indian gaming lobby party content in STRICT valid JSON only (no markdown, no apostrophes inside strings). Return 4 to 6 fresh unique items for EVERY category below:

@@ -141,7 +141,7 @@
             width: 100%;
         }
         .msg-bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 0.94rem; line-height: 1.4; color: var(--text-main); word-break: break-word; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.15); animation: bubblePop 0.2s ease-out forwards; }
-        .bubble-container { display: flex; flex-direction: column; width: 100%; margin: 2px 0; }
+        .bubble-container { display: flex; flex-direction: column; flex-shrink: 0 !important; width: 100%; margin: 4px 0; }
         .msg-container-outgoing { align-items: flex-end; }
         .msg-container-outgoing .msg-bubble { background: var(--outgoing-gradient); border-bottom-right-radius: 4px; }
         .msg-container-incoming { align-items: flex-start; }
@@ -227,10 +227,64 @@
     display: none !important;
   }
 
+
+  /* Lock Songs DJ Modal & Draw Pad cleanly centered on screen without scrolling */
+  #svDjClubModal {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 9999999 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+  }
+  #svDjClubModal > div {
+    margin: auto !important;
+    max-height: 86dvh !important;
+    overflow-y: auto !important;
+  }
+
+
+  /* Fix bottom bar clumping: prevent floating AFK/Kick/WP pills from covering Draw Pad, Songs & Chat input */
+  body {
+    padding-bottom: 110px !important;
+  }
+  .chirp-row {
+    position: relative !important;
+    z-index: 20 !important;
+    margin-top: 6px !important;
+    margin-bottom: 8px !important;
+    padding: 4px 2px !important;
+    gap: 6px !important;
+  }
+  #chat-box, #messages {
+    min-height: 220px !important;
+    max-height: 40dvh !important;
+    margin-bottom: 8px !important;
+  }
+  /* Compact & dock floating AFK/Kick pills cleanly above the chirp-row instead of overlapping it */
+  #afkBtn, #kickBtn, button[onclick*="toggleAfk"], button[onclick*="openKick"] {
+    position: static !important;
+    display: inline-flex !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    margin: 2px !important;
+  }
+  /* Hide leftover Diamond Frost WP pill overlapping the send button */
+  div[style*="bottom:"][style*="right:"]:not(#svMusicDock),
+  button[style*="bottom:"][style*="right:"] {
+    bottom: 66px !important;
+    transform: scale(0.85) !important;
+    opacity: 0.85 !important;
+  }
+
 </style>
   <style>
 /* === MULTI_SERVER_UI === */
-#srvBrowserOverlay { position:fixed; inset:0; background:rgba(7,11,25,0.96); z-index:999999; display:flex; align-items:center; justify-content:center; padding:12px; font-family:inherit; backdrop-filter:blur(12px); }
+#srvBrowserOverlay { position:fixed; inset:0; background:rgba(7,11,25,0.96); z-index:999999; display:flex; align-items:center; justify-content:center; padding:12px; font-family:inherit;  }
       #srvBrowserBox { background:linear-gradient(160deg,#0f172a,#1e1b4b); border:2px solid #38bdf8; border-radius:22px; padding:16px; width:100%; max-width:440px; max-height:92vh; overflow-y:auto; color:#fff; box-shadow:0 0 40px rgba(56,189,248,0.4); }
       .srv-card { background:rgba(255,255,255,0.07); border:1.5px solid rgba(56,189,248,0.4); border-radius:14px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition:0.2s; }
       .srv-card:hover { background:rgba(56,189,248,0.2); transform:translateY(-1px); }
@@ -244,7 +298,7 @@
       .srv-input { width:100%; padding:10px; border-radius:12px; border:1.5px solid #38bdf8; background:#0f172a; color:#fff; margin-bottom:8px; box-sizing:border-box; font-size:13px; }
 
 /* === PHONK_DJ_WIDGET === */
-#phonkDjModal { display:none; position:fixed; inset:0; background:rgba(5,5,15,0.88); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(8px); font-family:inherit; padding:10px; }
+#phonkDjModal { display:none; position:fixed; inset:0; background:rgba(5,5,15,0.88); z-index:99999; align-items:center; justify-content:center;  font-family:inherit; padding:10px; }
       #phonkDjCard { background:linear-gradient(155deg,#120724,#240b36,#0f172a); border:2px solid #c084fc; border-radius:22px; padding:14px; width:100%; max-width:415px; color:#fff; box-shadow:0 0 35px rgba(192,132,252,0.5); text-align:center; max-height:92vh; overflow-y:auto; }
       .dj-viz { display:flex; align-items:flex-end; justify-content:center; gap:5px; height:36px; background:rgba(0,0,0,0.45); border-radius:12px; padding:6px 12px; margin:7px 0; border:1px solid rgba(192,132,252,0.3); }
       .dj-bar { flex:1; background:linear-gradient(to top,#ec4899,#a855f7,#38bdf8); border-radius:4px; height:15%; transition:height 0.08s ease; }
@@ -281,7 +335,7 @@
       #wpFloatingBadge { position:fixed; bottom:54px; right:12px; z-index:99990; background:rgba(15,23,42,0.85); border:1.5px solid #38bdf8; color:#fff; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:bold; pointer-events:none; display:none; }
 
 /* === SV_UI_HTML_PART1 === */
-#svModal { display:none; position:fixed; inset:0; background:rgba(5,7,16,0.95); z-index:999995; align-items:center; justify-content:center; padding:10px; backdrop-filter:blur(10px); font-family:inherit; }
+#svModal { display:none; position:fixed; inset:0; background:rgba(5,7,16,0.95); z-index:999995; align-items:center; justify-content:center; padding:10px;  font-family:inherit; }
       #svCard { background:linear-gradient(155deg,#0f172a,#1e1b4b,#311042); border:2px solid #a855f7; border-radius:22px; padding:13px; width:100%; max-width:440px; max-height:93vh; overflow-y:auto; color:#fff; box-shadow:0 0 40px rgba(168,85,247,0.55); text-align:center; }
       .sv-tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:8px 0; }
       .sv-tab { padding:7px 2px; border-radius:10px; border:1px solid #a855f7; background:#1e1b4b; color:#fff; font-weight:900; font-size:10px; cursor:pointer; }
@@ -299,13 +353,13 @@
       .sv-skill-btn.ult { border-color:#facc15; background:linear-gradient(145deg,#713f12,#4c0519); }
       .sv-shop-card { background:rgba(255,255,255,0.06); border:1px solid #475569; border-radius:11px; padding:8px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; text-align:left; font-size:11px; }
       .sv-log-item { background:rgba(255,255,255,0.06); border-left:3px solid #facc15; border-radius:8px; padding:6px 8px; margin-bottom:5px; font-size:11px; text-align:left; }
-      #svCutsceneOverlay { display:none; position:fixed; inset:0; z-index:9999999; background:rgba(3,5,12,0.95); backdrop-filter:blur(10px); align-items:center; justify-content:center; flex-direction:column; padding:12px; }
+      #svCutsceneOverlay { display:none; position:fixed; inset:0; z-index:9999999; background:rgba(3,5,12,0.95);  align-items:center; justify-content:center; flex-direction:column; padding:12px; }
       #svCutsceneBox { position:relative; width:100%; max-width:430px; border:3px solid #facc15; border-radius:20px; overflow:hidden; background:#03050c; box-shadow:0 0 60px rgba(250,204,21,0.85); text-align:center; }
       #svCutsceneCanvas { width:100%; height:260px; display:block; }
       #svSkipCutsceneBtn { position:absolute; top:26px; right:10px; z-index:10; background:rgba(15,23,42,0.92); border:1.5px solid #facc15; color:#fde047; border-radius:999px; padding:5px 12px; font-size:11px; font-weight:900; cursor:pointer; }
 
 /* === MAKEUP_STUDIO_WIDGET === */
-#makeupModal { display:none; position:fixed; inset:0; background:rgba(10,10,20,0.9); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(10px); font-family:inherit; }
+#makeupModal { display:none; position:fixed; inset:0; background:rgba(10,10,20,0.9); z-index:99999; align-items:center; justify-content:center;  font-family:inherit; }
   #makeupCard { background:linear-gradient(155deg,#231433,#381c4a); border:2px solid #ff75d8; border-radius:22px; padding:16px; width:94%; max-width:410px; color:#fff; box-shadow:0 0 35px rgba(255,117,216,0.45); text-align:center; }
   .mk-tabs { display:flex; gap:6px; justify-content:center; margin:8px 0; flex-wrap:wrap; }
   .mk-btn { background:#432259; border:1px solid #ff75d8; color:#fff; padding:6px 11px; border-radius:12px; cursor:pointer; font-size:12px; font-weight:bold; transition:0.2s; }
@@ -317,7 +371,7 @@
   .mk-swatch:hover { transform:scale(1.2); }
   .mk-pill { background:#542970; border:1px solid #ff9de2; color:#fff; padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; font-weight:bold; }
   .mk-pill:hover { background:#ff75d8; color:#1b0d26; }
-  #skincareModal { display:none; position:fixed; inset:0; background:rgba(8,18,28,0.92); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(10px); font-family:inherit; }
+  #skincareModal { display:none; position:fixed; inset:0; background:rgba(8,18,28,0.92); z-index:99999; align-items:center; justify-content:center;  font-family:inherit; }
   #skincareCard { background:linear-gradient(155deg,#0f2942,#163d5c); border:2px solid #38bdf8; border-radius:22px; padding:16px; width:94%; max-width:410px; color:#fff; box-shadow:0 0 35px rgba(56,189,248,0.45); text-align:center; }
   #skincareCanvas { background:radial-gradient(circle at 50% 40%, #f0f9ff, #bae6fd); border-radius:18px; border:2px solid #7dd3fc; max-width:100%; margin:8px 0; }
   .sk-bottles { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
@@ -326,7 +380,7 @@
   .sk-bottle-btn.done { background:#10b981; border-color:#6ee7b7; color:#fff; pointer-events:none; opacity:0.85; }
 
 /* === MASTERCHEF_STUDIO_WIDGET === */
-#chefModal { display:none; position:fixed; inset:0; background:rgba(15,10,5,0.92); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(10px); font-family:inherit; padding:10px; }
+#chefModal { display:none; position:fixed; inset:0; background:rgba(15,10,5,0.92); z-index:99999; align-items:center; justify-content:center;  font-family:inherit; padding:10px; }
   #chefCard { background:linear-gradient(155deg,#2b1608,#4a250d); border:2px solid #f59e0b; border-radius:20px; padding:12px; width:100%; max-width:380px; max-height:92vh; overflow-y:auto; color:#fff; box-shadow:0 0 35px rgba(245,158,11,0.45); text-align:center; }
   .cf-tabs { display:flex; gap:6px; justify-content:center; margin:6px 0; flex-wrap:wrap; }
   .cf-btn { background:#5c2d0c; border:1px solid #f59e0b; color:#fff; padding:6px 11px; border-radius:12px; cursor:pointer; font-size:12px; font-weight:bold; transition:0.2s; }
@@ -337,7 +391,7 @@
   .cf-pill.selected, .cf-pill:hover { background:#fbbf24; color:#1f0d02; }
 
 /* === NEW_ARENAS_WIDGET === */
-.mega-modal { display:none; position:fixed; inset:0; background:rgba(8,10,20,0.92); z-index:99998; align-items:center; justify-content:center; backdrop-filter:blur(10px); font-family:inherit; }
+.mega-modal { display:none; position:fixed; inset:0; background:rgba(8,10,20,0.92); z-index:99998; align-items:center; justify-content:center;  font-family:inherit; }
   .mega-card { background:linear-gradient(155deg,#131b36,#1e293b); border:2px solid #38bdf8; border-radius:22px; padding:18px; width:94%; max-width:420px; color:#fff; box-shadow:0 0 35px rgba(56,189,248,0.45); text-align:center; }
   #fruitCanvas { background:radial-gradient(circle at 50% 30%, #1e293b, #0f172a); border-radius:16px; border:2px solid #38bdf8; cursor:pointer; max-width:100%; touch-action:manipulation; }
   #reflexBox { width:100%; height:190px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; cursor:pointer; user-select:none; margin:12px 0; transition:0.1s; border:3px solid rgba(255,255,255,0.2); }
@@ -368,6 +422,223 @@
     box-shadow: 0 1px 0 rgba(4, 7, 18, 0.95) !important;
   }
 </style>
+<style id="discoSfxFix">
+  /* Allow Disco Mode to animate smoothly over #sammuProMaxCss */
+  body.arena-disco-active, html.arena-disco-active body {
+    animation: sammuDiscoRgb 1.4s linear infinite !important;
+  }
+  @keyframes sammuDiscoRgb {
+    0%   { background: radial-gradient(circle at 30% 20%, rgba(236, 72, 153, 0.55), #060914 75%) !important; filter: hue-rotate(0deg) brightness(1.12); }
+    33%  { background: radial-gradient(circle at 70% 40%, rgba(56, 189, 248, 0.55), #060914 75%) !important; filter: hue-rotate(120deg) brightness(1.18); }
+    66%  { background: radial-gradient(circle at 40% 80%, rgba(16, 185, 129, 0.55), #060914 75%) !important; filter: hue-rotate(240deg) brightness(1.15); }
+    100% { background: radial-gradient(circle at 30% 20%, rgba(236, 72, 153, 0.55), #060914 75%) !important; filter: hue-rotate(360deg) brightness(1.12); }
+  }
+</style>
+<script id="discoSfxFixScript">
+(function() {
+  // 1. Global SFX Mute Engine (blocks both Web Audio API synths AND HTMLAudioElement SFX when muted!)
+  window._arenaSfxMuted = false;
+
+  // Hook AudioContext so every synthesized beep/chime/explosion respects _arenaSfxMuted
+  var OrigAudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (OrigAudioCtx && !OrigAudioCtx._sammuHooked) {
+    var PatchedAudioCtx = function() {
+      var ctx = new OrigAudioCtx();
+      var origCreateGain = ctx.createGain.bind(ctx);
+      ctx.createGain = function() {
+        var g = origCreateGain();
+        var origConnect = g.connect.bind(g);
+        g.connect = function(dest) {
+          if (dest === ctx.destination && window._arenaSfxMuted) {
+            g.gain.value = 0;
+          }
+          return origConnect.apply(this, arguments);
+        };
+        return g;
+      };
+      return ctx;
+    };
+    PatchedAudioCtx.prototype = OrigAudioCtx.prototype;
+    PatchedAudioCtx._sammuHooked = true;
+    window.AudioContext = PatchedAudioCtx;
+    if (window.webkitAudioContext) window.webkitAudioContext = PatchedAudioCtx;
+  }
+
+  // Hook HTMLAudioElement.prototype.play so sound effects (except the main DJ Music Dock) stay muted when SFX: OFF
+  var origAudioPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function() {
+    if (window._arenaSfxMuted && this.id !== 'svMusicAudio') {
+      this.muted = true;
+      this.volume = 0;
+      return Promise.resolve();
+    }
+    if (this.id !== 'svMusicAudio') {
+      this.muted = false;
+    }
+    return origAudioPlay.apply(this, arguments);
+  };
+
+  function syncSfxStateFromButton(btn) {
+    var txt = (btn.textContent || '').toUpperCase();
+    var isOff = txt.includes('OFF') || txt.includes('MUTED') || txt.includes('🔇');
+    window._arenaSfxMuted = isOff;
+    window.sfxEnabled = !isOff;
+    window.soundEnabled = !isOff;
+    document.querySelectorAll('audio').forEach(function(a) {
+      if (a.id !== 'svMusicAudio') {
+        a.muted = isOff;
+        if (isOff) a.pause();
+      }
+    });
+  }
+
+  // 2. Capture-phase click listener for Disco Mode & SFX: ON/OFF buttons
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+
+    // Disco Mode Toggle
+    if (/disco\s*mode/i.test(txt)) {
+      setTimeout(function() {
+        var isOn = document.body.classList.contains('disco') ||
+                   document.body.classList.contains('disco-mode') ||
+                   btn.classList.contains('active') ||
+                   !document.body.classList.contains('arena-disco-active');
+        if (document.body.classList.contains('arena-disco-active')) {
+          document.body.classList.remove('arena-disco-active');
+        } else if (isOn) {
+          document.body.classList.add('arena-disco-active');
+        }
+      }, 30);
+    }
+
+    // SFX: ON / OFF Toggle
+    if (/sfx\s*:/i.test(txt)) {
+      setTimeout(function() {
+        // Flip state cleanly if original handler didn't already flip text
+        var cur = (btn.textContent || '').toUpperCase();
+        if (cur.includes('ON') && !window._arenaSfxMuted) {
+          // Wait one tick to see if original handler flipped it; if not, flip it ourselves
+          setTimeout(function() {
+            if ((btn.textContent || '').toUpperCase().includes('ON')) {
+              btn.textContent = '🔇 SFX: OFF';
+              btn.style.background = 'linear-gradient(90deg, #475569, #334155)';
+            }
+            syncSfxStateFromButton(btn);
+          }, 40);
+        } else {
+          syncSfxStateFromButton(btn);
+        }
+      }, 10);
+    }
+  }, true);
+})();
+</script>
+<style id="sammuPerfAndPcFix">
+  /* Desktop / PC Chat Un-clumping & Wide Layout Polish */
+  @media (min-width: 768px) {
+    body {
+      padding-bottom: 28px !important;
+    }
+    .container, .arena-card, #arenaScreen, #lobbyScreen {
+      max-width: 960px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    #chat-box, #messages, .chat-container {
+      min-height: 380px !important;
+      max-height: 58vh !important;
+      padding: 14px 16px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+      overflow-y: auto !important;
+    }
+    #chat-box > div, #messages > div, .msg-item {
+      padding: 9px 14px !important;
+      line-height: 1.45 !important;
+      word-break: break-word !important;
+    }
+    .chirp-row {
+      flex-wrap: wrap !important;
+      justify-content: flex-start !important;
+      gap: 8px !important;
+      margin: 10px 0 !important;
+    }
+  }
+
+  /* GPU Hardware Acceleration for Smooth 60FPS Scrolling */
+  #chat-box, #messages, .chirp-row {
+    will-change: scroll-position;
+    -webkit-overflow-scrolling: touch;
+    /* contain removed */
+  }
+</style>
+<script id="sammuPerfEngine">
+(function() {
+  // 1. Keep DOM lightweight: automatically prune oldest chat messages above 80 so chat NEVER lags!
+  function pruneOldChatNodes() {
+    var box = document.getElementById('chat-box') || document.getElementById('messages');
+    if (!box) return;
+    while (box.children.length > 80) {
+      box.removeChild(box.firstElementChild);
+    }
+  }
+
+  // Observe chat box for instant pruning & smooth auto-scroll when near bottom
+  function attachChatObserver() {
+    var box = document.getElementById('chat-box') || document.getElementById('messages');
+    if (!box || box.dataset.perfObserved) return;
+    box.dataset.perfObserved = '1';
+    var obs = new MutationObserver(function() {
+      pruneOldChatNodes();
+    });
+    obs.observe(box, { childList: true });
+  }
+
+  // 2. Pause heavy CSS animations when browser tab is hidden to save CPU/RAM
+  document.addEventListener('visibilitychange', function() {
+    document.documentElement.style.animationPlayState = document.hidden ? 'paused' : 'running';
+  });
+
+  window.addEventListener('DOMContentLoaded', attachChatObserver);
+  setInterval(attachChatObserver, 2000);
+})();
+</script>
+
+
+
+
+<style id="sammuChatAreaFix">
+  /* Fix #chat-area so messages NEVER clench, overlap, or shrink */
+  #chat-area {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    height: 460px !important;
+    min-height: 460px !important;
+    max-height: 460px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+  }
+  #chat-area > *,
+  #chat-area .bubble-container,
+  #chat-area .msg-item {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    height: auto !important;
+    min-height: fit-content !important;
+    margin: 0 !important;
+  }
+
+  /* Keep bottom-right floating buttons cleanly stacked */
+  #hkCreatorFab { bottom: 92px !important; right: 12px !important; z-index: 999999 !important; }
+  #wpFloatingBadge { bottom: 52px !important; right: 12px !important; }
+</style>
+
 </head>
 <body>
     <div id="floating-container"></div>
@@ -495,7 +766,7 @@
       if (srv && srv.id) window.selectedServerId = srv.id;
       syncSpotlightCards();
     });
-  }, 400);
+  }, 50);
 })();
 </script>
         </div>
@@ -765,7 +1036,7 @@
         </div>
 
         <div class="chirp-row">
-            <button id="arenaLeftSongsBtn" class="chirp-btn" onclick="var m=document.getElementById('svDjClubModal');if(m){document.body.appendChild(m);m.style.setProperty('display','flex','important');m.style.zIndex='9999999';}if(typeof window.openSammuDjHub==='function')window.openSammuDjHub();" style="background:linear-gradient(90deg,#0284c7,#3b82f6);color:#fff;border:1.5px solid #38bdf8;">🎵 Songs</button>
+            <button id="arenaLeftSongsBtn" class="chirp-btn" onclick="var m=document.getElementById('svDjClubModal');if(m){document.body.appendChild(m);m.style.setProperty('display','flex','important');m.style.setProperty('position','fixed','important');m.style.inset='0';m.style.zIndex='9999999';}if(typeof window.openSammuDjHub==='function')window.openSammuDjHub();" style="background:linear-gradient(90deg,#0284c7,#3b82f6);color:#fff;border:1.5px solid #38bdf8;">🎵 Songs</button>
             <button class="chirp-btn" onclick="toggleMusicStudio()">🎸 Jam</button>
             <button class="chirp-btn" onclick="toggleGifDrawer()">🎬 GIFs (50)</button>
             <button class="chirp-btn" onclick="quickBotCmd('!task')">⚡ !task</button>
@@ -871,7 +1142,7 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        const socket = io();
+        window.window.socket = socket = io();
         let myDeviceId = localStorage.getItem('sammu_device_id');
         if (!myDeviceId) {
             myDeviceId = 'dev_' + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
@@ -2387,7 +2658,7 @@
 })();
 </script>
 
- <div id="moonBakeryModal" style="display:none;position:fixed;inset:0;background:rgba(10,8,28,0.94);z-index:999999;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(10px);">
+ <div id="moonBakeryModal" style="display:none;position:fixed;inset:0;background:rgba(10,8,28,0.94);z-index:999999;align-items:center;justify-content:center;padding:12px;">
   <div style="background:linear-gradient(160deg,#1e1b4b,#4c1d95,#78350f);border:2px solid #fbbf24;border-radius:22px;padding:15px;width:100%;max-width:385px;color:#fff;text-align:center;box-shadow:0 0 35px rgba(251,191,36,0.45);">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <span style="font-weight:900;font-size:14px;color:#fde047;">🍪🌙 DR. MOON'S GALACTIC BAKERY</span>
@@ -3088,7 +3359,7 @@
 </script>
 <!-- 🎮 SAMMUVERSE VISUAL BUTTONS & LIVE WORLD RAID BAR (PART 1/2) -->
 <div id="worldRaidHud" style="display:none;position:fixed;top:10px;left:0;right:0;z-index:999999;justify-content:center;padding:0 10px;pointer-events:none;">
-  <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(49,16,66,0.97),rgba(15,23,42,0.97));border:2px solid #f43f5e;border-radius:16px;padding:10px 12px;width:100%;max-width:380px;color:#fff;text-align:center;box-shadow:0 6px 26px rgba(244,63,94,0.55);backdrop-filter:blur(6px);">
+  <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(49,16,66,0.97),rgba(15,23,42,0.97));border:2px solid #f43f5e;border-radius:16px;padding:10px 12px;width:100%;max-width:380px;color:#fff;text-align:center;box-shadow:0 6px 26px rgba(244,63,94,0.55);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
       <span id="wrBossTitle" style="font-weight:900;font-size:11px;color:#fda4af;">🐉 10-BOSS WORLD RAID</span>
       <button onclick="document.getElementById('worldRaidHud').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:bold;cursor:pointer;">✕ Hide</button>
@@ -3479,7 +3750,7 @@
 
   <!-- 🎨 PRO ARTIST STUDIO v2 — PART 1/2 (STYLES & MODAL UI) -->
 <style>
-  #proArtModal { display:none; position:fixed; inset:0; background:rgba(4,6,16,0.97); z-index:9999998; align-items:center; justify-content:center; padding:8px; backdrop-filter:blur(12px); font-family:inherit; }
+  #proArtModal { display:none; position:fixed; inset:0; background:rgba(4,6,16,0.97); z-index:9999998; align-items:center; justify-content:center; padding:8px;  font-family:inherit; }
   #proArtCard { background:linear-gradient(155deg,#0f172a,#1e1b4b,#2e1065); border:2px solid #38bdf8; border-radius:22px; padding:11px; width:100%; max-width:430px; max-height:95vh; overflow-y:auto; color:#fff; box-shadow:0 0 40px rgba(56,189,248,0.5); }
   .art-row { display:flex; gap:5px; align-items:center; justify-content:space-between; margin-bottom:6px; flex-wrap:wrap; }
   .art-tool { background:#1e293b; border:1px solid #475569; color:#fff; border-radius:9px; padding:5px 7px; font-size:11px; font-weight:800; cursor:pointer; transition:0.15s; }
@@ -3827,7 +4098,7 @@
   .lounge-modal {
     display: none; position: fixed; inset: 0; background: rgba(3, 5, 14, 0.92);
     z-index: 999999; align-items: center; justify-content: center; padding: 10px;
-    backdrop-filter: blur(14px); font-family: inherit;
+     font-family: inherit;
   }
   .lounge-box {
     background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.96) 55%, rgba(9, 13, 22, 0.98));
@@ -3883,7 +4154,7 @@
 </style>
 
 <div id="royalLoungeBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999990;justify-content:center;padding:0 8px;pointer-events:none;">
-  <div style="pointer-events:auto;background:linear-gradient(135deg,rgba(15,23,42,0.96),rgba(49,16,66,0.96));border:2px solid #facc15;border-radius:18px;padding:9px 12px;width:100%;max-width:420px;color:#fff;text-align:center;box-shadow:0 8px 28px rgba(250,204,21,0.45);backdrop-filter:blur(10px);">
+  <div style="pointer-events:auto;background:linear-gradient(135deg,rgba(15,23,42,0.96),rgba(49,16,66,0.96));border:2px solid #facc15;border-radius:18px;padding:9px 12px;width:100%;max-width:420px;color:#fff;text-align:center;box-shadow:0 8px 28px rgba(250,204,21,0.45);">
     <div style="font-size:11px;font-weight:900;color:#fde047;margin-bottom:6px;letter-spacing:0.5px;">
       👑 VIP MONTE CARLO LOUNGE
       <button id="vipJazzBtn" onclick="toggleVipJazz(this)" style="margin-left:6px;background:#0f172a;border:1px solid #facc15;color:#fde047;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:900;cursor:pointer;">🔇 Jazz: OFF</button>
@@ -4233,7 +4504,7 @@
     </div>
 
 <!-- === WORD_IMPOSTER_WIDGET === -->
-<div id="imposterModal" style="display:none;position:fixed;inset:0;background:rgba(7,11,25,0.94);z-index:999997;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(10px);">
+<div id="imposterModal" style="display:none;position:fixed;inset:0;background:rgba(7,11,25,0.94);z-index:999997;align-items:center;justify-content:center;padding:12px;">
       <div style="background:linear-gradient(155deg,#1e1b4b,#311042);border:2px solid #f43f5e;border-radius:22px;padding:16px;width:100%;max-width:390px;color:#fff;text-align:center;box-shadow:0 0 35px rgba(244,63,94,0.45);">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span style="font-weight:900;font-size:15px;color:#fda4af;">🕵️ WORD IMPOSTER ARENA</span>
@@ -4308,7 +4579,7 @@
 <!-- === MAFIA_UI === -->
 <button id="reopenMafiaBtn" onclick="document.getElementById('mafiaModal').style.display='flex';this.style.display='none';" style="display:none;position:fixed;top:10px;right:10px;z-index:999998;background:#dc2626;border:1.5px solid #fca5a5;color:#fff;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.5);">🔪 Mafia</button>
     <div id="mafiaModal" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999998;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(30,27,75,0.96),rgba(69,10,10,0.96));border:2px solid #ef4444;border-radius:16px;padding:10px 12px;width:100%;max-width:360px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,0.65);backdrop-filter:blur(6px);">
+      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(30,27,75,0.96),rgba(69,10,10,0.96));border:2px solid #ef4444;border-radius:16px;padding:10px 12px;width:100%;max-width:360px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,0.65);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <span style="font-weight:900;font-size:12px;color:#fca5a5;">🔪 MAFIA PARTY</span>
           <div style="display:flex;align-items:center;gap:6px;">
@@ -4323,7 +4594,7 @@
 
 <!-- === ROYALE_UI === -->
 <div id="royaleBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999998;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(67,20,7,0.96),rgba(127,29,29,0.96));border:2px solid #f97316;border-radius:16px;padding:10px 12px;width:100%;max-width:360px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(249,115,22,0.5);backdrop-filter:blur(6px);">
+      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(67,20,7,0.96),rgba(127,29,29,0.96));border:2px solid #f97316;border-radius:16px;padding:10px 12px;width:100%;max-width:360px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(249,115,22,0.5);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <span style="font-weight:900;font-size:12px;color:#fdba74;">💣 BOMB POTATO ROYALE</span>
           <span id="royaleAlive" style="font-size:10px;color:#fde047;font-weight:bold;">Alive: 0</span>
@@ -4335,7 +4606,7 @@
 
 <!-- === ZOMBIE_UI === -->
 <div id="zombieBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999998;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div id="zbCard" style="pointer-events:auto;background:linear-gradient(155deg,rgba(6,44,24,0.96),rgba(20,25,45,0.96));border:2px solid #22c55e;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(34,197,94,0.45);backdrop-filter:blur(6px);">
+      <div id="zbCard" style="pointer-events:auto;background:linear-gradient(155deg,rgba(6,44,24,0.96),rgba(20,25,45,0.96));border:2px solid #22c55e;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(34,197,94,0.45);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <span id="zbWaveTitle" style="font-weight:900;font-size:11px;color:#4ade80;">🧟 ZOMBIE OUTBREAK</span>
           <span id="zbTimer" style="font-size:11px;color:#fde047;font-weight:900;">⏳ 15s</span>
@@ -4366,7 +4637,7 @@
 
 <!-- === COOP_PARTY_UI === -->
 <div id="raidBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999998;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(49,16,66,0.96),rgba(15,23,42,0.96));border:2px solid #c084fc;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(192,132,252,0.5);backdrop-filter:blur(6px);">
+      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(49,16,66,0.96),rgba(15,23,42,0.96));border:2px solid #c084fc;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(192,132,252,0.5);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
           <span id="raidTitle" style="font-weight:900;font-size:11px;color:#e879f9;">🐉 SHADOW DRAGON RAID</span>
           <div style="display:flex;align-items:center;gap:6px;">
@@ -4389,7 +4660,7 @@
     </div>
 
     <div id="heistBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999998;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(6,78,59,0.96),rgba(15,23,42,0.96));border:2px solid #facc15;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(250,204,21,0.45);backdrop-filter:blur(6px);">
+      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(6,78,59,0.96),rgba(15,23,42,0.96));border:2px solid #facc15;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(250,204,21,0.45);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
           <span id="heistRound" style="font-weight:900;font-size:11px;color:#fde047;">🏦 MEGA BANK HEIST (1/4)</span>
           <div style="display:flex;align-items:center;gap:6px;">
@@ -4407,7 +4678,7 @@
 
 <!-- === BLUFF_UI === -->
 <div id="bluffBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999998;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(88,28,135,0.96),rgba(15,23,42,0.96));border:2px solid #f472b6;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(244,114,182,0.5);backdrop-filter:blur(6px);">
+      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(88,28,135,0.96),rgba(15,23,42,0.96));border:2px solid #f472b6;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(244,114,182,0.5);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <span style="font-weight:900;font-size:11px;color:#f9a8d4;">🎭 BLUFF MASTER (CHAT GAME)</span>
           <div style="display:flex;align-items:center;gap:6px;">
@@ -4423,7 +4694,7 @@
 
 <!-- === ISLAND_UI === -->
 <div id="islandBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999998;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(6,78,59,0.96),rgba(120,53,15,0.96));border:2px solid #34d399;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(52,211,153,0.45);backdrop-filter:blur(6px);">
+      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(6,78,59,0.96),rgba(120,53,15,0.96));border:2px solid #34d399;border-radius:16px;padding:10px 12px;width:100%;max-width:375px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(52,211,153,0.45);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <span id="islDay" style="font-weight:900;font-size:11px;color:#6ee7b7;">🏝️ CASTAWAY ISLAND (DAY 1/4)</span>
           <div style="display:flex;align-items:center;gap:6px;">
@@ -4575,7 +4846,7 @@
 
 <!-- === COURT_UI === -->
 <div id="courtBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999999;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(69,26,3,0.97),rgba(15,23,42,0.97));border:2px solid #f59e0b;border-radius:16px;padding:10px 12px;width:100%;max-width:385px;color:#fff;text-align:center;box-shadow:0 6px 26px rgba(245,158,11,0.55);backdrop-filter:blur(6px);">
+      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(69,26,3,0.97),rgba(15,23,42,0.97));border:2px solid #f59e0b;border-radius:16px;padding:10px 12px;width:100%;max-width:385px;color:#fff;text-align:center;box-shadow:0 6px 26px rgba(245,158,11,0.55);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <span style="font-weight:900;font-size:11px;color:#fbbf24;">⚖️ SAMMU SUPREME COURT</span>
           <div style="display:flex;align-items:center;gap:6px;">
@@ -4598,7 +4869,7 @@
       </div>
     </div>
 
-    <div id="svSubModal" style="display:none;position:fixed;inset:0;background:rgba(5,7,18,0.93);z-index:9999996;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(8px);">
+    <div id="svSubModal" style="display:none;position:fixed;inset:0;background:rgba(5,7,18,0.93);z-index:9999996;align-items:center;justify-content:center;padding:12px;">
       <div style="background:linear-gradient(155deg,#0f172a,#1e1b4b);border:2px solid #38bdf8;border-radius:20px;padding:14px;width:100%;max-width:415px;max-height:86vh;overflow-y:auto;color:#fff;text-align:center;box-shadow:0 0 35px rgba(56,189,248,0.5);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <span id="svSubTitle" style="font-weight:900;font-size:14px;color:#38bdf8;">✨ SAMMUVERSE MENU</span>
@@ -4608,7 +4879,7 @@
       </div>
     </div>
 
-    <div id="svDomainClashModal" style="display:none;position:fixed;inset:0;background:rgba(9,5,20,0.95);z-index:9999998;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(10px);">
+    <div id="svDomainClashModal" style="display:none;position:fixed;inset:0;background:rgba(9,5,20,0.95);z-index:9999998;align-items:center;justify-content:center;padding:14px;">
       <div style="background:linear-gradient(145deg,#3b0764,#7f1d1d);border:3px solid #facc15;border-radius:22px;padding:18px;width:100%;max-width:360px;color:#fff;text-align:center;box-shadow:0 0 45px rgba(250,204,21,0.8);">
         <div style="font-size:18px;font-weight:900;color:#fde047;margin-bottom:4px;">⚡👑 V3 DOMAIN CLASH!! ⚡</div>
         <div id="svClashSub" style="font-size:12px;color:#fecaca;margin-bottom:12px;">Rapidly tap below to overpower your rival!</div>
@@ -4729,7 +5000,7 @@
 
 <!-- === WORLD_RAID_HUD_UI === -->
 <div id="svWorldRaidHud" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999999;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(49,16,66,0.97),rgba(15,23,42,0.97));border:2px solid #facc15;border-radius:16px;padding:10px 12px;width:100%;max-width:390px;color:#fff;text-align:center;box-shadow:0 6px 28px rgba(250,204,21,0.55);backdrop-filter:blur(8px);">
+      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(49,16,66,0.97),rgba(15,23,42,0.97));border:2px solid #facc15;border-radius:16px;padding:10px 12px;width:100%;max-width:390px;color:#fff;text-align:center;box-shadow:0 6px 28px rgba(250,204,21,0.55);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
           <span id="wrHudTitle" style="font-weight:900;font-size:11px;color:#fde047;">🐉 COSMIC WORLD RAID (1/10)</span>
           <button onclick="document.getElementById('svWorldRaidHud').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:bold;cursor:pointer;">✕ Hide</button>
@@ -4755,7 +5026,7 @@
 <!-- === HK_CREATOR_PANEL_HTML === -->
 <button id="hkCreatorFab" onclick="openHkCreatorModal()" style="display:none;position:fixed;bottom:16px;right:14px;z-index:9999997;background:linear-gradient(135deg,#f59e0b,#dc2626,#7e22ce);border:2px solid #fde047;color:#fff;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 0 22px rgba(250,204,21,0.75);">👑 HK</button>
 
-    <div id="hkCreatorModal" style="display:none;position:fixed;inset:0;background:rgba(4,6,15,0.95);z-index:9999999;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(10px);font-family:inherit;">
+    <div id="hkCreatorModal" style="display:none;position:fixed;inset:0;background:rgba(4,6,15,0.95);z-index:9999999;align-items:center;justify-content:center;padding:10px;font-family:inherit;">
       <div style="background:linear-gradient(155deg,#0f172a,#2e1065,#450a0a);border:2px solid #facc15;border-radius:20px;padding:13px;width:100%;max-width:410px;max-height:92vh;overflow-y:auto;color:#fff;box-shadow:0 0 40px rgba(250,204,21,0.6);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <span style="font-weight:900;font-size:14px;color:#fde047;">👑 HK SUPREME CREATOR CONSOLE</span>
@@ -5168,7 +5439,7 @@ const wins = (prof.powerWins && prof.powerWins[pow]) || 0;
     </script>
 
 <!-- === PIECE3_AND_4_HTML === -->
-<div id="aiDjBox" style="display:none;position:fixed;bottom:76px;left:12px;z-index:999990;background:linear-gradient(135deg,rgba(15,23,42,0.95),rgba(49,16,66,0.95));backdrop-filter:blur(10px);border:2px solid #38bdf8;border-radius:16px;padding:8px 11px;width:270px;color:#fff;box-shadow:0 8px 28px rgba(56,189,248,0.45);">
+<div id="aiDjBox" style="display:none;position:fixed;bottom:76px;left:12px;z-index:999990;background:linear-gradient(135deg,rgba(15,23,42,0.95),rgba(49,16,66,0.95));border:2px solid #38bdf8;border-radius:16px;padding:8px 11px;width:270px;color:#fff;box-shadow:0 8px 28px rgba(56,189,248,0.45);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11px;font-weight:900;">
         <span id="aiDjTitle" style="color:#fde047;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:195px;">🎧 AI DJ Ready</span>
         <div style="display:flex;gap:4px;">
@@ -5407,7 +5678,7 @@ try {
         if (!modal) {
           modal = document.createElement('div');
           modal.id = 'arenaMemeModal';
-          modal.style.cssText = 'position:fixed;inset:0;background:rgba(7,11,25,0.94);z-index:999998;display:flex;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(8px);';
+          modal.style.cssText = 'position:fixed;inset:0;background:rgba(7,11,25,0.94);z-index:999998;display:flex;align-items:center;justify-content:center;padding:10px;';
           const opts = MEME_TEMPLATES.map((t, i) => '<option value="' + i + '">' + t.name + '</option>').join('');
           const stickers = ['😂','💀','🔥','🤡','👑','🧢','😭','🗿'].map(em => '<button onclick="addMemeSticker(\'' + em + '\')" style="background:#1e293b;border:1px solid #475569;border-radius:8px;padding:2px 6px;font-size:14px;cursor:pointer;">' + em + '</button>').join('');
           modal.innerHTML =
@@ -6024,8 +6295,8 @@ try {
             Array.from(document.querySelectorAll('button, a, div[onclick]')).find(el => el.children.length === 0 && /jam|🎹/i.test(el.textContent || ''));
           if (anchor && anchor.parentNode) {
             const btn = anchor.cloneNode(true);
-            btn.id = 'openPhonkDjBtn'; btn.removeAttribute('onclick'); btn.id = 'arenaSongsBtn'; btn.textContent = '🎵 Songs'; btn.style.background = 'linear-gradient(90deg,#0284c7,#3b82f6)'; btn.style.color = '#fff'; btn.style.border = '1.5px solid #38bdf8';
-            btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); var m=document.getElementById('svDjClubModal');if(m){document.body.appendChild(m);m.style.setProperty('display','flex','important');m.style.zIndex='9999999';}if(typeof window.openSammuDjHub==='function')window.openSammuDjHub(); };
+            btn.id = 'openPhonkDjBtn'; btn.removeAttribute('onclick'); btn.id = 'arenaSongsBtn'; if (btn.textContent.includes('Draw')) return; btn.textContent = '🎵 Songs'; btn.style.background = 'linear-gradient(90deg,#0284c7,#3b82f6)'; btn.style.color = '#fff'; btn.style.border = '1.5px solid #38bdf8';
+            btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); var m=document.getElementById('svDjClubModal');if(m){document.body.appendChild(m);m.style.setProperty('display','flex','important');m.style.setProperty('position','fixed','important');m.style.inset='0';m.style.zIndex='9999999';}if(typeof window.openSammuDjHub==='function')window.openSammuDjHub(); };
             anchor.parentNode.insertBefore(btn, anchor.nextSibling);
           }
         }
@@ -8753,7 +9024,7 @@ try {
 </script>
 
 
-<div id="svDjHubModal" style="display:none;position:fixed;inset:0;z-index:9999999;background:rgba(6,10,24,0.92);backdrop-filter:blur(8px);padding:14px;overflow-y:auto;">
+<div id="svDjHubModal" style="display:none;position:fixed;inset:0;z-index:9999999;background:rgba(6,10,24,0.92);padding:14px;overflow-y:auto;">
   <div style="max-width:440px;margin:20px auto;background:linear-gradient(145deg,#0f172a,#1e1b4b);border:2px solid #38bdf8;border-radius:20px;padding:14px;color:#fff;box-shadow:0 0 35px rgba(56,189,248,0.45);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <span style="font-size:15px;font-weight:900;color:#38bdf8;">🎧 SammuVerse DJ & AI Hub</span>
@@ -11029,6 +11300,256 @@ document.addEventListener('click', function(e) {
     });
   }
   setInterval(bindAnimatorSockets, 1000);
+})();
+</script>
+
+<script>
+(function() {
+  function fixArenaToolbar() {
+    var row = document.querySelector('.chirp-row');
+    if (!row) return;
+
+    // 1. Hide empty purple SammuVerse bar directly above .chirp-row
+    var prev = row.previousElementSibling;
+    if (prev && prev.tagName === 'DIV' && (prev.textContent || '').trim() === '') {
+      prev.style.setProperty('display', 'none', 'important');
+    }
+
+    // 2. Deduplicate Songs (keep ONLY 1!)
+    var songBtns = Array.from(row.querySelectorAll('button')).filter(function(b) {
+      return /^(🎵|🎧)?\s*songs$/i.test((b.textContent || '').trim());
+    });
+    for (var s = 1; s < songBtns.length; s++) songBtns[s].remove();
+    if (songBtns[0]) {
+      songBtns[0].textContent = '🎵 Songs';
+      songBtns[0].onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var m = document.getElementById('svDjClubModal');
+        if (m) {
+          document.body.appendChild(m);
+          m.style.setProperty('display', 'flex', 'important');
+          m.style.zIndex = '9999999';
+        }
+        if (typeof window.openSammuDjHub === 'function') window.openSammuDjHub();
+      };
+    }
+
+    // 3. Guarantee 🎨 Pro Draw Pad ALWAYS exists (and never duplicates!)
+    var drawBtns = Array.from(row.querySelectorAll('button')).filter(function(b) {
+      return /draw\s*pad/i.test((b.textContent || '').trim());
+    });
+    for (var d = 1; d < drawBtns.length; d++) drawBtns[d].remove();
+
+    var drawBtn = drawBtns[0];
+    if (!drawBtn) {
+      drawBtn = document.createElement('button');
+      drawBtn.className = 'chirp-btn';
+      drawBtn.textContent = '🎨 Pro Draw Pad';
+      drawBtn.style.background = 'linear-gradient(90deg, #ec4899, #8b5cf6)';
+      drawBtn.style.color = '#fff';
+      row.insertBefore(drawBtn, row.firstChild);
+    }
+    drawBtn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.openDrawPad === 'function') window.openDrawPad();
+    };
+  }
+
+  window.addEventListener('DOMContentLoaded', fixArenaToolbar);
+  setInterval(fixArenaToolbar, 500);
+})();
+</script>
+<script>
+(function() {
+  function injectOnlineSongAdder() {
+    var modal = document.getElementById('svDjClubModal');
+    var searchInp = document.getElementById('svSongSearchInp');
+    if (!modal || !searchInp || document.getElementById('svOnlineSongBar')) return;
+
+    var bar = document.createElement('div');
+    bar.id = 'svOnlineSongBar';
+    bar.style.cssText = 'display:flex;gap:6px;margin-top:6px;margin-bottom:6px;';
+    bar.innerHTML =
+      '<button type="button" id="svStreamSearchQueryBtn" style="flex:1;background:linear-gradient(90deg,#10b981,#059669);border:none;color:#fff;border-radius:10px;padding:7px 10px;font-weight:900;font-size:11.5px;cursor:pointer;">🌐 Stream Typed Song Live for Everyone</button>';
+
+    searchInp.parentElement.insertBefore(bar, searchInp.nextSibling);
+
+    document.getElementById('svStreamSearchQueryBtn').onclick = async function() {
+      var q = (searchInp.value || '').trim();
+      if (!q) {
+        searchInp.focus();
+        searchInp.placeholder = 'Type ANY song name here first...';
+        return;
+      }
+      var btn = this;
+      btn.textContent = '⏳ Fetching "' + q + '"...';
+      try {
+        var r = await fetch('/sv-music?q=' + encodeURIComponent(q));
+        var d = await r.json();
+        if (d && d.url) {
+          modal.style.display = 'none';
+          var sock = (typeof socket !== 'undefined') ? socket : window.socket;
+          if (sock) {
+            sock.emit('svHubPlayAll', {
+              query: q,
+              url: d.url,
+              title: d.title || q,
+              serverId: window.selectedServerId || 'srv_samaksh'
+            });
+          }
+          var dock = document.getElementById('svMusicDock');
+          var aud = document.getElementById('svMusicAudio');
+          var tEl = document.getElementById('svMusicTitle');
+          if (dock && aud) {
+            dock.style.setProperty('display', 'block', 'important');
+            dock.style.zIndex = '9999999';
+            if (tEl) tEl.textContent = '🎵 ' + (d.title || q);
+            aud.src = d.url;
+            aud.play().catch(function(){});
+          }
+        } else {
+          btn.textContent = '❌ Not found, try another name';
+        }
+      } catch (e) {
+        btn.textContent = '⚠️ Network error, retry';
+      }
+      setTimeout(function() { btn.textContent = '🌐 Stream Typed Song Live for Everyone'; }, 2500);
+    };
+  }
+  setInterval(injectOnlineSongAdder, 600);
+})();
+</script>
+
+
+
+
+
+
+
+
+<script id="ecHudBoot">(function(){var t=setInterval(function(){if(typeof socket==="undefined")return;clearInterval(t);socket.on("ecDeliverHud",function(h){if(document.getElementById("ecTopHudBar"))return;var d=document.createElement("div");d.innerHTML=h;while(d.firstChild){var n=d.firstChild;if(n.tagName==="SCRIPT"){var sc=document.createElement("script");sc.textContent=n.textContent;document.body.appendChild(sc);d.removeChild(n);}else{document.body.appendChild(n);}}});},400);})();</script>
+
+
+<button id="tsTermFab" onclick="document.getElementById('topSecretTermModal').style.display='flex'" style="display:none;position:fixed;bottom:76px;right:14px;z-index:9999998;background:#0f172a;border:2px solid #4ade80;color:#4ade80;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 0 18px rgba(74,222,128,0.5);">💻 Termux</button>
+<div id="topSecretTermModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.95);z-index:9999999;align-items:center;justify-content:center;padding:12px;">
+  <div style="background:#090d16;border:2px solid #4ade80;border-radius:16px;padding:12px;width:100%;max-width:420px;color:#4ade80;font-family:monospace;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <b>💻 TOP SECRET TERMUX BRIDGE</b>
+      <button onclick="document.getElementById('topSecretTermModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;">✕</button>
+    </div>
+    <div id="tsTermAuth" style="display:flex;gap:6px;margin-bottom:8px;">
+      <input id="tsPinInp" type="password" placeholder="Enter Secret PIN..." style="flex:1;padding:7px;border-radius:8px;border:1px solid #4ade80;background:#0f172a;color:#fff;">
+      <button id="tsUnlockBtn" style="background:#16a34a;border:none;color:#fff;padding:7px 12px;border-radius:8px;font-weight:bold;cursor:pointer;">Unlock</button>
+    </div>
+    <textarea id="tsCmdInp" placeholder="Paste shell command here..." style="width:100%;height:95px;padding:8px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:11px;"></textarea>
+    <div style="display:flex;gap:6px;margin-top:6px;">
+      <button id="tsRunBtn" style="flex:2;padding:8px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:bold;cursor:pointer;">▶ Run in Termux</button>
+      <button id="tsClearBtn" onclick="document.getElementById('tsCmdInp').value='';document.getElementById('tsTermOut').textContent='Cleared.';" style="flex:1;padding:8px;border:none;border-radius:8px;background:#334155;color:#fff;font-weight:bold;cursor:pointer;">🗑️ Clear</button>
+    </div>
+    <pre id="tsTermOut" style="margin-top:8px;max-height:140px;overflow-y:auto;background:#050811;padding:8px;border-radius:8px;font-size:10px;white-space:pre-wrap;color:#e2e8f0;">Ready...</pre>
+  </div>
+</div>
+<script>
+(function(){
+  setInterval(() => {
+    const fab = document.getElementById("tsTermFab");
+    if (fab) fab.style.display = (window.selectedServerId === "srv_topsecret") ? "block" : "none";
+  }, 1000);
+  const t = setInterval(() => {
+    const s = window.socket || (typeof socket !== "undefined" ? socket : null);
+    if (!s) return;
+    clearInterval(t);
+    document.getElementById("tsUnlockBtn").onclick = () => s.emit("unlockSecretTerminal", document.getElementById("tsPinInp").value);
+    document.getElementById("tsRunBtn").onclick = () => {
+      document.getElementById("tsTermOut").textContent = "⏳ Running...";
+      s.emit("runSecretTermCmd", document.getElementById("tsCmdInp").value);
+    };
+    s.on("secretTermUnlocked", () => { document.getElementById("tsTermAuth").style.display = "none"; document.getElementById("tsTermOut").textContent = "✅ Termux Connected!"; });
+    s.on("secretTermError", (e) => { document.getElementById("tsTermOut").textContent = "❌ " + e; });
+    s.on("secretTermOutput", (out) => { document.getElementById("tsTermOut").textContent = out; });
+  }, 400);
+})();
+</script>
+
+
+<div id="ecTopHudBar" style="display:flex;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:999990;background:linear-gradient(135deg,rgba(12,18,36,0.97),rgba(45,14,68,0.97));border:2px solid #38bdf8;border-radius:16px;padding:7px 12px;width:94%;max-width:420px;color:#fff;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 8px 28px rgba(56,189,248,0.45);">
+  <div style="text-align:left;overflow:hidden;flex:1;">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+      <span id="ecGameBadge" style="background:#0284c7;color:#fff;padding:2px 7px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:0.4px;">⚡ 5-EMOJI BLITZ</span>
+      <span id="ecHudLabel" style="font-size:9px;font-weight:900;letter-spacing:0.6px;color:#94a3b8;text-transform:uppercase;">CURRENT SEQUENCE</span>
+    </div>
+    <div id="ecHudMain" style="font-size:19px;font-weight:900;color:#fde047;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⏳ Loading...</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+    <span id="ecHudClock" style="background:#060913;border:1px solid #facc15;color:#fde047;padding:5px 8px;border-radius:9px;font-size:11px;font-weight:900;">10:00</span>
+    <button id="ecLbBtn" onclick="(window.socket||socket).emit('ecGetLeaderboard')" style="background:#7c3aed;border:none;color:#fff;padding:6px 9px;border-radius:9px;font-size:12px;font-weight:900;cursor:pointer;">🏆</button>
+  </div>
+</div>
+<div id="ecModal" style="display:none;position:fixed;inset:0;background:rgba(6,10,22,0.94);z-index:999999;align-items:center;justify-content:center;padding:12px;">
+  <div id="ecBox" style="background:linear-gradient(155deg,#0f172a,#1e1b4b);border:2px solid #38bdf8;border-radius:20px;padding:14px;width:100%;max-width:390px;color:#fff;text-align:center;box-shadow:0 0 30px rgba(56,189,248,0.45);max-height:90vh;overflow-y:auto;"></div>
+</div>
+
+<script id="ecHudBoot">
+(function(){
+  let endTs = 0;
+  setInterval(() => {
+    const clk = document.getElementById("ecHudClock");
+    if (!clk || !endTs) return;
+    const rem = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
+    clk.textContent = String(Math.floor(rem / 60)).padStart(2,"0") + ":" + String(rem % 60).padStart(2,"0");
+  }, 500);
+  const waitSock = setInterval(() => {
+    const s = window.socket || (typeof socket !== "undefined" ? socket : null);
+    if (!s) return;
+    clearInterval(waitSock);
+    s.on("ecHudState", (d) => {
+      if (d._serverId && window.selectedServerId && d._serverId !== window.selectedServerId) return;
+      endTs = d.phaseEndsAt || 0;
+      const badge = document.getElementById("ecGameBadge"), lbl = document.getElementById("ecHudLabel"), main = document.getElementById("ecHudMain");
+      const map = { emoji: { text: "⚡ 5-EMOJI BLITZ", bg: "#0284c7" }, imposter: { text: "🕵️ WORD IMPOSTER", bg: "#dc2626" }, draw: { text: "🎨 QUICK DRAW", bg: "#d97706" }, chill: { text: "☕ CHILL & CHAT", bg: "#059669" }, minigames: { text: "🎮 MINI-GAME FRENZY", bg: "#7c3aed" } };
+      const info = map[d.phase] || map.emoji;
+      badge.textContent = info.text; badge.style.background = info.bg;
+      if (d.phase === "emoji") {
+        if (d.conqueror) { lbl.textContent = "CONQUERED BY"; lbl.style.color = "#4ade80"; main.style.fontSize = "15px"; main.textContent = "🏆 " + d.conqueror + " (+1 pt)"; }
+        else { lbl.textContent = "CURRENT SEQUENCE"; lbl.style.color = "#38bdf8"; main.style.fontSize = "20px"; main.textContent = d.seq || "⏳"; }
+      } else {
+        lbl.textContent = "LIVE EVENT"; lbl.style.color = "#94a3b8"; main.style.fontSize = "13px"; main.textContent = d.subText || "Playing now";
+      }
+    });
+    s.on("ecLeaderboardData", (d) => {
+      const modal = document.getElementById("ecModal"), box = document.getElementById("ecBox"); modal.style.display = "flex";
+      const hRows = (d.hourly || []).map((x, i) => "<div>" + ["🥇","🥈","🥉","4.","5."][i] + " <b>" + x[0] + "</b> — " + x[1] + " pts</div>").join("") || "<div>No hourly points yet</div>";
+      const aRows = (d.allTime || []).map((x, i) => "<div>" + ["👑","⭐","🔥","4.","5."][i] + " <b>" + x[0] + "</b> — " + x[1] + " pts</div>").join("") || "<div>No all-time points yet</div>";
+      box.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;'><b style='color:#facc15;'>🏆 EVENT LEADERBOARD</b><button onclick=\"document.getElementById('ecModal').style.display='none'\" style='background:#ef4444;border:none;color:#fff;border-radius:7px;padding:3px 8px;cursor:pointer;'>✕</button></div><div style='background:#1e293b;border:1px solid #38bdf8;border-radius:10px;padding:8px;margin-bottom:8px;text-align:left;font-size:12px;'><div style='color:#38bdf8;font-weight:900;margin-bottom:4px;'>⏳ HOURLY CROWN</div>" + hRows + "</div><div style='background:#1e293b;border:1px solid #facc15;border-radius:10px;padding:8px;text-align:left;font-size:12px;'><div style='color:#facc15;font-weight:900;margin-bottom:4px;'>👑 ALL-TIME HALL</div>" + aRows + "</div>";
+    });
+    s.on("ecPhaseEnd", () => { const m = document.getElementById("ecModal"); if (m) m.style.display = "none"; });
+    s.on("ecImpStart", (d) => {
+      const modal = document.getElementById("ecModal"), box = document.getElementById("ecBox"); modal.style.display = "flex";
+      const roleHtml = d.isImp ? "<div style='background:rgba(239,68,68,0.25);border:1px solid #f87171;padding:8px;border-radius:10px;color:#fca5a5;font-weight:900;margin:8px 0;'>😈 YOU ARE THE IMPOSTER!</div>" : "<div style='background:rgba(34,197,94,0.2);border:1px solid #4ade80;padding:8px;border-radius:10px;color:#4ade80;font-weight:900;margin:8px 0;'>😇 WORD: " + d.word + "</div>";
+      box.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;'><b style='color:#f43f5e;'>🕵️ WORD IMPOSTER</b><button onclick=\"document.getElementById('ecModal').style.display='none'\" style='background:#ef4444;border:none;color:#fff;border-radius:7px;padding:3px 8px;cursor:pointer;'>Hide</button></div>" + roleHtml + "<div id='ecImpGrid' style='display:grid;grid-template-columns:1fr 1fr;gap:6px;'></div>";
+      const grid = document.getElementById("ecImpGrid");
+      d.players.forEach(p => { const b = document.createElement("button"); b.style.cssText = "background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:7px;border-radius:9px;font-weight:bold;font-size:11px;cursor:pointer;"; b.textContent = "🗳️ " + p.username; b.onclick = () => { s.emit("ecImpVote", p.id); Array.from(grid.children).forEach(c => c.disabled = true); b.style.background = "#16a34a"; }; grid.appendChild(b); });
+    });
+    s.on("ecDrawStart", (d) => {
+      const modal = document.getElementById("ecModal"), box = document.getElementById("ecBox"); modal.style.display = "flex";
+      box.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;'><b style='color:#facc15;'>🎨 QUICK DRAW (" + d.round + "/5)</b><button onclick=\"document.getElementById('ecModal').style.display='none'\" style='background:#ef4444;border:none;color:#fff;border-radius:7px;padding:3px 8px;cursor:pointer;'>Hide</button></div><div style='font-size:13px;font-weight:900;color:#38bdf8;margin:6px 0;'>Draw: " + d.prompt + "</div><canvas id='ecDrawCanvas' width='300' height='220' style='background:#fff;border-radius:12px;touch-action:none;'></canvas><button id='ecSubmitDrawBtn' style='width:100%;margin-top:8px;padding:9px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:900;cursor:pointer;'>🚀 Submit Drawing!</button>";
+      const canvas = document.getElementById("ecDrawCanvas"), ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,300,220); let drawing = false;
+      const pos = (e) => { const r = canvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left)*(300/r.width), y: (t.clientY - r.top)*(220/r.height) }; };
+      canvas.addEventListener("pointerdown", (e) => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+      canvas.addEventListener("pointermove", (e) => { if (!drawing) return; const p = pos(e); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+      window.addEventListener("pointerup", () => { drawing = false; });
+      document.getElementById("ecSubmitDrawBtn").onclick = () => { s.emit("ecDrawSubmit", canvas.toDataURL("image/jpeg", 0.75)); modal.style.display = "none"; };
+    });
+    s.on("ecDrawVote", (d) => {
+      const modal = document.getElementById("ecModal"), box = document.getElementById("ecBox"); modal.style.display = "flex";
+      box.innerHTML = "<div style='font-weight:900;color:#facc15;margin-bottom:6px;'>🗳️ VOTE: " + d.prompt + "</div><div id='ecVoteList' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;'></div>";
+      const list = document.getElementById("ecVoteList");
+      d.entries.forEach(ent => { const card = document.createElement("div"); card.style.cssText = "background:#1e293b;border:1.5px solid #38bdf8;border-radius:10px;padding:6px;"; card.innerHTML = "<img src='" + ent.image + "' style='width:100%;border-radius:8px;background:#fff;'><div style='font-size:11px;font-weight:bold;margin:4px 0;'>" + ent.username + "</div>"; const btn = document.createElement("button"); btn.style.cssText = "width:100%;padding:5px;border:none;border-radius:7px;background:#0284c7;color:#fff;font-weight:900;font-size:11px;cursor:pointer;"; btn.textContent = "⭐ Vote"; btn.onclick = () => { s.emit("ecDrawVoteCast", ent.id); modal.style.display = "none"; }; card.appendChild(btn); list.appendChild(card); });
+    });
+    s.emit("ecGetState");
+  }, 100);
 })();
 </script>
 
