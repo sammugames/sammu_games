@@ -21,7 +21,7 @@ module.exports = function initDevAI(app, io, ctx) {
     }
 
     async function askParticleAgent(systemPrompt, userPrompt) {
-        const key = readEnvKey('HACKCLUB_AI_DEV_KEY') || readEnvKey('HACKCLUB_AI_CHAT_KEY') || readEnvKey('HACKCLUB_AI_KEY');
+        const key = readEnvKey('HACKCLUB_AI_CHAT_KEY') || readEnvKey('HACKCLUB_AI_DEV_KEY') || readEnvKey('HACKCLUB_AI_KEY');
         if (!key) return { err: 'No API key found in .env!' };
 
         const models = ['particle-ai/particle-1:free', 'qwen/qwen3-32b', 'openai/gpt-4o-mini'];
@@ -39,7 +39,7 @@ module.exports = function initDevAI(app, io, ctx) {
                 });
                 clearTimeout(t);
                 const raw = await res.text();
-                if (!res.ok || raw.trim().startsWith('<')) { lastErr = `${mdl}: HTTP ${res.status}`; continue; }
+                if (!res.ok || raw.trim().startsWith('<')) { lastErr = `${mdl}: ${res.status} ${raw.slice(0,80)}`; continue; }
                 const j = JSON.parse(raw);
                 const content = (j.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
                 if (content) return { content, model: mdl };
