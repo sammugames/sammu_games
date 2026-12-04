@@ -2,81 +2,53 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-module.exports = function initDevAI(app, io, ctx) {
-    const { isCreatorDevice, getCoins, addCoins, getFullRoomPlayers, getArena } = ctx;
-    const PLUGINS_DIR = path.join(__dirname, 'plugins');
-    const UI_DIR = path.join(PLUGINS_DIR, 'ui');
-    if (!fs.existsSync(PLUGINS_DIR)) fs.mkdirSync(PLUGINS_DIR, { recursive: true });
-    if (!fs.existsSync(UI_DIR)) fs.mkdirSync(UI_DIR, { recursive: true });
-
-    function loadAllPlugins() {
-        const files = fs.readdirSync(PLUGINS_DIR).filter(f => f.endsWith('.js')).sort();
-        for (const f of files) {
-            const full = path.join(PLUGINS_DIR, f);
-            try {
-                delete require.cache[require.resolve(full)];
-                const fn = require(full);
-                if (typeof fn === 'function') fn(app, io, ctx);
-                console.log('🧩 Loaded DevAI Plugin:', f);
-            } catch (e) { console.error('⚠️ Plugin load failed:', f, e.message); }
+function readEnvKey(name) {
+    if (process.env[name]) return process.env[name].trim();
+    try {
+        const lines = fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split(/\r?\n/);
+        for (const l of lines) {
+            if (l.trim().startsWith(name + '=')) return l.slice(l.indexOf('=') + 1).trim().replace(/^["']|["']$/g, '');
         }
+    } catch (e) {}
+    return '';
+}
+
+module.exports = function initDevAI(app, io, ctx) {
+    const { isCreatorDevice } = ctx;
+
+    function listProjectFiles() {
+        return fs.readdirSync(__dirname).filter(f => !f.startsWith('.') && f !== 'node_modules' && f !== 'songs' && fs.statSync(path.join(__dirname, f)).isFile());
     }
-    loadAllPlugins();
 
-    function getAllUiPatches() {
-        return fs.readdirSync(UI_DIR).filter(f => f.endsWith('.json')).sort().map(f => {
-            try { return JSON.parse(fs.readFileSync(path.join(UI_DIR, f), 'utf8')); }
-            catch (e) { return null; }
-        }).filter(Boolean);
-    }
+    async function askParticleAgent(systemPrompt, userPrompt) {
+        const key = readEnvKey('HACKCLUB_AI_DEV_KEY') || readEnvKey('HACKCLUB_AI_CHAT_KEY') || readEnvKey('HACKCLUB_AI_KEY');
+        if (!key) return { err: 'No API key found in .env!' };
 
-    async function callDevModel(prompt, isUiTask) {
-        const devKey = (process.env.HACKCLUB_AI_DEV_KEY || process.env.HACKCLUB_AI_CHAT_KEY || '').trim();
-        if (!devKey) return { err: 'HACKCLUB_AI_DEV_KEY missing in .env!' };
+        const models = ['particle-ai/particle-1:free', 'qwen/qwen3-32b', 'openai/gpt-4o-mini'];
+        let lastErr = 'All models failed';
 
-        const sysPrompt = isUiTask
-            ? `You are DevAI, an expert Frontend UI/CSS designer for Sammu Games (a dark neon cyberpunk mobile-first chat & gaming web app). Return ONLY valid JSON inside \`\`\`json ... \`\`\` with: {"css": "/* valid CSS rules using !important */", "js": "// optional safe DOM JS"}. No text outside JSON.`
-            : `You are DevAI, an expert Node.js + Socket.IO plugin generator for Sammu Games. Return ONLY valid CommonJS JS inside \`\`\`js ... \`\`\` exporting: module.exports = function(app, io, ctx) { const { getCoins, addCoins, getFullRoomPlayers, getArena } = ctx; io.on('connection', (socket) => { /* listen to chatMessage */ }); }; Emit replies via io.to(srvId).emit('message', { username: "Sammu's Bot", text: "...", _serverId: srvId }); No external npm packages.`;
-
-        const devModels = ['particle-ai/particle-1:free', 'qwen/qwen3-32b', 'openai/gpt-4o-mini'];
-        let lastErr = 'All models busy';
-
-        for (const mdl of devModels) {
+        for (const mdl of models) {
             try {
                 const ctrl = new AbortController();
-                const t = setTimeout(() => ctrl.abort(), 30000);
+                const t = setTimeout(() => ctrl.abort(), 35000);
                 const res = await fetch('https://hackclub.com', {
                     method: 'POST',
-                    headers: { 'Authorization': 'Bearer ' + devKey, 'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'openai-node/4.0.0' },
-                    body: JSON.stringify({ model: mdl, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: prompt }], temperature: 0.35, max_tokens: 2000 }),
+                    headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'openai-node/4.0.0' },
+                    body: JSON.stringify({ model: mdl, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.25, max_tokens: 2500 }),
                     signal: ctrl.signal
                 });
                 clearTimeout(t);
                 const raw = await res.text();
-                if (!res.ok || raw.trim().startsWith('<')) { lastErr = `${mdl} (${res.status})`; continue; }
+                if (!res.ok || raw.trim().startsWith('<')) { lastErr = `${mdl}: HTTP ${res.status}`; continue; }
                 const j = JSON.parse(raw);
-                const content = j.choices?.[0]?.message?.content || '';
-                const clean = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-
-                if (isUiTask) {
-                    const m = clean.match(/```(?:json)?\s*([\s\(\S\)]*?)```/i);
-                    const parsed = JSON.parse(m ? m[1].trim() : clean);
-                    if (parsed && (parsed.css || parsed.js)) return { ui: parsed, model: mdl };
-                } else {
-                    const m = clean.match(/```(?:js|javascript)?\s*([\s\(\S\)]*?)```/i);
-                    const code = m ? m[1].trim() : clean;
-                    if (code && code.includes('module.exports')) return { code, model: mdl };
-                }
-                lastErr = 'Invalid output format';
-            } catch (e) { lastErr = e.message; }
+                const content = (j.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+                if (content) return { content, model: mdl };
+            } catch (e) { lastErr = `${mdl}: ${e.message}`; }
         }
         return { err: lastErr };
     }
 
     io.on('connection', (socket) => {
-        const existingUi = getAllUiPatches();
-        if (existingUi.length) socket.emit('devaiUiSync', existingUi);
-
         socket.on('chatMessage', async (payload) => {
             const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
@@ -88,61 +60,62 @@ module.exports = function initDevAI(app, io, ctx) {
             if (!allowed) return socket.emit('message', { username: 'SYSTEM', text: '🛡️ **ACCESS DENIED:** Locked to Creator Device ID!', _serverId: srvId });
 
             const task = clean.slice(6).trim();
-            if (!task || task.toLowerCase() === 'list') {
-                const pList = fs.readdirSync(PLUGINS_DIR).filter(f => f.endsWith('.js'));
-                const uList = fs.readdirSync(UI_DIR).filter(f => f.endsWith('.json'));
-                return socket.emit('message', { username: '🤖 DevAI', text: `📦 **Plugins (${pList.length}):** ${pList.join(', ') || 'None'}\n🎨 **UI Patches (${uList.length}):** ${uList.join(', ') || 'None'}\n*(Use \`!devai undo\` or \`!devai resetui\`)*`, _serverId: srvId });
+            if (!task || task.toLowerCase() === 'help') {
+                return socket.emit('message', { username: '🤖 DevAI Terminal', text: `🛠️ **Commands:** \`!devai files\`, \`!devai sh <cmd>\`, \`!devai undo\`, or \`!devai <edit instruction>\``, _serverId: srvId });
             }
-            if (task.toLowerCase() === 'resetui') {
-                fs.readdirSync(UI_DIR).forEach(f => fs.unlinkSync(path.join(UI_DIR, f)));
-                io.emit('devaiUiReset');
-                return io.to(srvId).emit('message', { username: '🤖 DevAI', text: '🧹 **All UI patches cleared!**', _serverId: srvId });
+            if (task.toLowerCase() === 'files') {
+                return socket.emit('message', { username: '🤖 DevAI Terminal', text: `📂 **Files:** ${listProjectFiles().join(', ')}`, _serverId: srvId });
+            }
+            if (task.toLowerCase().startsWith('sh ')) {
+                try {
+                    const out = execSync(task.slice(3).trim(), { cwd: __dirname, timeout: 15000, encoding: 'utf8' });
+                    return io.to(srvId).emit('message', { username: '💻 Termux', text: `\`\`\`\n${(out || 'Done').slice(0, 1500)}\n\`\`\``, _serverId: srvId });
+                } catch (e) {
+                    return io.to(srvId).emit('message', { username: '💻 Termux Error', text: `\`\`\`\n${(e.stderr || e.message).slice(0, 1200)}\n\`\`\``, _serverId: srvId });
+                }
             }
             if (task.toLowerCase() === 'undo') {
-                const uList = fs.readdirSync(UI_DIR).filter(f => f.endsWith('.json')).sort();
-                if (uList.length) {
-                    const last = uList.pop();
-                    fs.unlinkSync(path.join(UI_DIR, last));
-                    io.emit('devaiUiSync', getAllUiPatches());
-                    return io.to(srvId).emit('message', { username: '🤖 DevAI', text: `🗑️ Removed UI patch **${last}**!`, _serverId: srvId });
-                }
-                const pList = fs.readdirSync(PLUGINS_DIR).filter(f => f.endsWith('.js')).sort();
-                if (pList.length) {
-                    const last = pList.pop();
-                    fs.unlinkSync(path.join(PLUGINS_DIR, last));
-                    return io.to(srvId).emit('message', { username: '🤖 DevAI', text: `🗑️ Removed plugin **${last}**!`, _serverId: srvId });
-                }
-                return socket.emit('message', { username: '🤖 DevAI', text: '⚠️ Nothing to undo!', _serverId: srvId });
+                try {
+                    execSync('git reset --hard HEAD~1', { cwd: __dirname, stdio: 'pipe' });
+                    return io.to(srvId).emit('message', { username: '🤖 DevAI Terminal', text: '⏪ **Reverted last change via Git!**', _serverId: srvId });
+                } catch (e) { return io.to(srvId).emit('message', { username: '🤖 DevAI Terminal', text: `⚠️ ${e.message}`, _serverId: srvId }); }
             }
 
-            const isUiTask = /\b(ui|css|theme|color|design|style|font|glow|chat\s*box|animation|button)\b/i.test(task);
-            io.to(srvId).emit('message', { username: '🤖 DevAI', text: `⚙️ **DevAI Coding Engine Active...** *(Building ${isUiTask ? 'Live UI Upgrade' : 'Backend Plugin'})* ⏳`, _serverId: srvId });
+            io.to(srvId).emit('message', { username: '🤖 DevAI Terminal', text: `⚙️ **Scanning & Coding...** ⏳`, _serverId: srvId });
+            try { execSync('git add . && git commit -m "devai checkpoint"', { cwd: __dirname, stdio: 'ignore' }); } catch (e) {}
 
-            try { execSync('git add . && git commit -m "auto-backup before devai"', { cwd: __dirname, stdio: 'ignore' }); } catch (e) {}
+            const low = task.toLowerCase();
+            let targetFile = 'index.html';
+            if (low.includes('multi_servers') || low.includes('command') || low.includes('game') || low.includes('bot')) targetFile = 'multi_servers.js';
+            else if (low.includes('server.js') || low.includes('port') || low.includes('route')) targetFile = 'server.js';
+            else { for (const f of listProjectFiles()) { if (low.includes(f.toLowerCase())) { targetFile = f; break; } } }
 
-            const out = await callDevModel(task, isUiTask);
-            if (out.err) return io.to(srvId).emit('message', { username: '🤖 DevAI', text: `❌ **DevAI Failed:** ${out.err}`, _serverId: srvId });
-
-            if (out.ui) {
-                const uName = `ui_${Date.now()}.json`;
-                out.ui.id = uName;
-                fs.writeFileSync(path.join(UI_DIR, uName), JSON.stringify(out.ui, null, 2), 'utf8');
-                io.emit('devaiUiSync', getAllUiPatches());
-                return io.to(srvId).emit('message', { username: '🤖 DevAI', text: `🎨🔥 **LIVE UI UPGRADE APPLIED!** (\`${uName}\` via \`${out.model}\`)`, _serverId: srvId });
+            const fullPath = path.join(__dirname, targetFile);
+            const fileContent = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, 'utf8') : '';
+            const keywords = low.split(/\s+/).filter(w => w.length > 3 && !['upgrade', 'change', 'make', 'update', 'code', 'file'].includes(w));
+            let snippet = fileContent.slice(0, 14000);
+            for (const kw of keywords) {
+                const idx = fileContent.toLowerCase().indexOf(kw);
+                if (idx !== -1) { snippet = fileContent.slice(Math.max(0, idx - 3500), Math.max(0, idx - 3500) + 14000); break; }
             }
 
-            const fname = `plugin_${Date.now()}.js`;
-            const fpath = path.join(PLUGINS_DIR, fname);
-            fs.writeFileSync(fpath, out.code, 'utf8');
+            const sys = `You are DevAI, an autonomous code editor for Sammu Games (${targetFile}). Return ONLY JSON inside \`\`\`json ... \`\`\`: {"summary":"1-line change","find":"EXACT verbatim substring from snippet","replace":"new code"}`;
+            const res = await askParticleAgent(sys, `Task: ${task}\nFile: ${targetFile}\nSnippet:\n\`\`\`\n${snippet}\n\`\`\``);
+            if (res.err) return io.to(srvId).emit('message', { username: '🤖 DevAI Terminal', text: `❌ ${res.err}`, _serverId: srvId });
+
             try {
-                execSync(`node -c "${fpath}"`, { stdio: 'pipe' });
-                const pluginFn = require(fpath);
-                if (typeof pluginFn === 'function') pluginFn(app, io, ctx);
-                io.to(srvId).emit('message', { username: '🤖 DevAI', text: `✅🔥 **NEW FEATURE LIVE!** (\`${fname}\` via \`${out.model}\`) 🚀`, _serverId: srvId });
-            } catch (e) {
-                if (fs.existsSync(fpath)) fs.unlinkSync(fpath);
-                io.to(srvId).emit('message', { username: '🤖 DevAI', text: `⚠️ **Syntax Auto-Reverted:** ${e.message.split('\n')[0]}`, _serverId: srvId });
-            }
+                const m = res.content.match(/```(?:json)?\s*([\s\(\S\)]*?)```/i);
+                const patch = JSON.parse(m ? m[1].trim() : res.content);
+                if (!patch.find || !fileContent.includes(patch.find)) {
+                    return io.to(srvId).emit('message', { username: '🤖 DevAI Terminal', text: `⚠️ Patch mismatch in \`${targetFile}\`. Mention exact class/tag name!`, _serverId: srvId });
+                }
+                fs.writeFileSync(fullPath, fileContent.replace(patch.find, patch.replace), 'utf8');
+                if (targetFile.endsWith('.js')) {
+                    try { execSync(`node -c "${fullPath}"`, { stdio: 'pipe' }); }
+                    catch (syn) { fs.writeFileSync(fullPath, fileContent, 'utf8'); return io.to(srvId).emit('message', { username: '🤖 DevAI Terminal', text: `🛡️ Syntax error blocked & reverted!`, _serverId: srvId }); }
+                }
+                io.to(srvId).emit('message', { username: '🤖 DevAI Terminal', text: `✅🔥 **APPLIED TO \`${targetFile}\`!** (${res.model})\n📝 ${patch.summary}`, _serverId: srvId });
+            } catch (e) { io.to(srvId).emit('message', { username: '🤖 DevAI Terminal', text: `⚠️ Parse Error: ${e.message}`, _serverId: srvId }); }
         });
     });
 };
