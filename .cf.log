@@ -41,3 +41,8 @@
 2026-12-04T06:14:51Z INF precheck complete hard_fail=false run_id=e0afb8e0-15be-4463-aeec-1e69a32f0c4a suggested_protocol=http2
 2026-12-04T06:14:52Z INF Registered tunnel connection connIndex=0 connection=89772163-8b23-4bed-8c5a-debbd62b775e event=0 ip=2606:4700:a8::10 location=del04 protocol=http2
 2026-12-04T06:59:56Z ERR Failed to refresh DNS local resolver error="lookup region1.v2.argotunnel.com: i/o timeout"
+2026-12-04T07:30:02Z ERR Failed to refresh DNS local resolver error="lookup region1.v2.argotunnel.com: i/o timeout"
+2026-12-04T08:00:07Z ERR Failed to refresh DNS local resolver error="lookup region1.v2.argotunnel.com: i/o timeout"
+2026-12-04T08:05:12Z ERR Failed to refresh DNS local resolver error="lookup region1.v2.argotunnel.com: i/o timeout"
+2026-12-04T08:35:17Z ERR Failed to refresh DNS local resolver error="lookup region1.v2.argotunnel.com: i/o timeout"
+2026-12-04T09:00:23Z ERR Failed to refresh DNS local resolver error="lookup region1.v2.argotunnel.com: i/o timeout"

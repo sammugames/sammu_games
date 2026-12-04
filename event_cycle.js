@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-module.exports = function initEventCycle(app, io) {
+function initEventCycle(app, io) {
     const SCORE_FILE = path.join(__dirname, 'event_cycle_scores.json');
     let allTimeScores = {};
     try { if (fs.existsSync(SCORE_FILE)) allTimeScores = JSON.parse(fs.readFileSync(SCORE_FILE, 'utf8')); } catch (e) {}
@@ -107,6 +107,7 @@ module.exports = function initEventCycle(app, io) {
         io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
 
         const runImposterRound = () => {
+            if (cycles.get(srvId)?.impData) return;
             const cur = cycles.get(srvId);
             if (!cur || !cur.active || cur.phase !== 'imposter') return;
             const players = getRoomSockets(srvId);
@@ -472,16 +473,16 @@ module.exports = function initEventCycle(app, io) {
     }
 
     io.on('connection', (socket) => {
-        socket.on('ecGetState', () => {
+        sock.on('ecGetState', () => {
             const srvId = socket.activeServerId;
             if (srvId) ensureCycleRunning(srvId);
         });
 
-        socket.on('ecGetLeaderboard', () => {
-            socket.emit('ecLeaderboardData', getLeaderboardData(socket.activeServerId));
+        sock.on('ecGetLeaderboard', () => {
+            sock.emit('ecLeaderboardData', getLeaderboardData(socket.activeServerId));
         });
 
-        socket.on('ecControl', (cmd) => {
+        sock.on('ecControl', (cmd) => {
             const srvId = socket.activeServerId;
             if (!srvId) return;
             const st = cycles.get(srvId);
@@ -495,35 +496,35 @@ module.exports = function initEventCycle(app, io) {
             }
         });
 
-        socket.on('joinRoom', () => {
+        sock.on('joinRoom', () => {
             const srvId = socket.activeServerId;
             if (!srvId) return;
             setTimeout(() => {
                 ensureCycleRunning(srvId);
-                else if (cycles.has(srvId)) syncHud(srvId);
+                
             }, 600);
         });
 
-        socket.on('ecImpVote', (targetId) => {
+        sock.on('ecImpVote', (targetId) => {
             const st = cycles.get(socket.activeServerId);
             if (!st || !st.impData || st.impData.votes.has(socket.id)) return;
             st.impData.votes.set(socket.id, targetId);
             if (st.impData.votes.size >= st.impData.total) finishImposterRound(socket.activeServerId);
         });
 
-        socket.on('ecDrawSubmit', (img) => {
+        sock.on('ecDrawSubmit', (img) => {
             const st = cycles.get(socket.activeServerId);
             if (!st || !st.drawData || st.drawData.voting || typeof img !== 'string') return;
             st.drawData.submissions.set(socket.id, { username: socket.username || 'Artist', image: img });
         });
 
-        socket.on('ecDrawVoteCast', (entryId) => {
+        sock.on('ecDrawVoteCast', (entryId) => {
             const st = cycles.get(socket.activeServerId);
             if (!st || !st.drawData || !st.drawData.voting || st.drawData.votes.has(socket.id)) return;
             st.drawData.votes.set(socket.id, entryId);
         });
 
-        socket.on('chatMessage', (payload) => {
+        sock.on('chatMessage', (payload) => {
             const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
             if (!srvId || typeof raw !== 'string') return;
@@ -541,3 +542,6 @@ module.exports = function initEventCycle(app, io) {
         });
     });
 };
+
+initEventCycle.EVENT_CYCLE_UI = typeof EVENT_CYCLE_UI !== 'undefined' ? EVENT_CYCLE_UI : '';
+module.exports = initEventCycle;

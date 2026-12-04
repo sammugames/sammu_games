@@ -2646,6 +2646,7 @@
   });
 
   // Auto-activate when entering any server
+  window.openEcLb = () => { const s = window.socket || (typeof socket!=="undefined"?socket:null); if (s) s.emit("ecGetLeaderboard"); };
   const waitSock = setInterval(() => {
     if (typeof socket !== 'undefined') {
       clearInterval(waitSock);
@@ -11484,7 +11485,7 @@ document.addEventListener('click', function(e) {
   </div>
   <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
     <span id="ecHudClock" style="background:#060913;border:1px solid #facc15;color:#fde047;padding:5px 8px;border-radius:9px;font-size:11px;font-weight:900;">10:00</span>
-    <button id="ecLbBtn" onclick="(window.socket||socket).emit('ecGetLeaderboard')" style="background:#7c3aed;border:none;color:#fff;padding:6px 9px;border-radius:9px;font-size:12px;font-weight:900;cursor:pointer;">🏆</button>
+    <button id="ecLbBtn" onclick="window.openEcLb()" style="background:#7c3aed;border:none;color:#fff;padding:6px 9px;border-radius:9px;font-size:12px;font-weight:900;cursor:pointer;">🏆</button>
   </div>
 </div>
 <div id="ecModal" style="display:none;position:fixed;inset:0;background:rgba(6,10,22,0.94);z-index:999999;align-items:center;justify-content:center;padding:12px;">
