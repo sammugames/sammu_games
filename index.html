@@ -639,6 +639,35 @@
   #wpFloatingBadge { bottom: 52px !important; right: 12px !important; }
 </style>
 
+<style id="ecAntiCopyAndChatFix">
+  #chat-area {
+    min-height: 185px !important;
+    max-height: 280px !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  #ecHudMain, #ecMainPrompt {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+</style>
+<script id="ecAntiCopyScript">
+  document.addEventListener('copy', function(e) {
+    var sel = (window.getSelection() || '').toString();
+    var hud = document.getElementById('ecHudMain');
+    if (hud && sel && hud.textContent.indexOf(sel.trim()) !== -1) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target && (e.target.id === 'ecHudMain' || e.target.id === 'ecMainPrompt')) {
+      e.preventDefault();
+    }
+  });
+</script>
 </head>
 <body>
     <div id="floating-container"></div>
@@ -12267,5 +12296,635 @@ document.addEventListener('click', function(e) {
                 reader.readAsDataURL(file);
             };
             </script>
+<script id="impReopenFix">
+(function(){
+  setInterval(function(){
+    var mod = document.getElementById('imposterModal');
+    var btn = document.getElementById('reopenImpBtn');
+    if (!mod) return;
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'reopenImpBtn';
+      btn.textContent = '🕵️ Vote Imposter';
+      btn.style.cssText = 'display:none;position:fixed;bottom:76px;right:12px;z-index:999996;background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;border:2px solid #fda4af;border-radius:999px;padding:9px 15px;font-weight:900;font-size:12px;box-shadow:0 4px 16px rgba(225,29,72,0.6);cursor:pointer;';
+      btn.onclick = function(){ mod.style.display = 'flex'; btn.style.display = 'none'; };
+      document.body.appendChild(btn);
+    }
+    var hideBtn = mod.querySelector('button');
+    if (hideBtn && !hideBtn.dataset.reopenWired) {
+      hideBtn.dataset.reopenWired = '1';
+      hideBtn.addEventListener('click', function(){
+        mod.style.display = 'none';
+        btn.style.display = 'block';
+      });
+    }
+  }, 500);
+})();
+</script>
+
+
+<style id="holo3DChatTheme">
+  #holoChatShell {
+    position: relative;
+    margin: 10px 0;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(10, 15, 32, 0.92), rgba(22, 14, 48, 0.92));
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.75),
+      inset 0 1px 1px rgba(255, 255, 255, 0.18),
+      0 0 18px rgba(56, 189, 248, 0.22);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    transform: perspective(900px) rotateX(0.6deg);
+    z-index: 10;
+  }
+  #holoChatHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: linear-gradient(90deg, rgba(56,189,248,0.18), rgba(168,85,247,0.18));
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    color: #7dd3fc;
+  }
+  #holoExpandBtn {
+    background: rgba(56, 189, 248, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #e0f2fe;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #chat-area, div#chat-area {
+    display: flex !important;
+    flex-direction: column !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: 255px !important;
+    min-height: 255px !important;
+    max-height: 255px !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+    margin: 0 !important;
+    gap: 8px !important;
+    background: radial-gradient(circle at top right, rgba(56,189,248,0.08), transparent 60%) !important;
+    scroll-behavior: smooth;
+  }
+  #holoChatShell.expanded #chat-area,
+  #holoChatShell.expanded div#chat-area {
+    height: 370px !important;
+    min-height: 370px !important;
+    max-height: 370px !important;
+  }
+  #chat-area > div {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.92)) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-left: 3px solid #38bdf8 !important;
+    border-radius: 12px !important;
+    padding: 7px 11px !important;
+    color: #f8fafc !important;
+    font-size: 13px !important;
+    line-height: 1.38 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.08) !important;
+    word-break: break-word;
+    animation: holoPopIn 0.18s ease-out;
+  }
+  @keyframes holoPopIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  /* Futuristic 3D glow on the input bar right below */
+  #chat-input {
+    background: rgba(15, 23, 42, 0.92) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+    color: #f8fafc !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 0 10px rgba(56,189,248,0.15) !important;
+  }
+</style>
+
+<script id="holo3DChatBoot">
+(function() {
+  function mountHoloChat() {
+    var chat = document.getElementById('chat-area');
+    if (!chat || document.getElementById('holoChatShell')) return;
+
+    var shell = document.createElement('div');
+    shell.id = 'holoChatShell';
+
+    var header = document.createElement('div');
+    header.id = 'holoChatHeader';
+    header.innerHTML = '<span>💠 HOLO-COMMS // LIVE ARENA FEED</span><button type="button" id="holoExpandBtn">⤢ Expand</button>';
+
+    chat.parentNode.insertBefore(shell, chat);
+    shell.appendChild(header);
+    shell.appendChild(chat);
+
+    var btn = document.getElementById('holoExpandBtn');
+    if (btn) {
+      btn.onclick = function() {
+        shell.classList.toggle('expanded');
+        btn.textContent = shell.classList.contains('expanded') ? '⤡ Compact' : '⤢ Expand';
+        chat.scrollTop = chat.scrollHeight;
+      };
+    }
+
+    // Keep height locked & auto-scroll on every new message
+    var obs = new MutationObserver(function() {
+      chat.scrollTop = chat.scrollHeight;
+    });
+    obs.observe(chat, { childList: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountHoloChat);
+  } else {
+    mountHoloChat();
+  }
+  setTimeout(mountHoloChat, 400);
+})();
+</script>
+
+
+<style id="futuristicPart1HoloArena">
+  /* 1. Deep Space Cyber Cyan & Neon Purple Arena Background */
+  body {
+    background-color: #050816 !important;
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.18), transparent 42%),
+      radial-gradient(circle at 82% 28%, rgba(168, 85, 247, 0.20), transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.14), transparent 50%),
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px !important;
+    background-attachment: fixed !important;
+    color: #f1f5f9 !important;
+  }
+
+  /* 2. 3D Holo-Arena Top Event HUD */
+  #ecHudMain {
+    font-size: 18px !important;
+    font-weight: 900 !important;
+    letter-spacing: 2px !important;
+    color: #e0f2fe !important;
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.8), 0 0 24px rgba(168, 85, 247, 0.5) !important;
+  }
+  #ecGameBadge {
+    background: linear-gradient(90deg, #38bdf8, #c084fc) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.8px !important;
+  }
+  #ecHudClock {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(49, 16, 66, 0.95)) !important;
+    border: 1.5px solid #38bdf8 !important;
+    color: #38bdf8 !important;
+    font-family: 'Courier New', monospace !important;
+    font-weight: 900 !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255,255,255,0.2) !important;
+    border-radius: 999px !important;
+    padding: 3px 10px !important;
+  }
+  #ecLbBtn {
+    background: linear-gradient(135deg, #7c3aed, #2563eb) !important;
+    border: 1.5px solid #c084fc !important;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.5) !important;
+    border-radius: 50% !important;
+  }
+
+  /* Upgrade the Event Card Container itself into a 3D Holo Prism */
+  div:has(> #ecHudClock),
+  div:has(> div > #ecHudMain) {
+    background: linear-gradient(145deg, rgba(11, 18, 38, 0.92), rgba(30, 16, 56, 0.92)) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.6) !important;
+    border-radius: 18px !important;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.7),
+      0 0 18px rgba(168, 85, 247, 0.25),
+      inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: blur(12px) !important;
+  }
+
+  /* 3. Top Arena Header & Title Glow */
+  header, .header, #topBar, #arenaHeader {
+    background: linear-gradient(180deg, rgba(10, 15, 32, 0.94), rgba(18, 12, 42, 0.88)) !important;
+    border-bottom: 1.5px solid rgba(56, 189, 248, 0.35) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6) !important;
+    backdrop-filter: blur(10px) !important;
+  }
+  h1, h2, .arena-title {
+    text-shadow: 0 0 14px rgba(56, 189, 248, 0.55) !important;
+  }
+</style>
+
+
+<style id="futuristicPart2ButtonsDock">
+  /* 1. 3D Tactile Cyber Buttons across the Arena */
+  button {
+    position: relative;
+    border-radius: 14px !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+    box-shadow:
+      0 4px 0 rgba(15, 23, 42, 0.95),
+      0 6px 14px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease !important;
+  }
+  button:active {
+    transform: translateY(3px) !important;
+    box-shadow:
+      0 1px 0 rgba(15, 23, 42, 0.95),
+      0 2px 6px rgba(56, 189, 248, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  }
+
+  /* Special Neon Accents for Primary & Danger Controls */
+  button[onclick*="send"], #send-btn, #sendBtn {
+    background: linear-gradient(135deg, #0ea5e9, #7c3aed) !important;
+    border: 1.5px solid #7dd3fc !important;
+    box-shadow:
+      0 4px 0 #1e1b4b,
+      0 0 16px rgba(56, 189, 248, 0.65),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+  }
+  button[onclick*="kick"], #kickBtn {
+    background: linear-gradient(135deg, #e11d48, #881337) !important;
+    border-color: #fda4af !important;
+  }
+  button[onclick*="ready"], #readyBtn {
+    background: linear-gradient(135deg, #059669, #065f46) !important;
+    border-color: #6ee7b7 !important;
+  }
+
+  /* 2. 3D Cyber Command Input Dock */
+  div:has(> #chat-input) {
+    background: linear-gradient(145deg, rgba(11, 18, 38, 0.94), rgba(28, 15, 54, 0.94)) !important;
+    border: 1.5px solid rgba(168, 85, 247, 0.55) !important;
+    border-radius: 18px !important;
+    padding: 6px 8px !important;
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.75),
+      0 0 16px rgba(56, 189, 248, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+    backdrop-filter: blur(10px) !important;
+  }
+  #chat-input {
+    background: rgba(5, 8, 22, 0.88) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+    border-radius: 13px !important;
+    color: #f8fafc !important;
+    font-weight: 600 !important;
+    padding: 9px 12px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  #chat-input:focus {
+    outline: none !important;
+    border-color: #c084fc !important;
+    box-shadow: 0 0 16px rgba(192, 132, 252, 0.55), inset 0 1px 4px rgba(0,0,0,0.7) !important;
+  }
+
+  /* 3. Cyber Neon Scrollbars */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #38bdf8, #a855f7);
+    border-radius: 10px;
+  }
+</style>
+
+
+<style id="futuristicPart3And4BoardsModals">
+  /* 1. 3D Game Arena Stage, Scoreboards & Player Roster Badges (Part 3) */
+  #game-area, #gameContainer, .game-board, .arena-stage {
+    background: linear-gradient(155deg, rgba(10, 16, 36, 0.92), rgba(26, 14, 52, 0.92)) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+    border-radius: 20px !important;
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.78),
+      0 0 22px rgba(56, 189, 248, 0.2),
+      inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+    backdrop-filter: blur(12px) !important;
+  }
+
+  /* 3D Tiles for Emoji Memory, Tic-Tac-Toe & Grid Games */
+  .memory-card, .ttt-cell, .grid-cell, [id*="cell"], [id*="tile"] {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98)) !important;
+    border: 1.5px solid rgba(168, 85, 247, 0.55) !important;
+    border-radius: 14px !important;
+    box-shadow:
+      0 5px 0 rgba(9, 13, 28, 0.95),
+      0 8px 16px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+  }
+  .memory-card:active, .ttt-cell:active, .grid-cell:active {
+    transform: translateY(3px) !important;
+    box-shadow: 0 2px 0 rgba(9, 13, 28, 0.95), 0 0 14px rgba(56, 189, 248, 0.6) !important;
+  }
+
+  /* Online Player Chips & Score Pills */
+  .player-chip, .player-badge, #playerList > div, #players-list > div {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(49, 16, 66, 0.88)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.5) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+    color: #e0f2fe !important;
+  }
+
+  /* 2. 3D Futuristic Modals, Server Browser & Popups (Part 4) */
+  [id*="Modal"], [id*="modal"], .modal-content, .popup-card, #serverBrowser, #ecDrawCard {
+    background: linear-gradient(155deg, rgba(9, 14, 30, 0.97), rgba(28, 13, 52, 0.97)) !important;
+    border: 2px solid rgba(56, 189, 248, 0.65) !important;
+    border-radius: 22px !important;
+    box-shadow:
+      0 18px 45px rgba(0, 0, 0, 0.88),
+      0 0 30px rgba(168, 85, 247, 0.35),
+      inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+    backdrop-filter: blur(14px) !important;
+    color: #f8fafc !important;
+  }
+
+  /* 3D Server Cards inside the Multi-Server Browser */
+  .server-card, [onclick*="verifyServerAccess"], [data-server-id] {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 27, 75, 0.92)) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+    border-radius: 16px !important;
+    box-shadow:
+      0 5px 0 rgba(5, 8, 22, 0.95),
+      0 10px 20px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    transition: transform 0.12s ease, border-color 0.15s ease !important;
+  }
+  .server-card:active, [onclick*="verifyServerAccess"]:active {
+    transform: translateY(3px) !important;
+    border-color: #c084fc !important;
+  }
+
+  /* Glowing 3D Inputs & Selects inside Modals */
+  input:not(#chat-input), select, textarea {
+    background: rgba(5, 8, 22, 0.9) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+    border-radius: 12px !important;
+    color: #f8fafc !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65) !important;
+  }
+  input:not(#chat-input):focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: #c084fc !important;
+    box-shadow: 0 0 14px rgba(192, 132, 252, 0.5) !important;
+  }
+</style>
+
+
+<style id="holo3DUnoStyle">
+  [id*="chess" i], [class*="chess" i], button[onclick*="Chess" i] { display: none !important; }
+  .uno-3d-card {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 54px; height: 78px; border-radius: 12px; font-weight: 900; font-size: 15px;
+    color: #fff; border: 2px solid rgba(255,255,255,0.85); cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.65), 0 8px 16px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.4);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8); transition: transform 0.12s ease; user-select: none;
+  }
+  .uno-3d-card:active { transform: translateY(-5px) scale(1.05); }
+  .uno-red    { background: linear-gradient(145deg, #ef4444, #991b1b) !important; }
+  .uno-blue   { background: linear-gradient(145deg, #3b82f6, #1e3a8a) !important; }
+  .uno-green  { background: linear-gradient(145deg, #22c55e, #14532d) !important; }
+  .uno-yellow { background: linear-gradient(145deg, #facc15, #a16207) !important; color: #0f172a !important; text-shadow: none !important; }
+  .uno-wild   { background: conic-gradient(from 45deg, #ef4444, #3b82f6, #22c55e, #eab308, #ef4444) !important; }
+</style>
+
+<div id="holoUnoOverlay" style="display:none;position:fixed;inset:0;background:rgba(5,8,22,0.92);z-index:999998;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(10px);">
+  <div style="background:linear-gradient(155deg,rgba(10,16,36,0.97),rgba(32,14,58,0.97));border:2px solid #38bdf8;border-radius:22px;padding:14px;width:100%;max-width:400px;color:#fff;text-align:center;box-shadow:0 0 32px rgba(56,189,248,0.35);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-weight:900;font-size:15px;color:#38bdf8;">🃏 HOLO-UNO ARENA</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="holoUnoStopBtn" style="background:linear-gradient(135deg,#e11d48,#881337);border:1.5px solid #fda4af;color:#fff;border-radius:10px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;">🛑 Stop / Reset</button>
+        <button type="button" onclick="document.getElementById('holoUnoOverlay').style.display='none'" style="background:#334155;color:#fff;border-radius:10px;padding:4px 9px;font-size:11px;font-weight:bold;">Hide</button>
+      </div>
+    </div>
+    <div id="holoUnoLobby" style="display:none;">
+      <div id="holoUnoTimer" style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:6px;">Starting soon...</div>
+      <div id="holoUnoPlayers" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:6px;justify-content:center;">
+        <button type="button" id="holoUnoJoinBtn" style="background:#0284c7;color:#fff;padding:7px 12px;font-weight:900;font-size:12px;">➕ Join</button>
+        <button type="button" id="holoUnoBotBtn" style="background:#7c3aed;color:#fff;padding:7px 12px;font-weight:900;font-size:12px;">🤖 +Bot</button>
+        <button type="button" id="holoUnoStartBtn" style="background:#16a34a;color:#fff;padding:7px 12px;font-weight:900;font-size:12px;">🚀 Start</button>
+      </div>
+    </div>
+    <div id="holoUnoPlay" style="display:none;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;background:rgba(15,23,42,0.85);padding:5px 10px;border-radius:10px;">
+        <span id="holoUnoTurnTxt" style="font-weight:900;color:#38bdf8;">Turn: ...</span>
+        <span id="holoUnoPlayClock" style="color:#facc15;font-weight:900;">20s</span>
+      </div>
+      <div id="holoUnoRoster" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:8px;"></div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0;">
+        <button type="button" id="holoUnoDrawBtn" class="uno-3d-card" style="background:#1e293b;border-color:#38bdf8;font-size:12px;">📥<br>DRAW</button>
+        <div id="holoUnoTopCard" class="uno-3d-card uno-red">7</div>
+        <div style="text-align:left;font-size:11px;">
+          <div style="color:#94a3b8;">Color</div>
+          <div id="holoUnoColorBadge" style="font-weight:900;font-size:14px;text-transform:uppercase;color:#38bdf8;">RED</div>
+          <button type="button" id="holoUnoShoutBtn" style="margin-top:4px;background:#f59e0b;color:#000;border-radius:8px;padding:4px 8px;font-weight:900;font-size:11px;">🔥 UNO!</button>
+        </div>
+      </div>
+      <div id="holoUnoWildPicker" style="display:none;gap:6px;justify-content:center;margin-bottom:8px;">
+        <button type="button" data-col="red" style="background:#ef4444;color:#fff;padding:5px 10px;font-weight:900;">RED</button>
+        <button type="button" data-col="blue" style="background:#3b82f6;color:#fff;padding:5px 10px;font-weight:900;">BLUE</button>
+        <button type="button" data-col="green" style="background:#22c55e;color:#fff;padding:5px 10px;font-weight:900;">GREEN</button>
+        <button type="button" data-col="yellow" style="background:#eab308;color:#000;padding:5px 10px;font-weight:900;">YELLOW</button>
+      </div>
+      <div id="holoUnoHand" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:175px;overflow-y:auto;padding:4px;"></div>
+    </div>
+  </div>
+</div>
+
+<script id="holo3DUnoBoot">
+(function(){
+  if (window._holoUnoBooted) return;
+  window._holoUnoBooted = true;
+  var wildIdx = null;
+  var w = setInterval(function(){
+    var sock = (typeof socket !== 'undefined') ? socket : window.socket;
+    if (!sock) return;
+    clearInterval(w);
+    setInterval(function(){
+      document.querySelectorAll('button, div').forEach(function(el){
+        if (el.children.length === 0 && /chess/i.test(el.textContent || '') && el.textContent.length < 30) el.style.display = 'none';
+      });
+    }, 1000);
+    var ov = document.getElementById('holoUnoOverlay');
+    document.getElementById('holoUnoStopBtn').onclick = function(){ sock.emit('unoStop'); };
+    document.getElementById('holoUnoJoinBtn').onclick = function(){ sock.emit('unoJoin'); };
+    document.getElementById('holoUnoBotBtn').onclick = function(){ sock.emit('unoAddBot'); };
+    document.getElementById('holoUnoStartBtn').onclick = function(){ sock.emit('unoForceStart'); };
+    document.getElementById('holoUnoDrawBtn').onclick = function(){ sock.emit('unoDrawCard'); };
+    document.getElementById('holoUnoShoutBtn').onclick = function(){ sock.emit('unoCallShout'); };
+    document.querySelectorAll('#holoUnoWildPicker button').forEach(function(b){
+      b.onclick = function(){
+        if (wildIdx !== null) { sock.emit('unoPlayCard', { idx: wildIdx, chosenColor: b.dataset.col }); wildIdx = null; document.getElementById('holoUnoWildPicker').style.display = 'none'; }
+      };
+    });
+    sock.on('unoEnd', function(){ ov.style.display = 'none'; var om = document.getElementById('unoModal'); if (om) om.style.display = 'none'; });
+    sock.on('unoSync', function(d){
+      if (d._serverId && window.selectedServerId && d._serverId !== window.selectedServerId) return;
+      var om = document.getElementById('unoModal'); if (om) om.style.display = 'none';
+      ov.style.display = 'flex';
+      if (d.phase === 'lobby') {
+        document.getElementById('holoUnoLobby').style.display = 'block';
+        document.getElementById('holoUnoPlay').style.display = 'none';
+        document.getElementById('holoUnoTimer').textContent = '⏳ Starting in ' + (d.timeLeft || 20) + 's...';
+        var pb = document.getElementById('holoUnoPlayers'); pb.innerHTML = '';
+        (d.players || []).forEach(function(p){ var s = document.createElement('span'); s.style.cssText = 'background:#1e293b;border:1px solid #38bdf8;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:bold;'; s.textContent = '🃏 ' + p.username; pb.appendChild(s); });
+      } else {
+        document.getElementById('holoUnoLobby').style.display = 'none';
+        document.getElementById('holoUnoPlay').style.display = 'block';
+        document.getElementById('holoUnoTurnTxt').textContent = d.isMyTurn ? '🔥 YOUR TURN!' : ('Turn: ' + (d.turnName || ''));
+        document.getElementById('holoUnoPlayClock').textContent = (d.timeLeft || 20) + 's';
+        var rb = document.getElementById('holoUnoRoster'); rb.innerHTML = '';
+        (d.players || []).forEach(function(p){ var sp = document.createElement('span'); sp.style.cssText = 'background:' + (p.isTurn ? '#0284c7' : '#1e293b') + ';border:1px solid #38bdf8;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:bold;'; sp.textContent = p.username + ' (' + p.count + ')' + (p.saidUno ? ' 🔥' : ''); rb.appendChild(sp); });
+        var top = d.topCard || { c: 'red', v: '0' }, te = document.getElementById('holoUnoTopCard');
+        te.className = 'uno-3d-card uno-' + (top.c || 'red'); te.textContent = top.v;
+        var cb = document.getElementById('holoUnoColorBadge'); cb.textContent = d.activeColor || top.c;
+        var hb = document.getElementById('holoUnoHand'); hb.innerHTML = '';
+        (d.myHand || []).forEach(function(card, idx){
+          var c = document.createElement('div'); c.className = 'uno-3d-card uno-' + card.c; c.textContent = card.v;
+          c.onclick = function(){ if (!d.isMyTurn) return; if (card.c === 'wild') { wildIdx = idx; document.getElementById('holoUnoWildPicker').style.display = 'flex'; } else sock.emit('unoPlayCard', { idx: idx, chosenColor: card.c }); };
+          hb.appendChild(c);
+        });
+      }
+    });
+  }, 400);
+})();
+</script>
+
+
+<style id="cyberVictoryFxCss">
+  @keyframes arenaImpactShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-5px, 2px, 0); }
+    40% { transform: translate3d(5px, -2px, 0); }
+    60% { transform: translate3d(-4px, -1px, 0); }
+    80% { transform: translate3d(4px, 1px, 0); }
+  }
+  .arena-shake-active {
+    animation: arenaImpactShake 0.28s cubic-bezier(.36,.07,.19,.97) both !important;
+  }
+</style>
+
+<canvas id="cyberConfettiCanvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999999;display:none;"></canvas>
+
+<script id="cyberVictoryFxBoot">
+(function(){
+  if (window._cyberFxBooted) return;
+  window._cyberFxBooted = true;
+
+  var canvas = document.getElementById('cyberConfettiCanvas');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+  var particles = [];
+  var rafId = null;
+  var colors = ['#38bdf8', '#c084fc', '#facc15', '#4ade80', '#f43f5e'];
+
+  function resizeFx() {
+    if (!canvas) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  window.triggerCyberConfetti = function(count) {
+    if (!canvas || !ctx) return;
+    resizeFx();
+    canvas.style.display = 'block';
+    var n = count || 55;
+    for (var i = 0; i < n; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -15 - Math.random() * 80,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 2.8 + Math.random() * 4.2,
+        size: 5 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        col: colors[i % colors.length],
+        life: 140 + Math.floor(Math.random() * 45)
+      });
+    }
+    if (!rafId) loopConfetti();
+  };
+
+  window.triggerArenaShake = function() {
+    document.body.classList.remove('arena-shake-active');
+    void document.body.offsetWidth;
+    document.body.classList.add('arena-shake-active');
+    setTimeout(function(){ document.body.classList.remove('arena-shake-active'); }, 300);
+  };
+
+  function loopConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.rot += p.vrot;
+      p.life--;
+      if (p.life <= 0 || p.y > canvas.height + 20) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.min(1, p.life / 35);
+      ctx.fillStyle = p.col;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+    }
+    if (particles.length > 0) {
+      rafId = requestAnimationFrame(loopConfetti);
+    } else {
+      rafId = null;
+      canvas.style.display = 'none';
+    }
+  }
+
+  // Watch #chat-area for win / explosion keywords automatically
+  var lastTrigger = 0;
+  function attachChatFxObserver() {
+    var chat = document.getElementById('chat-area');
+    if (!chat) return setTimeout(attachChatFxObserver, 500);
+    var obs = new MutationObserver(function(muts) {
+      var now = Date.now();
+      if (now - lastTrigger < 1200) return;
+      for (var i = 0; i < muts.length; i++) {
+        for (var j = 0; j < muts[i].addedNodes.length; j++) {
+          var txt = (muts[i].addedNodes[j].textContent || '').toUpperCase();
+          if (/KABOOM|EXPLODED|IMPOSTER WINS|MAFIA WINS|💀/.test(txt)) {
+            lastTrigger = now;
+            window.triggerArenaShake();
+            return;
+          }
+          if (/CHAMPION|WINNER|WON UNO|WON SNAKES|\+1 POINT|NAILED|CREWMATES WIN|CREWMATES CAUGHT|🏆|🎉/.test(txt)) {
+            lastTrigger = now;
+            window.triggerCyberConfetti(55);
+            return;
+          }
+        }
+      }
+    });
+    obs.observe(chat, { childList: true });
+  }
+  attachChatFxObserver();
+})();
+</script>
+
 </body>
 </html>

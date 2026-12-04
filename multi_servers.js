@@ -769,8 +769,19 @@ module.exports = function initMultiServers(app, io) {
 
     const activeAnimeQuizByServer = new Map();
 
+    
+    const _msDecks = new Map();
+    function msDrawNoRepeat(key, pool) {
+        let d = _msDecks.get(key);
+        if (!d || d.length === 0) {
+            d = [...pool].sort(() => Math.random() - 0.5);
+            _msDecks.set(key, d);
+        }
+        return d.pop();
+    }
+
     function triggerServerAnimeQuiz(serverId) {
-        const picked = EXTRA_ANIME_QUIZ.at(Math.floor(Math.random() * EXTRA_ANIME_QUIZ.length));
+        const picked = msDrawNoRepeat('anime_' + serverId, EXTRA_ANIME_QUIZ);
         if (!picked) return;
         const old = activeAnimeQuizByServer.get(serverId);
         if (old && old.timer) clearTimeout(old.timer);
@@ -1397,6 +1408,23 @@ module.exports = function initMultiServers(app, io) {
         });
 
         socket.on('disconnect', () => {
+                    const srvId = socket.activeServerId;
+                    const uSt = srvId ? unoByServer.get(srvId) : null;
+                    if (uSt) {
+                        const prev = uSt.players.length;
+                        uSt.players = uSt.players.filter(p => p.id !== socket.id);
+                        if (uSt.players.length !== prev) {
+                            if (uSt.phase === 'play' && uSt.players.length < 2) {
+                                if (uSt.interval) clearInterval(uSt.interval);
+                                unoByServer.delete(srvId);
+                                io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                            } else {
+                                if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
+                                broadcastUno(srvId);
+                            }
+                        }
+                    }
+
             if (socket.activeServerId && activeCounts[socket.activeServerId]) {
                 const srvId = socket.activeServerId;
                 activeCounts[srvId] = Math.max(0, activeCounts[srvId] - 1);
@@ -1406,20 +1434,7 @@ module.exports = function initMultiServers(app, io) {
         });
     });
      // ================= 🕵️ WORD IMPOSTER ARENA (#25 - SINGLE BLOCK) =================
-    const IMPOSTER_WORDS = [
-        "PIZZA", "MINECRAFT", "CRICKET", "NARUTO", "IPHONE", "GHOST", "DIAMOND",
-        "BIRYANI", "ZOMBIE", "PIANO", "ASTRONAUT", "SHARK", "CHOCOLATE", "VAMPIRE",
-        "SUPERHERO", "VOLCANO", "DRAGON", "SUBMARINE", "HOSPITAL", "YOUTUBE",
-        "SAMOSA", "MANGO", "BURGER", "GOKU", "LUFFY", "BATMAN", "TITANIC",
-        "TAJ MAHAL", "DUBAI", "ELEPHANT", "TIGER", "PENGUIN", "GUITAR", "HELICOPTER",
-        "PYRAMID", "NINJA", "PIRATE", "WIZARD", "CINEMA", "AIRPORT", "BEACH",
-        "MOUNTAIN", "RAINBOW", "LIGHTNING", "ROBOT", "ALIEN", "DINOSAUR", "SPIDERMAN",
-        "ICE CREAM", "SUSHI", "TACO", "PANCAKE", "DONUT", "POPCORN", "NOODLES",
-        "CHEESE", "WATERMELON", "STRAWBERRY", "COFFEE", "SUPERMAN", "IRONMAN",
-        "AVENGERS", "JOKER", "HARRY POTTER", "STAR WARS", "JURASSIC PARK", "AVATAR",
-        "INCEPTION", "MATRIX", "SHREK", "FROZEN", "PIKACHU", "SAITAMA", "LEVI",
-        "EREN", "TANJIRO", "NEZUKO", "KAKASHI", "ICHIGO", "GON"
-    ];
+    const IMPOSTER_WORDS = ['PIZZA', 'MINECRAFT', 'CRICKET', 'NARUTO', 'IPHONE', 'GHOST', 'DIAMOND', 'BIRYANI', 'ZOMBIE', 'PIANO', 'ASTRONAUT', 'SHARK', 'CHOCOLATE', 'VAMPIRE', 'SUPERHERO', 'VOLCANO', 'DRAGON', 'SUBMARINE', 'HOSPITAL', 'YOUTUBE', 'SAMOSA', 'MANGO', 'BURGER', 'GOKU', 'LUFFY', 'BATMAN', 'TITANIC', 'TAJ MAHAL', 'DUBAI', 'ELEPHANT', 'TIGER', 'PENGUIN', 'GUITAR', 'HELICOPTER', 'PANI PURI', 'JALEBI', 'MOMOS', 'MAGGI', 'CHAI', 'LASSI', 'PANEER', 'DOSA', 'IDLI', 'GULAB JAMUN', 'RASGULLA', 'KULFI', 'ICE CREAM', 'COFFEE', 'POPCORN', 'SANDWICH', 'NOODLES', 'SUSHI', 'TACO', 'DONUT', 'WATERMELON', 'PINEAPPLE', 'STRAWBERRY', 'BANANA', 'COCONUT', 'AVOCADO', 'SPIDERMAN', 'IRON MAN', 'THOR', 'HULK', 'JOKER', 'SUPERMAN', 'DEADPOOL', 'THANOS', 'HARRY POTTER', 'DORAEMON', 'SHINCHAN', 'POKEMON', 'PIKACHU', 'CHARIZARD', 'ITACHI', 'SASUKE', 'KAKASHI', 'GOJO', 'SUKUNA', 'ZORO', 'TANJIRO', 'NEZUKO', 'EREN', 'LEVI', 'SAITAMA', 'DEATH NOTE', 'SOLO LEVELING', 'DEMON SLAYER', 'ONE PIECE', 'AVENGERS', 'FREE FIRE', 'PUBG', 'BGMI', 'GTA V', 'ROBLOX', 'VALORANT', 'FORTNITE', 'CHESS', 'LUDO', 'CARROM', 'FOOTBALL', 'BASKETBALL', 'BADMINTON', 'TENNIS', 'KABADDI', 'OLYMPICS', 'WORLD CUP', 'VIRAT KOHLI', 'MS DHONI', 'ROHIT SHARMA', 'MESSI', 'RONALDO', 'INSTAGRAM', 'WHATSAPP', 'SNAPCHAT', 'DISCORD', 'NETFLIX', 'SPOTIFY', 'GOOGLE', 'CHATGPT', 'PLAYSTATION', 'XBOX', 'LAPTOP', 'HEADPHONES', 'SMARTWATCH', 'DRONE', 'CAMERA', 'TELESCOPE', 'MICROSCOPE', 'ROBOT', 'ROCKET', 'SATELLITE', 'BLACK HOLE', 'MOON', 'SUN', 'MARS', 'SATURN', 'RAINBOW', 'LIGHTNING', 'TORNADO', 'EARTHQUAKE', 'TSUNAMI', 'WATERFALL', 'DESERT', 'JUNGLE', 'ISLAND', 'GLACIER', 'CAVE', 'PYRAMID', 'EIFFEL TOWER', 'STATUE OF LIBERTY', 'GREAT WALL', 'BURJ KHALIFA', 'MUMBAI', 'DELHI', 'TOKYO', 'PARIS', 'LONDON', 'NEW YORK', 'SPACE STATION', 'LION', 'CHEETAH', 'GORILLA', 'PANDA', 'KOALA', 'KANGAROO', 'DOLPHIN', 'WHALE', 'OCTOPUS', 'CROCODILE', 'DINOSAUR', 'T-REX', 'UNICORN', 'PHOENIX', 'WEREWOLF', 'NINJA', 'SAMURAI', 'PIRATE', 'COWBOY', 'DETECTIVE', 'SCIENTIST', 'DOCTOR', 'PILOT', 'CHEF', 'MAGICIAN', 'CLOWN', 'KING', 'QUEEN', 'PRINCE', 'PHARAOH', 'CASTLE', 'PRISON', 'SCHOOL', 'LIBRARY', 'MUSEUM', 'STADIUM', 'AIRPORT', 'RAILWAY STATION', 'CINEMA', 'AMUSEMENT PARK', 'ROLLER COASTER', 'FERRIS WHEEL', 'CIRCUS', 'CARNIVAL', 'WEDDING', 'BIRTHDAY', 'DIWALI', 'HOLI', 'HALLOWEEN', 'CHRISTMAS', 'TREASURE', 'CROWN', 'SWORD', 'SHIELD', 'LASER', 'TIME MACHINE', 'INVISIBILITY', 'TELEPORTATION', 'GRAVITY', 'MAGNET', 'BATTERY', 'MIRROR', 'COMPASS', 'HOURGLASS', 'PARACHUTE', 'HOT AIR BALLOON', 'MONSTER TRUCK', 'SPORTS CAR', 'BULLET TRAIN', 'CRUISE SHIP', 'SKATEBOARD', 'SURFBOARD', 'BICYCLE', 'MOTORCYCLE', 'AMBULANCE', 'FIRE TRUCK', 'POLICE CAR', 'TRACTOR', 'BULLDOZER', 'EXCAVATOR', 'BACKPACK', 'SUNGLASSES', 'UMBRELLA', 'PERFUME', 'WALLET', 'PASSPORT', 'TROPHY', 'MEDAL', 'DIAMOND RING', 'GOLD COIN'];
     const imposterGameByServer = new Map();
 
     const WORD_IMPOSTER_WIDGET = `
@@ -1520,7 +1535,7 @@ module.exports = function initMultiServers(app, io) {
             });
             return;
         }
-        const secretWord = IMPOSTER_WORDS[Math.floor(Math.random() * IMPOSTER_WORDS.length)];
+        const secretWord = msDrawNoRepeat('imp_' + serverId, IMPOSTER_WORDS);
         const imposter = arena.players[Math.floor(Math.random() * arena.players.length)];
         imposterGameByServer.set(serverId, {
             word: secretWord,
@@ -2187,6 +2202,22 @@ module.exports = function initMultiServers(app, io) {
 
                 socket.on('disconnect', () => {
                     const srvId = socket.activeServerId;
+                    const uSt = srvId ? unoByServer.get(srvId) : null;
+                    if (uSt) {
+                        const prev = uSt.players.length;
+                        uSt.players = uSt.players.filter(p => p.id !== socket.id);
+                        if (uSt.players.length !== prev) {
+                            if (uSt.phase === 'play' && uSt.players.length < 2) {
+                                if (uSt.interval) clearInterval(uSt.interval);
+                                unoByServer.delete(srvId);
+                                io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                            } else {
+                                if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
+                                broadcastUno(srvId);
+                            }
+                        }
+                    }
+
                     const rawName = (socket.username || '').trim();
                     const uname = rawName.toLowerCase();
                     if (!srvId || !uname) return;
@@ -10501,7 +10532,7 @@ div>') +
      // ============================================================================
     // 🎲 ROYAL LOUNGE BACKEND — PIECE 2/3 (CHESS, CARROM, 6P LUDO, 6P SNAKES)
     // ============================================================================
-    const loungeChessByServer  = new Map();
+    // [Chess Wiped]
     const loungeCarromByServer = new Map();
     const loungeLudoByServer   = new Map();
     const loungeSnakesByServer = new Map();
@@ -10571,6 +10602,17 @@ div>') +
                 } else broadcastUno(srvId);
             }, 1000);
             broadcastUno(srvId);
+        });
+
+        
+        socket.on('unoStop', () => {
+            const srvId = socket.activeServerId;
+            const st = srvId ? unoByServer.get(srvId) : null;
+            if (!st) return;
+            if (st.interval) clearInterval(st.interval);
+            unoByServer.delete(srvId);
+            io.to(srvId).emit('unoEnd', { _serverId: srvId });
+            io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🛑🃏 **UNO STOPPED** by **${socket.username || 'Player'}**! Type **!uno** to start fresh!`, _serverId: srvId });
         });
 
         socket.on('unoJoin', () => {

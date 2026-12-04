@@ -1,5 +1,32 @@
-const fs = require('fs');
+
 const path = require('path');
+
+
+
+const fs = require('fs');
+try {
+  const extra = JSON.parse(fs.readFileSync('offline_extra_banks.json', 'utf8'));
+  if (Array.isArray(extra.words)) extra.words.forEach(w => { if (!IMPOSTER_WORDS.includes(w)) IMPOSTER_WORDS.push(w); });
+  if (Array.isArray(extra.minis)) extra.minis.forEach(m => MINI_GAMES_50.push(m));
+} catch (e) {}
+if (Array.isArray(global.AI_IMPOSTER_BANK)) {
+  global.AI_IMPOSTER_BANK.forEach(w => { if (!IMPOSTER_WORDS.includes(w)) IMPOSTER_WORDS.push(w); });
+}
+
+const _noRepeatDecks = new Map();
+function drawNoRepeat(key, pool) {
+  if (!Array.isArray(pool) || pool.length === 0) return null;
+  let deck = _noRepeatDecks.get(key);
+  if (!deck || deck.length === 0) {
+    deck = [...pool];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    _noRepeatDecks.set(key, deck);
+  }
+  return deck.pop();
+}
 
 function initEventCycle(app, io) {
     const SCORE_FILE = path.join(__dirname, 'event_cycle_scores.json');
@@ -11,12 +38,7 @@ function initEventCycle(app, io) {
     }
 
     const EMOJIS = ['🐉','⚡','👑','🔥','💎','🥷','🎯','🦁','🛸','🍀','🎃','🦊','🚀','⚔️','🌊','❄️','🍕','🎮','🏆','👻'];
-    const IMPOSTER_WORDS = [
-        "PIZZA", "MINECRAFT", "CRICKET", "NARUTO", "IPHONE", "GHOST", "DIAMOND",
-        "BIRYANI", "ZOMBIE", "PIANO", "ASTRONAUT", "SHARK", "CHOCOLATE", "VAMPIRE",
-        "VOLCANO", "DRAGON", "SAMOSA", "MANGO", "BURGER", "GOKU", "LUFFY", "BATMAN",
-        "TAJ MAHAL", "DUBAI", "TIGER", "GUITAR", "NINJA", "PIRATE", "WIZARD", "ROBOT"
-    ];
+    const IMPOSTER_WORDS = ['PIZZA', 'MINECRAFT', 'CRICKET', 'NARUTO', 'IPHONE', 'GHOST', 'DIAMOND', 'BIRYANI', 'ZOMBIE', 'PIANO', 'ASTRONAUT', 'SHARK', 'CHOCOLATE', 'VAMPIRE', 'SUPERHERO', 'VOLCANO', 'DRAGON', 'SUBMARINE', 'HOSPITAL', 'YOUTUBE', 'SAMOSA', 'MANGO', 'BURGER', 'GOKU', 'LUFFY', 'BATMAN', 'TITANIC', 'TAJ MAHAL', 'DUBAI', 'ELEPHANT', 'TIGER', 'PENGUIN', 'GUITAR', 'HELICOPTER', 'PANI PURI', 'JALEBI', 'MOMOS', 'MAGGI', 'CHAI', 'LASSI', 'PANEER', 'DOSA', 'IDLI', 'GULAB JAMUN', 'RASGULLA', 'KULFI', 'ICE CREAM', 'COFFEE', 'POPCORN', 'SANDWICH', 'NOODLES', 'SUSHI', 'TACO', 'DONUT', 'WATERMELON', 'PINEAPPLE', 'STRAWBERRY', 'BANANA', 'COCONUT', 'AVOCADO', 'SPIDERMAN', 'IRON MAN', 'THOR', 'HULK', 'JOKER', 'SUPERMAN', 'DEADPOOL', 'THANOS', 'HARRY POTTER', 'DORAEMON', 'SHINCHAN', 'POKEMON', 'PIKACHU', 'CHARIZARD', 'ITACHI', 'SASUKE', 'KAKASHI', 'GOJO', 'SUKUNA', 'ZORO', 'TANJIRO', 'NEZUKO', 'EREN', 'LEVI', 'SAITAMA', 'DEATH NOTE', 'SOLO LEVELING', 'DEMON SLAYER', 'ONE PIECE', 'AVENGERS', 'FREE FIRE', 'PUBG', 'BGMI', 'GTA V', 'ROBLOX', 'VALORANT', 'FORTNITE', 'CHESS', 'LUDO', 'CARROM', 'FOOTBALL', 'BASKETBALL', 'BADMINTON', 'TENNIS', 'KABADDI', 'OLYMPICS', 'WORLD CUP', 'VIRAT KOHLI', 'MS DHONI', 'ROHIT SHARMA', 'MESSI', 'RONALDO', 'INSTAGRAM', 'WHATSAPP', 'SNAPCHAT', 'DISCORD', 'NETFLIX', 'SPOTIFY', 'GOOGLE', 'CHATGPT', 'PLAYSTATION', 'XBOX', 'LAPTOP', 'HEADPHONES', 'SMARTWATCH', 'DRONE', 'CAMERA', 'TELESCOPE', 'MICROSCOPE', 'ROBOT', 'ROCKET', 'SATELLITE', 'BLACK HOLE', 'MOON', 'SUN', 'MARS', 'SATURN', 'RAINBOW', 'LIGHTNING', 'TORNADO', 'EARTHQUAKE', 'TSUNAMI', 'WATERFALL', 'DESERT', 'JUNGLE', 'ISLAND', 'GLACIER', 'CAVE', 'PYRAMID', 'EIFFEL TOWER', 'STATUE OF LIBERTY', 'GREAT WALL', 'BURJ KHALIFA', 'MUMBAI', 'DELHI', 'TOKYO', 'PARIS', 'LONDON', 'NEW YORK', 'SPACE STATION', 'LION', 'CHEETAH', 'GORILLA', 'PANDA', 'KOALA', 'KANGAROO', 'DOLPHIN', 'WHALE', 'OCTOPUS', 'CROCODILE', 'DINOSAUR', 'T-REX', 'UNICORN', 'PHOENIX', 'WEREWOLF', 'NINJA', 'SAMURAI', 'PIRATE', 'COWBOY', 'DETECTIVE', 'SCIENTIST', 'DOCTOR', 'PILOT', 'CHEF', 'MAGICIAN', 'CLOWN', 'KING', 'QUEEN', 'PRINCE', 'PHARAOH', 'CASTLE', 'PRISON', 'SCHOOL', 'LIBRARY', 'MUSEUM', 'STADIUM', 'AIRPORT', 'RAILWAY STATION', 'CINEMA', 'AMUSEMENT PARK', 'ROLLER COASTER', 'FERRIS WHEEL', 'CIRCUS', 'CARNIVAL', 'WEDDING', 'BIRTHDAY', 'DIWALI', 'HOLI', 'HALLOWEEN', 'CHRISTMAS', 'TREASURE', 'CROWN', 'SWORD', 'SHIELD', 'LASER', 'TIME MACHINE', 'INVISIBILITY', 'TELEPORTATION', 'GRAVITY', 'MAGNET', 'BATTERY', 'MIRROR', 'COMPASS', 'HOURGLASS', 'PARACHUTE', 'HOT AIR BALLOON', 'MONSTER TRUCK', 'SPORTS CAR', 'BULLET TRAIN', 'CRUISE SHIP', 'SKATEBOARD', 'SURFBOARD', 'BICYCLE', 'MOTORCYCLE', 'AMBULANCE', 'FIRE TRUCK', 'POLICE CAR', 'TRACTOR', 'BULLDOZER', 'EXCAVATOR', 'BACKPACK', 'SUNGLASSES', 'UMBRELLA', 'PERFUME', 'WALLET', 'PASSPORT', 'TROPHY', 'MEDAL', 'DIAMOND RING', 'GOLD COIN'];
     const DRAW_PROMPTS = [
         "🐉 Fire Breathing Dragon", "🍕 Flying Pepperoni Pizza", "👽 Alien Eating Samosa",
         "👑 Golden King Crown", "🤖 Dancing Robot", "🐱 Ninja Cat with Sword",
@@ -117,7 +139,7 @@ function initEventCycle(app, io) {
                 cur.subTimer = setTimeout(runImposterRound, 15000);
                 return;
             }
-            const word = IMPOSTER_WORDS[Math.floor(Math.random() * IMPOSTER_WORDS.length)];
+            const word = drawNoRepeat('imp_' + srvId, IMPOSTER_WORDS);
             const imp = players[Math.floor(Math.random() * players.length)];
             cur.impData = { word, impId: imp.id, impName: imp.username, votes: new Map(), total: players.length };
             cur.subText = 'Clue in chat & vote Imposter (45s)!';
@@ -208,7 +230,7 @@ function initEventCycle(app, io) {
                 cur.subTimer = setTimeout(runImposterRound, 15000);
                 return;
             }
-            const word = IMPOSTER_WORDS[Math.floor(Math.random() * IMPOSTER_WORDS.length)];
+            const word = drawNoRepeat('imp_' + srvId, IMPOSTER_WORDS);
             const imp = players[Math.floor(Math.random() * players.length)];
             cur.impData = { word, impId: imp.id, impName: imp.username, votes: new Map(), total: players.length };
             cur.subText = 'Clue in chat & vote Imposter (45s)!';
@@ -299,7 +321,7 @@ function initEventCycle(app, io) {
                 cur.subTimer = setTimeout(runImposterRound, 15000);
                 return;
             }
-            const word = IMPOSTER_WORDS[Math.floor(Math.random() * IMPOSTER_WORDS.length)];
+            const word = drawNoRepeat('imp_' + srvId, IMPOSTER_WORDS);
             const imp = players[Math.floor(Math.random() * players.length)];
             cur.impData = { word, impId: imp.id, impName: imp.username, votes: new Map(), total: players.length };
             cur.subText = 'Clue in chat & vote Imposter (45s)!';
@@ -362,7 +384,7 @@ function initEventCycle(app, io) {
             cur.drawRound++;
             if (cur.drawRound > 5) return startChillPhase(srvId);
 
-            const prompt = DRAW_PROMPTS[Math.floor(Math.random() * DRAW_PROMPTS.length)];
+            const prompt = drawNoRepeat('draw_' + srvId, DRAW_PROMPTS);
             cur.drawData = { prompt, submissions: new Map(), votes: new Map(), voting: false };
             cur.subText = `Round ${cur.drawRound}/5: Draw ${prompt}`;
             syncHud(srvId);
@@ -473,16 +495,16 @@ function initEventCycle(app, io) {
     }
 
     io.on('connection', (socket) => {
-        sock.on('ecGetState', () => {
+        socket.on('ecGetState', () => {
             const srvId = socket.activeServerId;
             if (srvId) ensureCycleRunning(srvId);
         });
 
-        sock.on('ecGetLeaderboard', () => {
-            sock.emit('ecLeaderboardData', getLeaderboardData(socket.activeServerId));
+        socket.on('ecGetLeaderboard', () => {
+            socket.emit('ecLeaderboardData', getLeaderboardData(socket.activeServerId));
         });
 
-        sock.on('ecControl', (cmd) => {
+        socket.on('ecControl', (cmd) => {
             const srvId = socket.activeServerId;
             if (!srvId) return;
             const st = cycles.get(srvId);
@@ -496,7 +518,7 @@ function initEventCycle(app, io) {
             }
         });
 
-        sock.on('joinRoom', () => {
+        socket.on('joinRoom', () => {
             const srvId = socket.activeServerId;
             if (!srvId) return;
             setTimeout(() => {
@@ -505,26 +527,26 @@ function initEventCycle(app, io) {
             }, 600);
         });
 
-        sock.on('ecImpVote', (targetId) => {
+        socket.on('ecImpVote', (targetId) => {
             const st = cycles.get(socket.activeServerId);
             if (!st || !st.impData || st.impData.votes.has(socket.id)) return;
             st.impData.votes.set(socket.id, targetId);
             if (st.impData.votes.size >= st.impData.total) finishImposterRound(socket.activeServerId);
         });
 
-        sock.on('ecDrawSubmit', (img) => {
+        socket.on('ecDrawSubmit', (img) => {
             const st = cycles.get(socket.activeServerId);
             if (!st || !st.drawData || st.drawData.voting || typeof img !== 'string') return;
             st.drawData.submissions.set(socket.id, { username: socket.username || 'Artist', image: img });
         });
 
-        sock.on('ecDrawVoteCast', (entryId) => {
+        socket.on('ecDrawVoteCast', (entryId) => {
             const st = cycles.get(socket.activeServerId);
             if (!st || !st.drawData || !st.drawData.voting || st.drawData.votes.has(socket.id)) return;
             st.drawData.votes.set(socket.id, entryId);
         });
 
-        sock.on('chatMessage', (payload) => {
+        socket.on('chatMessage', (payload) => {
             const raw = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
             if (!srvId || typeof raw !== 'string') return;
