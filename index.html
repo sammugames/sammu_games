@@ -11553,5 +11553,719 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
+
+
+
+
+<div id="svSongsModal" style="display:none;position:fixed;inset:0;background:rgba(5,8,20,0.95);z-index:9999999;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(10px);">
+  <div style="background:linear-gradient(155deg,#0f172a,#1e1b4b);border:2px solid #38bdf8;border-radius:20px;padding:14px;width:100%;max-width:410px;max-height:85vh;display:flex;flex-direction:column;color:#fff;box-shadow:0 0 35px rgba(56,189,248,0.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-weight:900;font-size:15px;color:#38bdf8;">🎵 ARENA SONG LIBRARY</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" onclick="playRandomArenaSong()" style="background:#f59e0b;border:none;color:#111;border-radius:8px;padding:4px 9px;font-weight:900;font-size:11px;cursor:pointer;">🎲 Shuffle</button>
+        <button type="button" onclick="document.getElementById('svSongsModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:8px;padding:4px 10px;font-weight:bold;cursor:pointer;">✕</button>
+      </div>
+    </div>
+    <input id="svSongSearchInput" oninput="filterArenaSongs()" placeholder="🔍 Search your songs..." style="width:100%;padding:8px 10px;border-radius:10px;border:1.5px solid #38bdf8;background:#090d16;color:#fff;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
+    <div id="svSongsListBox" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;min-height:140px;">
+      <div style="text-align:center;color:#94a3b8;font-size:12px;padding:16px;">Loading songs... ⏳</div>
+    </div>
+  </div>
+</div>
+<script id="svSongsHubScript">
+(function() {
+  window._allArenaSongs = [];
+
+  window.openSongsModal = async function() {
+    var modal = document.getElementById('svSongsModal');
+    var box = document.getElementById('svSongsListBox');
+    if (!modal || !box) return;
+    modal.style.setProperty('display', 'flex', 'important');
+    box.innerHTML = '<div style="text-align:center;color:#38bdf8;font-size:12px;padding:18px;">Loading songs from library... ⏳</div>';
+    try {
+      var res = await fetch('/sv-songs');
+      var data = await res.json();
+      window._allArenaSongs = Array.isArray(data.songs) ? data.songs : [];
+      renderArenaSongs(window._allArenaSongs);
+    } catch (e) {
+      box.innerHTML = '<div style="text-align:center;color:#f87171;font-size:12px;padding:18px;">⚠️ Could not fetch /sv-songs.</div>';
+    }
+  };
+
+  window.filterArenaSongs = function() {
+    var q = (document.getElementById('svSongSearchInput')?.value || '').toLowerCase().trim();
+    var filtered = window._allArenaSongs.filter(function(s) {
+      return (s.title || '').toLowerCase().includes(q);
+    });
+    renderArenaSongs(filtered);
+  };
+
+  window.playSelectedArenaSong = function(song) {
+    if (!song) return;
+    var modal = document.getElementById('svSongsModal');
+    if (modal) modal.style.setProperty('display', 'none', 'important');
+
+    var sock = (typeof socket !== 'undefined') ? socket : window.socket;
+    if (sock && typeof sock.emit === 'function') {
+      sock.emit('svHubPlayAll', {
+        query: song.title,
+        url: song.url,
+        title: song.title,
+        serverId: window.selectedServerId || 'srv_samaksh'
+      });
+    }
+
+    var dock = document.getElementById('svMusicDock');
+    var tEl = document.getElementById('svMusicTitle');
+    var aud = document.getElementById('svMusicAudio');
+    if (dock && aud) {
+      dock.style.setProperty('display', 'block', 'important');
+      dock.style.zIndex = '9999999';
+      if (tEl) tEl.textContent = '🎵 ' + song.title;
+      aud.pause();
+      aud.src = song.url;
+      aud.load();
+      aud.play().catch(function(err) {
+        if (tEl) tEl.textContent = '▶ Tap Play on bar: ' + song.title;
+      });
+    }
+  };
+
+  window.playRandomArenaSong = function() {
+    if (!window._allArenaSongs.length) return;
+    var pick = window._allArenaSongs[Math.floor(Math.random() * window._allArenaSongs.length)];
+    window.playSelectedArenaSong(pick);
+  };
+
+  function renderArenaSongs(list) {
+    var box = document.getElementById('svSongsListBox');
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:18px;">No songs found in public/songs! 🎶</div>';
+      return;
+    }
+    box.innerHTML = '';
+    list.forEach(function(song) {
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.08);border:1px solid rgba(56,189,248,0.4);border-radius:11px;padding:8px 10px;gap:8px;cursor:pointer;';
+      row.onclick = function() { window.playSelectedArenaSong(song); };
+
+      var title = document.createElement('span');
+      title.style.cssText = 'font-size:12px;font-weight:bold;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left;';
+      title.textContent = '🎶 ' + song.title;
+
+      var playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.style.cssText = 'background:linear-gradient(90deg,#10b981,#059669);border:none;color:#fff;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;';
+      playBtn.textContent = '▶ Play';
+
+      row.appendChild(title);
+      row.appendChild(playBtn);
+      box.appendChild(row);
+    });
+  }
+
+  // Capture-phase global listener: guarantees tapping ANY "🎵 Songs" button opens the modal immediately!
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button, a, div') : null;
+    if (!btn || btn.closest('#svSongsModal')) return;
+    var txt = (btn.textContent || '').trim();
+    if (btn.id === 'openSongsHubBtn' || /^🎵s*songs$/i.test(txt)) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.openSammuDjHub();
+    }
+  }, true);
+})();
+</script>
+
+
+
+
+<script>
+(function() {
+  let inArena = false;
+  function bindPromoSocket() {
+    if (typeof socket === 'undefined' || window._promoBound) return;
+    window._promoBound = true;
+    socket.on('toggleDidiPromo', (show) => {
+      const box = document.getElementById('didiPromoBox');
+      if (box && !inArena) box.style.display = show ? 'block' : 'none';
+    });
+    socket.on('initRole', () => {
+      inArena = true;
+      const box = document.getElementById('didiPromoBox');
+      if (box) box.style.display = 'none';
+    });
+  }
+  window.addEventListener('DOMContentLoaded', () => { bindPromoSocket(); setTimeout(bindPromoSocket, 800); });
+})();
+</script>
+
+
+<style>
+  .mega-modal { display:none; position:fixed; inset:0; background:rgba(8,10,20,0.92); z-index:99998; align-items:center; justify-content:center; backdrop-filter:blur(10px); font-family:inherit; }
+  .mega-card { background:linear-gradient(155deg,#131b36,#1e293b); border:2px solid #38bdf8; border-radius:22px; padding:18px; width:94%; max-width:420px; color:#fff; box-shadow:0 0 35px rgba(56,189,248,0.45); text-align:center; }
+  #fruitCanvas { background:radial-gradient(circle at 50% 30%, #1e293b, #0f172a); border-radius:16px; border:2px solid #38bdf8; cursor:pointer; max-width:100%; touch-action:manipulation; }
+  #reflexBox { width:100%; height:190px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; cursor:pointer; user-select:none; margin:12px 0; transition:0.1s; border:3px solid rgba(255,255,255,0.2); }
+  #hoopTrack { width:100%; height:36px; background:#0f172a; border-radius:18px; border:2px solid #f97316; position:relative; overflow:hidden; margin:14px 0; }
+  #hoopZone { position:absolute; left:42%; width:16%; height:100%; background:#22c55e; box-shadow:0 0 15px #22c55e; }
+  #hoopCursor { position:absolute; left:0%; width:14px; height:100%; background:#fbbf24; border-radius:6px; box-shadow:0 0 10px #fbbf24; }
+</style>
+<div id="fruitModal" class="mega-modal"><div class="mega-card" style="border-color:#22c55e;"><div style="font-weight:900;font-size:17px;color:#4ade80;">🗡️ 22. FRUIT NINJA BLITZ</div><div id="fruitScoreBar" style="font-size:13px;font-weight:bold;margin:6px 0;color:#fde047;">Tap fruits! Avoid 💣 Bombs!</div><canvas id="fruitCanvas" width="320" height="280"></canvas></div></div>
+<div id="reflexModal" class="mega-modal"><div class="mega-card" style="border-color:#eab308;"><div style="font-weight:900;font-size:17px;color:#facc15;">⚡ 23. LIGHTNING REFLEX DUEL</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px;">Wait for GREEN, then TAP immediately!</div><div id="reflexBox" style="background:#dc2626;" onclick="tapReflexBox()">WAIT FOR GREEN... 🛑</div></div></div>
+<div id="hoopModal" class="mega-modal"><div class="mega-card" style="border-color:#f97316;"><div style="font-weight:900;font-size:17px;color:#fb923c;">🏀 24. HOOP SHOOTOUT</div><div style="font-size:12px;color:#fde047;margin-top:4px;">Stop the bar inside the GREEN zone!</div><div style="font-size:48px;margin:8px 0;">🏀 ➔ 🥅</div><div id="hoopTrack"><div id="hoopZone"></div><div id="hoopCursor"></div></div><button onclick="shootHoopBtn()" style="background:linear-gradient(90deg,#f97316,#ef4444);border:none;color:#fff;font-weight:900;font-size:16px;padding:12px 28px;border-radius:16px;cursor:pointer;width:100%;">🔥 SHOOT BALL!</button></div></div>
+<script>
+(function() {
+  let fruitItems = new Array(), fruitLoop = null, myFruitScore = 0, hoopPos = 0, hoopDir = 1, hoopAnimId = null;
+  function playMemeSfx(type) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination); const now = ctx.currentTime;
+      if (type === 'airhorn') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(480, now); osc.frequency.exponentialRampToValueAtTime(520, now + 0.45); gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5); osc.start(now); osc.stop(now + 0.5); }
+      else { osc.type = 'triangle'; osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(75, now + 0.55); gain.gain.setValueAtTime(0.3, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6); osc.start(now); osc.stop(now + 0.6); }
+    } catch (e) {}
+  }
+  function injectHostGamesAndSfx() {
+    const allBtns = Array.from(document.querySelectorAll('button'));
+    const targetSniperBtn = allBtns.find(b => /target sniper/i.test(b.textContent || ''));
+    if (targetSniperBtn && targetSniperBtn.parentElement && !document.getElementById('btnLaunchFruit')) {
+      const parent = targetSniperBtn.parentElement;
+      const newGames = new Array({ id: 'btnLaunchFruit', label: '22. 🗡️ Fruit Slash', ev: 'launchFruit' }, { id: 'btnLaunchReflex', label: '23. ⚡ Lightning Reflex', ev: 'launchReflex' }, { id: 'btnLaunchHoop', label: '24. 🏀 Hoop Shootout', ev: 'launchHoop' });
+      newGames.forEach(g => {
+        const clone = targetSniperBtn.cloneNode(true); clone.id = g.id; clone.removeAttribute('onclick'); clone.textContent = g.label;
+        clone.onclick = () => { if (typeof socket !== 'undefined') socket.emit(g.ev); }; parent.appendChild(clone);
+      });
+    }
+    const chefBtn = document.getElementById('openChefBtn') || document.getElementById('openMakeupBtn');
+    if (chefBtn && chefBtn.parentElement && !document.getElementById('memeHornBtn')) {
+      const hornBtn = chefBtn.cloneNode(true); hornBtn.id = 'memeHornBtn'; hornBtn.removeAttribute('onclick'); hornBtn.textContent = '📯 Horn';
+      hornBtn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('triggerMemeSfx', 'airhorn'); };
+      chefBtn.parentElement.insertBefore(hornBtn, chefBtn.nextSibling);
+    }
+  }
+  function startFruitLoop() {
+    const canvas = document.getElementById('fruitCanvas'), ctx = canvas.getContext('2d'), pool = new Array('🍉', '🍎', '🍍', '🍓', '🍊', '💣');
+    fruitItems = new Array(); myFruitScore = 0; if (fruitLoop) clearInterval(fruitLoop);
+    fruitLoop = setInterval(() => {
+      if (Math.random() < 0.22) { const icon = pool.at(Math.floor(Math.random() * pool.length)); fruitItems.push({ icon, x: Math.random() * 250 + 35, y: 290, vx: (Math.random() - 0.5) * 3.5, vy: -(Math.random() * 4 + 7.5), g: 0.24 }); }
+      ctx.clearRect(0, 0, 320, 280); ctx.font = '34px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      fruitItems.forEach(it => { it.x += it.vx; it.y += it.vy; it.vy += it.g; ctx.fillText(it.icon, it.x, it.y); });
+      fruitItems = fruitItems.filter(it => it.y < 310);
+    }, 30);
+    canvas.onclick = (e) => {
+      const rect = canvas.getBoundingClientRect(), cx = (e.clientX - rect.left) * (320 / rect.width), cy = (e.clientY - rect.top) * (280 / rect.height);
+      for (let i = fruitItems.length - 1; i >= 0; i--) {
+        const it = fruitItems.at(i);
+        if (Math.hypot(cx - it.x, cy - it.y) < 34) {
+          fruitItems.splice(i, 1);
+          if (it.icon === '💣') { myFruitScore = Math.max(0, myFruitScore - 3); playMemeSfx('bruh'); } else { myFruitScore++; }
+          document.getElementById('fruitScoreBar').textContent = 'Your Score: ' + myFruitScore + ' pts! (First to 10 wins!)';
+          if (typeof socket !== 'undefined') socket.emit('fruitScoreTick', myFruitScore); break;
+        }
+      }
+    };
+  }
+  window.tapReflexBox = function() { if (typeof socket !== 'undefined') socket.emit('reflexTap'); };
+  window.shootHoopBtn = function() { if (typeof socket !== 'undefined') socket.emit('hoopShoot', hoopPos); };
+  function bindMegaSockets() {
+    if (typeof socket === 'undefined' || window._megaBound) return; window._megaBound = true;
+    socket.on('playMemeSfx', (type) => playMemeSfx(type));
+    socket.on('syncGame', (gd) => {
+      document.getElementById('fruitModal').style.display = (gd.gameState === 'fruit') ? 'flex' : 'none';
+      document.getElementById('reflexModal').style.display = (gd.gameState === 'reflex') ? 'flex' : 'none';
+      document.getElementById('hoopModal').style.display = (gd.gameState === 'hoop') ? 'flex' : 'none';
+      if (gd.gameState === 'fruit' && !fruitLoop) startFruitLoop();
+      if (gd.gameState !== 'fruit' && fruitLoop) { clearInterval(fruitLoop); fruitLoop = null; }
+      if (gd.gameState === 'reflex') {
+        const box = document.getElementById('reflexBox');
+        box.style.background = gd.reflexGreen ? '#16a34a' : '#dc2626';
+        box.textContent = gd.reflexGreen ? '⚡ TAP NOW!! ⚡' : 'WAIT FOR GREEN... 🛑';
+      }
+      if (gd.gameState === 'hoop' && !hoopAnimId) {
+        hoopPos = 0; hoopDir = 1;
+        hoopAnimId = setInterval(() => {
+          hoopPos += hoopDir * 3.4; if (hoopPos >= 95) { hoopPos = 95; hoopDir = -1; } if (hoopPos <= 0) { hoopPos = 0; hoopDir = 1; }
+          const cur = document.getElementById('hoopCursor'); if (cur) cur.style.left = hoopPos + '%';
+        }, 25);
+      } else if (gd.gameState !== 'hoop' && hoopAnimId) { clearInterval(hoopAnimId); hoopAnimId = null; }
+    });
+  }
+  window.addEventListener('DOMContentLoaded', () => { injectHostGamesAndSfx(); bindMegaSockets(); setTimeout(() => { injectHostGamesAndSfx(); bindMegaSockets(); }, 1300); });
+})();
+</script>
+
+
+<audio id="proMaxAudioEl" playsinline preload="auto" style="display:none;"></audio>
+<div id="proMaxMiniPlayer" style="display:none;position:fixed;bottom:74px;right:12px;z-index:99995;background:rgba(15,23,42,0.96);border:1.5px solid #38bdf8;border-radius:14px;padding:8px 12px;color:#fff;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,0.65);max-width:270px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <span id="proMaxSongTitle" style="font-weight:bold;color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎵 Ready</span>
+    <div style="display:flex;gap:5px;flex-shrink:0;">
+      <button id="proMaxPlayBtn" onclick="resumeProMaxSong()" style="background:#10b981;border:none;color:#fff;border-radius:6px;padding:2px 7px;font-weight:bold;cursor:pointer;">▶</button>
+      <button onclick="stopProMaxSong()" style="background:#ef4444;border:none;color:#fff;border-radius:6px;padding:2px 7px;font-weight:bold;cursor:pointer;">⏹</button>
+    </div>
+  </div>
+</div>
+<script id="proMaxVoiceController">
+(function() {
+  window._proMaxVoiceOn = true;
+  let audioUnlocked = false;
+
+  function unlockMobileMedia() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      const el = document.getElementById('proMaxAudioEl');
+      if (el && !el.src) {
+        el.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        el.play().then(function() { el.pause(); el.currentTime = 0; }).catch(function() {});
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        const u = new SpeechSynthesisUtterance(' ');
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('pointerdown', unlockMobileMedia, { once: true });
+  window.addEventListener('click', unlockMobileMedia, { once: true });
+
+  window.resumeProMaxSong = function() {
+    const el = document.getElementById('proMaxAudioEl');
+    if (el && el.src) el.play().catch(function() {});
+  };
+
+  window.stopProMaxSong = function() {
+    const el = document.getElementById('proMaxAudioEl');
+    if (el) { el.pause(); el.removeAttribute('src'); el.load(); }
+    const bar = document.getElementById('proMaxMiniPlayer');
+    if (bar) bar.style.display = 'none';
+  };
+
+  window.speakProMax = function(text) {
+    try {
+      if (!window._proMaxVoiceOn || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      let clean = String(text || '');
+      const colonIdx = clean.indexOf(':**');
+      if (clean.startsWith('**@') && colonIdx !== -1) clean = clean.slice(colonIdx + 3);
+      const musicIdx = clean.indexOf('🎵');
+      if (musicIdx !== -1) clean = clean.slice(0, musicIdx);
+      clean = clean.split('*').join('').split('_').join('').split('#').join('').split('!').join('.').trim();
+      if (!clean) return;
+
+      const utter = new SpeechSynthesisUtterance(clean.slice(0, 220));
+      const voices = window.speechSynthesis.getVoices() || [];
+      const bestVoice =
+        voices.find(function(v) { return /Natural|Neural|Online/i.test(v.name) && /en-IN|hi-IN|en-GB|en-US/i.test(v.lang); }) ||
+        voices.find(function(v) { return /Google हिन्दी|Google UK English Female|Google US English|Neerja|Heera/i.test(v.name); }) ||
+        voices.find(function(v) { return /en-IN|hi-IN/i.test(v.lang); }) ||
+        voices.find(function(v) { return /en/i.test(v.lang); });
+      if (bestVoice) utter.voice = bestVoice;
+
+      utter.rate = 0.96;
+      utter.pitch = 0.97;
+      utter.volume = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  };
+
+  function attachProMaxHandlers(s) {
+    if (!s || typeof s.on !== 'function' || s._proMaxBound) return;
+    s._proMaxBound = true;
+
+    s.on('message', function(msg) {
+      if (msg && typeof msg.username === 'string' && msg.username.includes('ProMax') && msg.text) {
+        window.speakProMax(msg.text);
+      }
+    });
+
+    s.on('proMaxAction', function(data) {
+      if (!data) return;
+      const act = data.action;
+      const el = document.getElementById('proMaxAudioEl');
+      const bar = document.getElementById('proMaxMiniPlayer');
+      const titleEl = document.getElementById('proMaxSongTitle');
+      const audios = Array.from(document.querySelectorAll('audio, video')).filter(function(a) { return a !== el; });
+      const btns = Array.from(document.querySelectorAll('button'));
+
+      if (act === 'PLAY_SONG') {
+        audios.forEach(function(a) { if (!a.paused) a.pause(); });
+        const songLabel = String(data.songTitle || data.songQuery || 'Playing Track').trim();
+        if (bar) bar.style.display = 'block';
+        if (titleEl) titleEl.textContent = '🔎 Searching: ' + songLabel;
+
+        function playStream(url, label) {
+          if (!el) return;
+          if (titleEl) titleEl.textContent = '🎵 ' + label;
+          el.pause();
+          el.src = url;
+          el.volume = 0.85;
+          el.play().catch(function() {
+            if (titleEl) titleEl.textContent = '▶ Tap Play: ' + label;
+          });
+        }
+
+        if (data.streamUrl) {
+          playStream(data.streamUrl, songLabel);
+          return;
+        }
+
+        const cleanQ = songLabel.replace(/[^a-zA-Z0-9 -]/g, ' ').trim();
+        const shortQ = cleanQ.split(' ').filter(Boolean).slice(0, 3).join(' ');
+
+        function tryDeezerAndAudius() {
+          const cbName = '_dzCb_' + Date.now();
+          window[cbName] = function(res) {
+            try { delete window[cbName]; } catch (e) {}
+            const track = res && Array.isArray(res.data) ? res.data.at(0) : null;
+            if (track && track.preview) {
+              playStream(track.preview, track.title + ' — ' + ((track.artist && track.artist.name) || ''));
+            } else {
+              fetch('https://audius.co' + encodeURIComponent(shortQ) + '&limit=1')
+                .then(function(r) { return r.json(); })
+                .then(function(a) {
+                  const t = a && Array.isArray(a.data) ? a.data.at(0) : null;
+                  if (t && t.id) {
+                    playStream('https://audius.co' + t.id + '/stream', t.title + ' — ' + ((t.user && t.user.name) || ''));
+                  } else if (titleEl) {
+                    titleEl.textContent = '⚠️ Not found: ' + songLabel;
+                  }
+                })
+                .catch(function() { if (titleEl) titleEl.textContent = '⚠️ Not found: ' + songLabel; });
+            }
+          };
+          const sc = document.createElement('script');
+          sc.src = 'https://deezer.com' + encodeURIComponent(shortQ) + '&limit=1&output=jsonp&callback=' + cbName;
+          document.body.appendChild(sc);
+        }
+
+        fetch('https://saavn.dev' + encodeURIComponent(cleanQ) + '&limit=1')
+          .then(function(r) { return r.json(); })
+          .then(function(sJson) {
+            const results = sJson && sJson.data && sJson.data.results;
+            const song = Array.isArray(results) ? results.at(0) : null;
+            const dlList = Array.isArray(song && song.downloadUrl) ? song.downloadUrl : [];
+            const best = dlList.find(function(d) { return d.quality === '160kbps'; }) || dlList.at(-1);
+            if (best && best.url) {
+              const pList = song && song.artists && song.artists.primary;
+              const artist = (Array.isArray(pList) && pList.at(0) && pList.at(0).name) || '';
+              playStream(best.url, artist ? (song.name + ' — ' + artist) : song.name);
+            } else {
+              tryDeezerAndAudius();
+            }
+          })
+          .catch(function() { tryDeezerAndAudius(); });
+      } else if (act === 'STOP_DJ') {
+        window.stopProMaxSong();
+        audios.forEach(function(a) { if (!a.paused) a.pause(); });
+      } else if (act === 'SOFT_VOL') {
+        if (el) el.volume = 0.25;
+        audios.forEach(function(a) { a.volume = 0.25; });
+      } else if (act === 'LOUD_VOL') {
+        if (el) el.volume = 1.0;
+        audios.forEach(function(a) { a.volume = 1.0; });
+      } else if (act === 'DISCO_TOGGLE') {
+        const discoBtn = btns.find(function(b) { return /disco/i.test(b.textContent || ''); });
+        if (discoBtn) discoBtn.click();
+      }
+    });
+  }
+
+  function bindProMaxSocket() {
+    if (typeof socket !== 'undefined') attachProMaxHandlers(socket);
+    if (window.socket) attachProMaxHandlers(window.socket);
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+    bindProMaxSocket();
+    setTimeout(bindProMaxSocket, 1000);
+  });
+})();
+</script>
+
+
+
+    <div id="svMusicDock" style="display:none;position:fixed;bottom:74px;left:12px;z-index:999992;background:linear-gradient(135deg,rgba(15,23,42,0.96),rgba(30,27,75,0.96));border:2px solid #38bdf8;border-radius:16px;padding:8px 11px;width:265px;color:#fff;box-shadow:0 8px 25px rgba(56,189,248,0.45);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11px;font-weight:900;">
+        <span id="svMusicTitle" style="color:#7dd3fc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:205px;">🎵 SammuVerse DJ</span>
+        <button onclick="var a=document.getElementById('svMusicAudio');a.pause();a.src='';document.getElementById('svMusicDock').style.display='none';" style="background:#ef4444;border:none;color:#fff;border-radius:6px;padding:2px 6px;cursor:pointer;">✕</button>
+      </div>
+      <audio id="svMusicAudio" controls autoplay playsinline style="width:100%;height:30px;border-radius:8px;"></audio>
+    </div>
+    
+    <script id="sammuVerseCoreBoot">
+    (function() {
+      if (window._sammuVerseCoreBound) return;
+      window._sammuVerseCoreBound = true;
+      window.speakSammuVerse = function(text) {
+        try {
+          if (!('speechSynthesis' in window) || !text) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(text).slice(0, 280));
+          u.lang = 'en-IN'; u.rate = 1.02; u.pitch = 1.06;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      };
+      const micBtn = document.getElementById('svVoiceMicBtn');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR && micBtn) {
+        const rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = false; let on = false;
+        rec.onstart = () => { on = true; micBtn.textContent = '🔴 Listening...'; };
+        rec.onend = () => { on = false; micBtn.textContent = '🔵🎙️ Speak'; };
+        rec.onresult = (e) => {
+          const said = e.results?.[0]?.[0]?.transcript || '';
+          if (!said.trim()) return;
+          const cmd = /^sammus*verse/i.test(said.trim()) ? said.trim() : ('SammuVerse ' + said.trim());
+          if (typeof socket !== 'undefined') socket.emit('chatMessage', { text: cmd, serverId: window.selectedServerId || 'srv_samaksh' });
+        };
+        micBtn.onclick = () => { try { on ? rec.stop() : rec.start(); } catch (e) {} };
+      } else if (micBtn) { micBtn.style.display = 'none'; }
+
+      const waitSock = setInterval(() => {
+        if (typeof socket === 'undefined') return;
+        clearInterval(waitSock);
+        socket.on('sammuVerseSpeak', (d) => { if (!d?._serverId || !window.selectedServerId || d._serverId === window.selectedServerId) window.speakSammuVerse(d.text); });
+        socket.on('svPlayMusic', async (d) => {
+          if (d?._serverId && window.selectedServerId && d._serverId !== window.selectedServerId) return;
+          const dock = document.getElementById('svMusicDock'), title = document.getElementById('svMusicTitle'), audio = document.getElementById('svMusicAudio');
+          if (!dock || !audio) return;
+          dock.style.setProperty('display', 'block', 'important');
+          dock.style.zIndex = '9999999';
+          if (d.url) {
+            title.textContent = '🎵 ' + (d.title || d.query);
+            audio.src = d.url;
+            audio.play().catch(() => { title.textContent = '▶ Tap Play: ' + (d.title || d.query); });
+            return;
+          }
+          title.textContent = '⏳ Finding: ' + d.query;
+          try {
+            const r = await fetch('/sv-music?q=' + encodeURIComponent(d.query));
+            const data = await r.json();
+            if (data?.url) { title.textContent = '🎵 ' + data.title; audio.src = data.url; audio.play().catch(() => {}); }
+            else title.textContent = '❌ Song not found';
+          } catch (e) { title.textContent = '⚠️ Music stream busy'; }
+        });
+        socket.on('svStopMusic', () => {
+          const a = document.getElementById('svMusicAudio'), d = document.getElementById('svMusicDock');
+          if (a) { a.pause(); a.src = ''; } if (d) d.style.display = 'none';
+        });
+      }, 500);
+    })();
+    </script>
+
+    <script>
+    (function() {
+      // 1. Stop heavy DOM polling intervals on old phones
+      const _origSetInterval = window.setInterval;
+      window.setInterval = function(fn, ms, ...args) {
+        if (ms >= 600 && ms <= 1500 && fn && /querySelectorAll(['"]button['"])|aiConsoleFab|injectImposterBtn/.test(fn.toString())) {
+          return _origSetInterval(fn, 4500, ...args);
+        }
+        return _origSetInterval(fn, ms, ...args);
+      };
+
+      let proCtx = null, proFilter = null, proDist = null;
+      window._phonkBoost = true;
+      window._phonkFilterFreq = 16000;
+
+      function getProAudio() {
+        if (!proCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          proCtx = new AC();
+          proFilter = proCtx.createBiquadFilter();
+          proFilter.type = 'lowpass';
+          proFilter.frequency.value = window._phonkFilterFreq;
+          proFilter.Q.value = 2.2;
+          proFilter.connect(proCtx.destination);
+
+          const n = 22050, curve = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            const x = (i * 2) / n - 1;
+            curve[i] = ((3 + 26) * x * 20 * (Math.PI / 180)) / (Math.PI + 26 * Math.abs(x));
+          }
+          proDist = curve;
+        }
+        if (proCtx.state === 'suspended') proCtx.resume();
+        return proCtx;
+      }
+
+      // Override classic playPhonkSynth with Studio Brazilian Phonk & Jumpstyle DSP
+      window.playPhonkSynth = function(sound) {
+        try {
+          const ctx = getProAudio(), now = ctx.currentTime;
+          const bars = document.querySelectorAll('#djVisualizer .dj-bar');
+          if (bars.length) {
+            bars.forEach(b => { b.style.height = (Math.floor(Math.random() * 82) + 18) + '%'; });
+            setTimeout(() => bars.forEach(b => { b.style.height = '15%'; }), 130);
+          }
+
+          if (sound === 'bass808' || sound === 'kick' || sound === 'batidao_sub') {
+            const osc = ctx.createOscillator(), gain = ctx.createGain(), shaper = ctx.createWaveShaper();
+            shaper.curve = proDist;
+            osc.type = 'sine';
+            const isSub = (sound === 'bass808' || sound === 'batidao_sub');
+            const dur = isSub ? 0.52 : 0.22;
+            osc.frequency.setValueAtTime(isSub ? 155 : 175, now);
+            osc.frequency.exponentialRampToValueAtTime(window._phonkBoost ? 38 : 48, now + 0.085);
+            osc.frequency.exponentialRampToValueAtTime(32, now + dur);
+            gain.gain.setValueAtTime(window._phonkBoost ? 0.85 : 0.6, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(shaper); shaper.connect(gain); gain.connect(proFilter);
+            osc.start(now); osc.stop(now + dur + 0.02);
+          } else if (sound === 'revbass') {
+            // Heavenly Jumpstyle Reverse-Bass Stomp
+            const osc = ctx.createOscillator(), gain = ctx.createGain(), shaper = ctx.createWaveShaper();
+            shaper.curve = proDist;
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(44, now);
+            osc.frequency.exponentialRampToValueAtTime(74, now + 0.16);
+            gain.gain.setValueAtTime(0.01, now);
+            gain.gain.linearRampToValueAtTime(0.6, now + 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            osc.connect(shaper); shaper.connect(gain); gain.connect(proFilter);
+            osc.start(now); osc.stop(now + 0.2);
+          }
+          else if (sound.startsWith('cowbell') || sound.startsWith('lead')) {
+            const isSupersaw = sound.startsWith('lead');
+            const noteMap = {
+              cowbell1: 587.33, cowbell2: 440.00, cowbell3: 659.25, cowbell4: 523.25,
+              lead1: 440.00, lead2: 523.25, lead3: 659.25, lead4: 783.99
+            };
+            const freq = noteMap[sound] || 540;
+            if (isSupersaw) {
+              const gain = ctx.createGain();
+              gain.gain.setValueAtTime(0.01, now);
+              gain.gain.linearRampToValueAtTime(0.24, now + 0.025);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+              gain.connect(proFilter);
+              [-16, -6, 0, 6, 16].forEach(det => {
+                const o = ctx.createOscillator();
+                o.type = 'sawtooth'; o.frequency.setValueAtTime(freq, now); o.detune.value = det;
+                o.connect(gain); o.start(now); o.stop(now + 0.35);
+              });
+            } else {
+              const bp = ctx.createBiquadFilter(), gain = ctx.createGain();
+              bp.type = 'bandpass'; bp.frequency.value = freq * 1.45; bp.Q.value = 3.8;
+              gain.gain.setValueAtTime(0.42, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+              [1, 1.48].forEach(mult => {
+                const o = ctx.createOscillator();
+                o.type = 'square'; o.frequency.setValueAtTime(freq * mult, now);
+                o.connect(bp); o.start(now); o.stop(now + 0.22);
+              });
+              bp.connect(gain); gain.connect(proFilter);
+            }
+          } else if (sound === 'hat' || sound === 'scratch' || sound === 'laser') {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = sound === 'laser' ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(sound === 'laser' ? 1600 : 1100, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+            gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(gain); gain.connect(proFilter);
+            osc.start(now); osc.stop(now + 0.17);
+          } else if (sound === 'siren' || sound === 'horn') {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(sound === 'horn' ? 480 : 620, now);
+            osc.frequency.linearRampToValueAtTime(sound === 'horn' ? 520 : 1200, now + 0.35);
+            gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.connect(gain); gain.connect(proFilter);
+            osc.start(now); osc.stop(now + 0.56);
+          }
+        } catch (e) {}
+      };
+      // 2. Upgrade the 8 Track Loops to No Batidao & Heavenly Jumpstyle Beats
+      let proBeatTimer = null, proStep = 0;
+      const origStop = window.stopPhonkLoop;
+      window.stopPhonkLoop = function() {
+        if (proBeatTimer) { clearInterval(proBeatTimer); proBeatTimer = null; }
+        if (typeof origStop === 'function') origStop();
+      };
+
+      window.togglePhonkBeat = function(style, label) {
+        window.stopPhonkLoop();
+        const proTracks = {
+          brazil:  { tempo: 115, label: '🇧🇷 No Batidão (Brazilian Phonk)', seq: ['batidao_sub', 'hat', 'cowbell2', 'kick', 'cowbell1', 'hat', 'batidao_sub', 'cowbell3', 'kick', 'cowbell2', 'hat', 'cowbell4', 'batidao_sub', 'cowbell1', 'scratch', 'hat'] },
+          demon:   { tempo: 96,  label: '🌌 Heavenly Jumpstyle (Euphoric)', seq: ['kick', 'revbass', 'lead1', 'revbass', 'kick', 'revbass', 'lead3', 'revbass', 'kick', 'revbass', 'lead4', 'revbass', 'kick', 'revbass', 'lead2', 'lead3'] },
+          drift:   { tempo: 108, label: '🔥 Automotivo Mandelão', seq: ['batidao_sub', 'cowbell1', 'hat', 'cowbell1', 'kick', 'cowbell2', 'hat', 'batidao_sub', 'cowbell3', 'hat', 'cowbell1', 'kick', 'cowbell4', 'scratch', 'hat', 'cowbell2'] },
+          murder:  { tempo: 105, label: '👻 Kordhell Murder Phonk', seq: ['bass808', 'cowbell3', 'hat', 'cowbell1', 'kick', 'cowbell2', 'hat', 'bass808', 'cowbell3', 'cowbell4', 'hat', 'kick', 'cowbell1', 'cowbell2', 'laser', 'hat'] },
+          sigma:   { tempo: 112, label: '🗿 Sigma GigaChad Phonk', seq: ['bass808', 'hat', 'kick', 'cowbell1', 'bass808', 'cowbell2', 'hat', 'cowbell3', 'kick', 'hat', 'bass808', 'cowbell1', 'kick', 'cowbell2', 'cowbell4', 'hat'] },
+          memphis: { tempo: 110, label: '👹 Montagem Dark Memphis', seq: ['batidao_sub', 'cowbell2', 'scratch', 'hat', 'kick', 'cowbell1', 'cowbell2', 'hat', 'batidao_sub', 'cowbell3', 'hat', 'kick', 'cowbell4', 'cowbell1', 'siren', 'hat'] },
+          cyber:   { tempo: 98,  label: '🚀 Euphoric Hardstyle', seq: ['kick', 'revbass', 'lead2', 'revbass', 'kick', 'revbass', 'lead4', 'revbass', 'kick', 'revbass', 'lead3', 'lead4', 'kick', 'revbass', 'lead1', 'laser'] },
+          tokyo:   { tempo: 104, label: '🏎️ Tokyo Drift Phonk', seq: ['cowbell3', 'hat', 'cowbell3', 'kick', 'cowbell1', 'hat', 'cowbell4', 'bass808', 'cowbell1', 'hat', 'cowbell3', 'kick', 'cowbell2', 'scratch', 'hat', 'cowbell1'] }
+        };
+        const chosen = proTracks[style] || proTracks.brazil;
+        const idMap = { drift: 'loopDrift', brazil: 'loopBrazil', murder: 'loopMurder', sigma: 'loopSigma', memphis: 'loopMemphis', cyber: 'loopCyber', tokyo: 'loopTokyo', demon: 'loopDemon' };
+        const btn = document.getElementById(idMap[style]);
+        if (btn) btn.classList.add('active');
+        const np = document.getElementById('djNowPlaying');
+        if (np) np.textContent = '🔥 LIVE: ' + chosen.label + ' (Hit Minimize to chat!)';
+
+        proStep = 0;
+        proBeatTimer = _origSetInterval(() => {
+          window.triggerDjSound(chosen.seq.at(proStep % chosen.seq.length));
+          proStep++;
+        }, chosen.tempo);
+      };
+     
+      function upgradePhonkModalControls() {
+        const bBrazil = document.getElementById('loopBrazil');
+        const bDemon = document.getElementById('loopDemon');
+        const bDrift = document.getElementById('loopDrift');
+        const bCyber = document.getElementById('loopCyber');
+        if (bBrazil) bBrazil.textContent = '🇧🇷 No Batidão';
+        if (bDemon) bDemon.textContent = '🌌 Heavenly Jumpstyle';
+        if (bDrift) bDrift.textContent = '🔥 Automotivo';
+        if (bCyber) bCyber.textContent = '🚀 Euphoric Hardstyle';
+
+        const card = document.getElementById('phonkDjCard');
+        if (card && !document.getElementById('proFilterBar')) {
+          const bar = document.createElement('div');
+          bar.id = 'proFilterBar';
+          bar.style.cssText = 'background:rgba(255,255,255,0.06);border:1px solid #c084fc;border-radius:12px;padding:7px;margin:6px 0;font-size:11px;';
+          bar.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+              '<span>🎛️ Filter Sweep</span>' +
+              '<button id="proBoostBtn" onclick="window._phonkBoost=!window._phonkBoost;this.textContent=window._phonkBoost?'🔊 808 BOOST: ON':'🔉 808 BOOST: OFF'" style="background:#f59e0b;border:none;color:#111;border-radius:8px;padding:3px 8px;font-weight:900;font-size:10px;cursor:pointer;">🔊 808 BOOST: ON</button>' +
+            '</div>' +
+            '<input type="range" min="350" max="16000" value="16000" oninput="window._phonkFilterFreq=Number(this.value);if(typeof proFilter!=='undefined'&&proFilter)proFilter.frequency.value=window._phonkFilterFreq;" style="width:100%;accent-color:#e879f9;">';
+          const pads = card.querySelector('.dj-pads');
+          if (pads) card.insertBefore(bar, pads);
+        }
+      }
+      window.addEventListener('DOMContentLoaded', () => setTimeout(upgradePhonkModalControls, 1500));
+    })();
+    </script>
+    
+<script>
+            window.loadCustomMemePhoto = function(e) {
+                const input = e && e.target ? e.target : document.getElementById('memeFileInputFixed');
+                const file = input && input.files && input.files.at(0);
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        // Resize huge camera photos so 6yr old phone GPU renders them 100% of the time
+                        const off = document.createElement('canvas');
+                        off.width = 340; off.height = 250;
+                        off.getContext('2d').drawImage(img, 0, 0, 340, 250);
+                        const smallImg = new Image();
+                        smallImg.onload = function() {
+                            window._memeCustomImg = smallImg;
+                            if (typeof renderMemeCanvas === 'function') renderMemeCanvas();
+                        };
+                        smallImg.src = off.toDataURL('image/jpeg', 0.85);
+                        if (input) input.value = '';
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            };
+            </script>
 </body>
 </html>

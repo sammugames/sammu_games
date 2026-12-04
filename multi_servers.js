@@ -971,16 +971,7 @@ module.exports = function initMultiServers(app, io) {
         }, 4000);
     }
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function (body) {
-            if (false && typeof body === 'string') {
-                body = body.replace('</body>', MULTI_SERVER_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     app.get('/api/topsecret-commands', (req, res) => {
         if (req.query.key === 'topsecretvault') {
             return res.json(aiCommandQueue);
@@ -1516,16 +1507,7 @@ module.exports = function initMultiServers(app, io) {
     </script>
     `;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function (body) {
-            if (false && typeof body === 'string') {
-                body = body.replace('</body>', WORD_IMPOSTER_WIDGET + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     function launchServerWordImposter(serverId) {
         syncArenaPlayers(serverId);
@@ -1743,16 +1725,7 @@ module.exports = function initMultiServers(app, io) {
     </script>
     `;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string') {
-                body = body.replace('</body>', ZORO_ISOLATION_SCRIPT + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     io.on('connection', (socket) => {
         socket.on('verifyServerAccess', (data) => {
@@ -2120,16 +2093,7 @@ module.exports = function initMultiServers(app, io) {
     </script>
     `;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && body.includes('</body>') && !body.includes('phonkDjModal')) {
-                body = body.replace('</body>', PHONK_DJ_WIDGET + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     const AI_CONSOLE_WIDGET = `
     <script>
@@ -2212,16 +2176,7 @@ module.exports = function initMultiServers(app, io) {
     `;
 
     // Avatar Armory RPG UI injection
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string') {
-                body = body.replace('</body>', AI_CONSOLE_WIDGET + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     io.on('connection', (socket) => {
         setImmediate(() => {
@@ -2495,16 +2450,7 @@ module.exports = function initMultiServers(app, io) {
     </script>
     `;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (typeof body === 'string' && body.includes('</body>') && !body.includes('proFilterBar')) {
-                body = body.replace('</body>', PHONK_PRO_UPGRADE + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // === 🔪 MAFIA PARTY ARENA (ALL-PLAYERS CHAT GAME) ===
     const mafiaByServer = new Map();
           const MAFIA_UI = `
@@ -2579,16 +2525,7 @@ module.exports = function initMultiServers(app, io) {
    
 
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('mafiaModal')) {
-                body = body.replace('</body>', MAFIA_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     io.on('connection', (socket) => {
         socket.on('chatMessage', (payload) => {
@@ -2692,16 +2629,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('royaleBar')) {
-                body = body.replace('</body>', ROYALE_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     function runRoyaleRound(srvId) {
         const st = royaleByServer.get(srvId);
@@ -2924,16 +2852,7 @@ module.exports = function initMultiServers(app, io) {
       setInterval(bindZombie, 1200);
     })();
     </script>`;
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('zombieBar')) {
-                body = body.replace('</body>', ZOMBIE_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     function broadcastZombieState(srvId) {
         const st = zombieByServer.get(srvId);
@@ -3232,16 +3151,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('raidBar')) {
-                body = body.replace('</body>', COOP_PARTY_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // === PIECE 3/4: DRAGON RAID & BANK HEIST ENGINES ===
     function broadcastRaid(srvId) {
         const st = raidByServer.get(srvId);
@@ -3504,16 +3414,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('bluffBar')) {
-                body = body.replace('</body>', BLUFF_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // === PIECE 2/3: BLUFF MASTER ENGINE & SECRET CHAT CAPTURE ===
     function broadcastBluff(srvId) {
         const st = bluffByServer.get(srvId);
@@ -3702,16 +3603,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('islandBar')) {
-                body = body.replace('</body>', ISLAND_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     function broadcastIsland(srvId) {
         const st = islandByServer.get(srvId);
@@ -4024,16 +3916,7 @@ module.exports = function initMultiServers(app, io) {
     </script>
     `;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('cleanRaidBar')) {
-                body = body.replace('</body>', PARTY_ALL_IN_ONE_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // === GUARANTEED SOCKET-DELIVERED UI FOR #30, #31, #32, #33 (PIECE 1/2) ===
     const LIVE_PARTY_BUNDLE = `
     <div id="cleanRaidBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999999;justify-content:center;padding:0 10px;pointer-events:none;">
@@ -4230,16 +4113,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('bootSocketPartyUI')) {
-                body = body.replace('</body>', SOCKET_UI_BOOT + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
           if (global.OG_HOSTS) global.OG_HOSTS.add("antim");
     if (Array.isArray(global.AI_BLUFF_BANK)) {
         const p = global.AI_BLUFF_BANK.push.bind(global.AI_BLUFF_BANK);
@@ -4316,16 +4190,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('wpFloatingBadge')) {
-                body = body.replace('</body>', SERVER_WP_PACK + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // === 🃏 PIECE 1/2: TRADING CARD GACHA & BOUNTY HUNT CORE ===
     const CARD_POOL = [
         { name: "⚡ Pikachu Spark", tier: "COMMON", power: 72, c1: "#854d0e", c2: "#facc15", emoji: "⚡🐭" },
@@ -4390,16 +4255,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('renderFlexCard')) {
-                body = body.replace('</body>', GACHA_FLEX_SCRIPT + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // === 🚨 PIECE 2/2: BOUNTY PAYOUTS & CHAT COMMANDS ===
     const _prevIoEmit = io.emit.bind(io);
     io.emit = function(event, ...args) {
@@ -4784,16 +4640,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('courtBar')) {
-                body = body.replace('</body>', COURT_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // === ⚖️ #35 COURTROOM CHAOS — PART 2/2 (ENGINE & SOCKET EVENTS) ===
     function broadcastCourt(srvId) {
         const st = courtByServer.get(srvId);
@@ -7580,16 +7427,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('_svBootLoaded')) {
-                body = body.replace('</body>', SV_PAGE_BOOT_TAG + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     io.on('connection', (socket) => {
         const deliverV4 = () => {
@@ -8130,16 +7968,7 @@ module.exports = function initMultiServers(app, io) {
     // ============================================================================
     // 🐉 WORLD RAID LIVE HUD BAR + 🗺️ STORY MODE FIX — PART 2/2
     // ============================================================================
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('svWorldRaidHud')) {
-                body = body.replace('</body>', WORLD_RAID_HUD_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     function emitWorldRaidHud(srvId) {
         const raid = worldRaidsV4.get(srvId);
@@ -8276,16 +8105,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('_svGlobalLbHooked')) {
-                body = body.replace('</body>', GLOBAL_LB_CLIENT_SCRIPT + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // ============================================================================
     // 👑 SECRET ADMIN COMMANDS (#hazmolerangola UNLOCK -> /settrain, /givecoins, /setfloor)
     // ============================================================================
@@ -8478,16 +8298,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('_globalAudioEngineInstalled')) {
-                body = body.replace('</body>', GLOBAL_CHAT_AND_GAME_AUDIO + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // ============================================================================
     // 👑 EXPANDED #hazmolerangola ADMIN COMMANDS (POWERS, V3, PETS, GEARS & RESET)
     // ============================================================================
@@ -9004,16 +8815,7 @@ module.exports = function initMultiServers(app, io) {
 
     const HK_CREATOR_PANEL_UI = HK_CREATOR_PANEL_HTML + '\n' + HK_CREATOR_PANEL_SCRIPT;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('hkCreatorModal')) {
-                body = body.replace('</body>', HK_CREATOR_PANEL_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // ============================================================================
     // ??? ALL-IN-ONE IN-APP BROWSER & MULTI-DEVICE PATCH (PASTE BEFORE return OG_HOSTS;)
     // ============================================================================
@@ -9136,16 +8938,7 @@ module.exports = function initMultiServers(app, io) {
     })();
     </script>`;
  
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('_inAppPatchApplied')) {
-                body = body.replace('</body>', IN_APP_BROWSER_PATCH_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // ============================================================================
     // ?? SAMMUVERSE V5 EXPANSION - PIECE 1/3 (DATA, GEAR, EMOJI CAP & REBIRTH)
     // ============================================================================
@@ -9671,16 +9464,7 @@ div>') +
  
     const V5_EXPANSION_UI = V5_UI_C1 + '\n' + V5_UI_C2;
  
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('_svV5Installed')) {
-                body = body.replace('</body>', V5_EXPANSION_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
      // ============================================================================
     // ?? ADMIN /UNLOCKUSER COMMAND (UNLOCKS DEVICE LOCK WITHOUT WIPING STATS)
     // ============================================================================
@@ -10350,16 +10134,7 @@ div>') +
 
     const V6_COMPLETE_CLIENT_BUNDLE = V6_CLEAN_UI_PART1 + '\n' + V6_CLEAN_UI_PART2;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('sammuverseV6CleanUI')) {
-                body = body.replace('</body>', V6_COMPLETE_CLIENT_BUNDLE + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // ============================================================================
     // 🌌 SAMMUVERSE V6 SOCKET LOADER & INSTANT FIGHT FIX
     // ============================================================================
@@ -10499,16 +10274,7 @@ div>') +
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('svV6SocketReceiver')) {
-                body = body.replace('</body>', V6_SOCKET_RECEIVER + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // ============================================================================
     // ⚡ ANTI-LAG PERFORMANCE BOOSTER + 30-MIN AUTO-PROMO BOT
     // ============================================================================
@@ -10560,16 +10326,7 @@ div>') +
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (false && typeof body === 'string' && !body.includes('sammuAntiLagBooster')) {
-                body = body.replace('</body>', ANTI_LAG_BOOSTER_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
     // ============================================================================
     // 🌌 V6 STAT & 30K+ HP RESTORE PATCH (PASTE RIGHT BEFORE return OG_HOSTS;)
     // ============================================================================
@@ -11392,16 +11149,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
     })();
     </script>`;
 
-    app.use((req, res, next) => {
-        const origSend = res.send;
-        res.send = function(body) {
-            if (typeof body === 'string' && body.includes('</body>') && !body.includes('sammuVerseCoreBoot')) {
-                body = body.replace('</body>', SAMMUVERSE_UI + '\n</body>');
-            }
-            return origSend.call(this, body);
-        };
-        next();
-    });
+    
 
     
 // ============================================================================
@@ -11518,16 +11266,7 @@ io.on('connection', (socket) => {
 });
 
 
-app.use((req, res, next) => {
-    const origSend = res.send;
-    res.send = function(body) {
-        if (typeof body === 'string' && body.includes('</body>') && !body.includes('sfArenaModal')) {
-            body = body.replace('</body>', SAMMU_ANIMATOR_ARENA_UI + '\n</body>');
-        }
-        return origSend.call(this, body);
-    };
-    next();
-});
+
 
     return OG_HOSTS;     
 };
