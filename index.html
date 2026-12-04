@@ -12926,5 +12926,20 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
+<script id="devai-ui-bridge">
+(function(){
+  setInterval(function(){
+    if (typeof socket === "undefined" || !socket || window.__devUiHooked) return;
+    window.__devUiHooked = true;
+    socket.on("devaiUiSync", function(patches){
+      let st = document.getElementById("devai-dynamic-css");
+      if (!st) { st = document.createElement("style"); st.id = "devai-dynamic-css"; document.head.appendChild(st); }
+      st.textContent = (patches || []).map(p => p.css || "").join("\n");
+      (patches || []).forEach(p => { if (p.js && !window["__devjs_" + p.id]) { window["__devjs_" + p.id] = true; try { new Function(p.js)(); } catch(e){} } });
+    });
+    socket.on("devaiUiReset", function(){ const st = document.getElementById("devai-dynamic-css"); if (st) st.textContent = ""; });
+  }, 1000);
+})();
+</script>
 </body>
 </html>
