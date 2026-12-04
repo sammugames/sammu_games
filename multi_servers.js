@@ -3832,7 +3832,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
         ].join(" ");
 
         const chatOnlyKey = getCleanEnv('HACKCLUB_AI_CHAT_KEY');
-        const hcKeys = [getCleanEnv('HACKCLUB_AI_CHAT_KEY') || getCleanEnv('HACKCLUB_AI_KEY')].filter(Boolean);
+        const hcKeys = [getCleanEnv('HACKCLUB_AI_CHAT_KEY'), getCleanEnv('HACKCLUB_AI_KEY_2'), getCleanEnv('HACKCLUB_AI_KEY')].filter(Boolean);
         const hcHost = ['ai', 'hackclub', 'com'].join('.');
         const hcEndpoint = 'https://' + hcHost + '/proxy/v1/chat/completions';
 
@@ -4267,13 +4267,5 @@ io.on('connection', (socket) => {
 
 
 
-    const devCtx = {
-        isCreatorDevice: (sock) => Boolean(sock && (sock.isHazmoleAdmin || sock.isPinUnlocked || ['samaksh', 'sammu'].includes((sock.username || '').toLowerCase().trim()))),
-        getCoins: (typeof getCoins === 'function') ? getCoins : () => 250,
-        addCoins: (typeof addCoins === 'function') ? addCoins : () => {},
-        getFullRoomPlayers: (typeof getFullRoomPlayers === 'function') ? getFullRoomPlayers : () => [],
-        getArena: (typeof getArena === 'function') ? getArena : () => null
-    };
-    require('./devai_engine')(app, io, devCtx);
     return OG_HOSTS;     
 };

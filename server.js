@@ -3656,6 +3656,34 @@ if (fs.existsSync(AI_CACHE_FILE)) {
 
 let aiUpgradeRunning = false;
 
+
+// === 💾 PERSISTENT GAME BANKS (AUTO-LOAD ON BOOT + AUTO-SAVE ON UPGRADE) ===
+const BANKS_DB_FILE = path.join(__dirname, 'dynamic_banks.json');
+function loadSavedGameBanks() {
+    try {
+        if (!fs.existsSync(BANKS_DB_FILE)) return;
+        const saved = JSON.parse(fs.readFileSync(BANKS_DB_FILE, 'utf8'));
+        const map = { trivia: TRIVIA_BANK, anime: ANIME_QUIZ_BANK, riddles: RIDDLE_BANK, unscramble: UNSCRAMBLE_BANK, flags: FLAG_BANK, math: MATH_BANK };
+        let added = 0;
+        for (const [k, arr] of Object.entries(saved)) {
+            if (!Array.isArray(arr) || !Array.isArray(map[k])) continue;
+            const seen = new Set(map[k].map(x => JSON.stringify(x)));
+            for (const item of arr) {
+                const sig = JSON.stringify(item);
+                if (!seen.has(sig)) { map[k].push(item); seen.add(sig); added++; }
+            }
+        }
+        console.log(`📚 Loaded ${added} saved AI questions into Game Banks! (Trivia: ${TRIVIA_BANK.length}, Anime: ${ANIME_QUIZ_BANK.length}, Riddles: ${RIDDLE_BANK.length})`);
+    } catch (e) { console.error('⚠️ Bank Load Err:', e.message); }
+}
+function saveGameBanksToDisk() {
+    try {
+        const data = { trivia: TRIVIA_BANK, anime: ANIME_QUIZ_BANK, riddles: RIDDLE_BANK, unscramble: UNSCRAMBLE_BANK, flags: FLAG_BANK, math: MATH_BANK };
+        fs.writeFileSync(BANKS_DB_FILE, JSON.stringify(data), 'utf8');
+    } catch (e) {}
+}
+loadSavedGameBanks();
+
 async function upgradeMainGameBanks() {
     if (aiUpgradeRunning) return;
         const hcKey = (process.env.HACKCLUB_AI_KEY || '').replace(/^HACKCLUB_AI_KEY=/i, '').replace(/^["']|["']$/g, '').trim();
