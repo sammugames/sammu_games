@@ -54,7 +54,7 @@ function initEventCycle(app, io) {
     app.use((req, res, next) => {
         const _s = res.send;
         res.send = function(b) {
-            if (typeof b === 'string' && b.includes('</body>')) {
+            if (typeof b === 'string' && b.includes('<script>(function(){const t=setInterval(()=>{if(typeof socket==="undefined"||window._unscrambleUiFixed)return;window._unscrambleUiFixed=true;clearInterval(t);socket.on("ecHudState",(d)=>{if(!d||d.phase!=="unscramble")return;if(d._serverId&&window.selectedServerId&&d._serverId!==window.selectedServerId)return;const titleEl=Array.from(document.querySelectorAll("div,span")).find(el=>el.children.length===0&&/5-EMOJI BLITZ|WORD UNSCRAMBLE|CURRENT SEQUENCE/i.test(el.textContent||""));if(titleEl){titleEl.textContent="🔤 WORD UNSCRAMBLE BLITZ";const box=titleEl.nextElementSibling;if(box){box.style.display="block";box.textContent=d.conqueror?("🏆 Solved by "+d.conqueror+"!"):(d.seq||"⏳ Loading...");}}});},400);})();</script></body>')) {
                 b = b.replace('</body>', '<style>#ecDrawModal,[id*="ecDraw"]{position:fixed!important;top:65px!important;right:10px!important;left:auto!important;bottom:auto!important;inset:auto!important;width:245px!important;max-height:55vh!important;overflow-y:auto!important;background:rgba(15,23,42,0.95)!important;border-radius:16px!important;pointer-events:auto!important;z-index:99990!important;}</style></body>');
             }
             return _s.call(this, b);
@@ -359,6 +359,16 @@ function initEventCycle(app, io) {
                 addCyclePoints(srvId, sender, 1);
                 syncHud(srvId);
                 st.subTimer = setTimeout(st.dropNextEmoji, 2500);
+            } else if (st && st.active && st.phase === "unscramble" && st.scrambleAns && clean.toUpperCase() === st.scrambleAns.toUpperCase()) {
+                const solved = st.scrambleAns;
+                st.scrambleAns = "";
+                st.emojiAns = "";
+                st.lastConqueror = sender;
+                if (st.subTimer) clearTimeout(st.subTimer);
+                addCyclePoints(srvId, sender, 2);
+                io.to(srvId).emit("message", { username: "Sammu's Bot", text: "🔤⚡ **" + sender + "** unscrambled **" + solved + "** (+2 pts)!", _serverId: srvId });
+                syncHud(srvId);
+                st.subTimer = setTimeout(st.dropNextScramble, 2500);
             }
         });
     });
