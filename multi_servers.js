@@ -1433,17 +1433,12 @@ module.exports = function initMultiServers(app, io) {
             }
         });
     });
-     // ================= 🕵️ WORD IMPOSTER ARENA (#25 - SINGLE BLOCK) =================
+     // ================= 🕵️ WORD UNSCRAMBLE ARENA (#25 - SINGLE BLOCK) =================
     const IMPOSTER_WORDS = ['PIZZA', 'MINECRAFT', 'CRICKET', 'NARUTO', 'IPHONE', 'GHOST', 'DIAMOND', 'BIRYANI', 'ZOMBIE', 'PIANO', 'ASTRONAUT', 'SHARK', 'CHOCOLATE', 'VAMPIRE', 'SUPERHERO', 'VOLCANO', 'DRAGON', 'SUBMARINE', 'HOSPITAL', 'YOUTUBE', 'SAMOSA', 'MANGO', 'BURGER', 'GOKU', 'LUFFY', 'BATMAN', 'TITANIC', 'TAJ MAHAL', 'DUBAI', 'ELEPHANT', 'TIGER', 'PENGUIN', 'GUITAR', 'HELICOPTER', 'PANI PURI', 'JALEBI', 'MOMOS', 'MAGGI', 'CHAI', 'LASSI', 'PANEER', 'DOSA', 'IDLI', 'GULAB JAMUN', 'RASGULLA', 'KULFI', 'ICE CREAM', 'COFFEE', 'POPCORN', 'SANDWICH', 'NOODLES', 'SUSHI', 'TACO', 'DONUT', 'WATERMELON', 'PINEAPPLE', 'STRAWBERRY', 'BANANA', 'COCONUT', 'AVOCADO', 'SPIDERMAN', 'IRON MAN', 'THOR', 'HULK', 'JOKER', 'SUPERMAN', 'DEADPOOL', 'THANOS', 'HARRY POTTER', 'DORAEMON', 'SHINCHAN', 'POKEMON', 'PIKACHU', 'CHARIZARD', 'ITACHI', 'SASUKE', 'KAKASHI', 'GOJO', 'SUKUNA', 'ZORO', 'TANJIRO', 'NEZUKO', 'EREN', 'LEVI', 'SAITAMA', 'DEATH NOTE', 'SOLO LEVELING', 'DEMON SLAYER', 'ONE PIECE', 'AVENGERS', 'FREE FIRE', 'PUBG', 'BGMI', 'GTA V', 'ROBLOX', 'VALORANT', 'FORTNITE', 'CHESS', 'LUDO', 'CARROM', 'FOOTBALL', 'BASKETBALL', 'BADMINTON', 'TENNIS', 'KABADDI', 'OLYMPICS', 'WORLD CUP', 'VIRAT KOHLI', 'MS DHONI', 'ROHIT SHARMA', 'MESSI', 'RONALDO', 'INSTAGRAM', 'WHATSAPP', 'SNAPCHAT', 'DISCORD', 'NETFLIX', 'SPOTIFY', 'GOOGLE', 'CHATGPT', 'PLAYSTATION', 'XBOX', 'LAPTOP', 'HEADPHONES', 'SMARTWATCH', 'DRONE', 'CAMERA', 'TELESCOPE', 'MICROSCOPE', 'ROBOT', 'ROCKET', 'SATELLITE', 'BLACK HOLE', 'MOON', 'SUN', 'MARS', 'SATURN', 'RAINBOW', 'LIGHTNING', 'TORNADO', 'EARTHQUAKE', 'TSUNAMI', 'WATERFALL', 'DESERT', 'JUNGLE', 'ISLAND', 'GLACIER', 'CAVE', 'PYRAMID', 'EIFFEL TOWER', 'STATUE OF LIBERTY', 'GREAT WALL', 'BURJ KHALIFA', 'MUMBAI', 'DELHI', 'TOKYO', 'PARIS', 'LONDON', 'NEW YORK', 'SPACE STATION', 'LION', 'CHEETAH', 'GORILLA', 'PANDA', 'KOALA', 'KANGAROO', 'DOLPHIN', 'WHALE', 'OCTOPUS', 'CROCODILE', 'DINOSAUR', 'T-REX', 'UNICORN', 'PHOENIX', 'WEREWOLF', 'NINJA', 'SAMURAI', 'PIRATE', 'COWBOY', 'DETECTIVE', 'SCIENTIST', 'DOCTOR', 'PILOT', 'CHEF', 'MAGICIAN', 'CLOWN', 'KING', 'QUEEN', 'PRINCE', 'PHARAOH', 'CASTLE', 'PRISON', 'SCHOOL', 'LIBRARY', 'MUSEUM', 'STADIUM', 'AIRPORT', 'RAILWAY STATION', 'CINEMA', 'AMUSEMENT PARK', 'ROLLER COASTER', 'FERRIS WHEEL', 'CIRCUS', 'CARNIVAL', 'WEDDING', 'BIRTHDAY', 'DIWALI', 'HOLI', 'HALLOWEEN', 'CHRISTMAS', 'TREASURE', 'CROWN', 'SWORD', 'SHIELD', 'LASER', 'TIME MACHINE', 'INVISIBILITY', 'TELEPORTATION', 'GRAVITY', 'MAGNET', 'BATTERY', 'MIRROR', 'COMPASS', 'HOURGLASS', 'PARACHUTE', 'HOT AIR BALLOON', 'MONSTER TRUCK', 'SPORTS CAR', 'BULLET TRAIN', 'CRUISE SHIP', 'SKATEBOARD', 'SURFBOARD', 'BICYCLE', 'MOTORCYCLE', 'AMBULANCE', 'FIRE TRUCK', 'POLICE CAR', 'TRACTOR', 'BULLDOZER', 'EXCAVATOR', 'BACKPACK', 'SUNGLASSES', 'UMBRELLA', 'PERFUME', 'WALLET', 'PASSPORT', 'TROPHY', 'MEDAL', 'DIAMOND RING', 'GOLD COIN'];
     const imposterGameByServer = new Map();
 
     const WORD_IMPOSTER_WIDGET = `
-    <div id="imposterModal" style="display:none;position:fixed;inset:0;background:rgba(7,11,25,0.94);z-index:999997;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(10px);">
-      <div style="background:linear-gradient(155deg,#1e1b4b,#311042);border:2px solid #f43f5e;border-radius:22px;padding:16px;width:100%;max-width:390px;color:#fff;text-align:center;box-shadow:0 0 35px rgba(244,63,94,0.45);">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-weight:900;font-size:15px;color:#fda4af;">🕵️ WORD IMPOSTER ARENA</span>
-          <button onclick="document.getElementById('imposterModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:8px;padding:4px 9px;font-weight:bold;cursor:pointer;">Hide</button>
-        </div>
+    
         <div id="impSecretRoleBox" style="background:rgba(244,63,94,0.2);border:1.5px solid #fb7185;border-radius:14px;padding:10px;margin:10px 0;font-size:15px;font-weight:900;color:#fde047;">Waiting for word...</div>
         <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">1️⃣ Type a <b>1-word clue</b> in chat.<br>2️⃣ Tap who you vote as the <b>IMPOSTER</b>:</div>
         <div id="impVoteGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"></div>
@@ -1458,7 +1453,7 @@ module.exports = function initMultiServers(app, io) {
           const btn = targetBtn.cloneNode(true);
           btn.id = 'btnLaunchImposter';
           btn.removeAttribute('onclick');
-          btn.textContent = '25. 🕵️ Word Imposter';
+          btn.textContent = '25. 🕵️ WORD UNSCRAMBLE';
           btn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('startWordImposter'); };
           targetBtn.parentElement.appendChild(btn);
         }
@@ -1530,7 +1525,7 @@ module.exports = function initMultiServers(app, io) {
         if (arena.players.length < 3) {
             io.to(serverId).emit('message', {
                 username: "Sammu's Bot",
-                text: `⚠️ Need at least **3 players in this server** to play **🕵️ Word Imposter**!`,
+                text: `⚠️ Need at least **3 players in this server** to play **🕵️ WORD UNSCRAMBLE**!`,
                 _serverId: serverId
             });
             return;
@@ -1557,7 +1552,7 @@ module.exports = function initMultiServers(app, io) {
 
         io.to(serverId).emit('message', {
             username: "Sammu's Bot",
-            text: `🕵️ **WORD IMPOSTER STARTED!** Everyone got a secret word EXCEPT **1 IMPOSTER**! Drop a 1-word clue in chat and vote in the popup! 👀`,
+            text: `🕵️ **WORD UNSCRAMBLE STARTED!** Everyone got a secret word EXCEPT **1 IMPOSTER**! Drop a 1-word clue in chat and vote in the popup! 👀`,
             _serverId: serverId
         });
     }
@@ -2503,7 +2498,7 @@ module.exports = function initMultiServers(app, io) {
     (function() {
       window._mafiaActive = false;
       function injectMafiaHostBtn() {
-        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /word imposter|hoop shootout/i.test(b.textContent || ''));
+        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /WORD UNSCRAMBLE|hoop shootout/i.test(b.textContent || ''));
         if (targetBtn && targetBtn.parentElement && !document.getElementById('btnLaunchMafia')) {
           const btn = targetBtn.cloneNode(true);
           btn.id = 'btnLaunchMafia';
@@ -2626,7 +2621,7 @@ module.exports = function initMultiServers(app, io) {
     <script>
     (function() {
       function injectRoyaleHostBtn() {
-        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /mafia party|word imposter|hoop shootout/i.test(b.textContent || ''));
+        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /mafia party|WORD UNSCRAMBLE|hoop shootout/i.test(b.textContent || ''));
         if (targetBtn && targetBtn.parentElement && !document.getElementById('btnLaunchRoyale')) {
           const btn = targetBtn.cloneNode(true);
           btn.id = 'btnLaunchRoyale';
@@ -3156,7 +3151,7 @@ module.exports = function initMultiServers(app, io) {
         "claiming to be the Pro of the server with a 0% win streak!",
         "bribery of the Judge with a virtual samosa before the match started!",
         "forgetting to pass the bomb in Bomb Pass because they were busy flexing cards!",
-        "starting a fake rumor in Word Imposter to get an innocent player voted out!"
+        "starting a fake rumor in WORD UNSCRAMBLE to get an innocent player voted out!"
     ];
 
     const COURT_UI = `
@@ -3944,7 +3939,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             const t = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
             return { text: `⏰ Abhi India mein ${t} IST baj rahe hain`, speak: `Abhi India mein ${t} baj rahe hain, ${sender}` };
         }
-        if (low.includes('imposter')) { launchServerWordImposter(srvId); return { text: `🕵️ Starting Word Imposter`, speak: `Starting Word Imposter!` }; }
+        if (low.includes('imposter')) { launchServerWordImposter(srvId); return { text: `🕵️ Starting WORD UNSCRAMBLE`, speak: `Starting WORD UNSCRAMBLE!` }; }
         if (low.includes('mafia')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!mafia'] }); return { text: `🔪 Starting Mafia Party`, speak: `Starting Mafia Party!` }; }
         if (low.includes('dragon') || low.includes('boss')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!boss'] }); return { text: `🐉 Summoning Dragon Raid`, speak: `Summoning Shadow Dragon Raid!` }; }
         if (low.includes('heist') || low.includes('bank')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!heist'] }); return { text: `🏦 Starting Bank Heist`, speak: `Starting Mega Bank Heist!` }; }

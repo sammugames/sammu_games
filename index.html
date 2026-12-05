@@ -2274,7 +2274,7 @@
 (function() {
   function addGames30to32() {
     var anchor = Array.from(document.querySelectorAll('button')).find(function(b) {
-      return /hoop shootout|word imposter|zombie outbreak/i.test(b.textContent || '');
+      return /hoop shootout|WORD UNSCRAMBLE|zombie outbreak/i.test(b.textContent || '');
     });
     if (!anchor || !anchor.parentElement) return;
     var parent = anchor.parentElement;
@@ -4532,18 +4532,7 @@
       </div>
     </div>
 
-<!-- === WORD_IMPOSTER_WIDGET === -->
-<div id="imposterModal" style="display:none;position:fixed;inset:0;background:rgba(7,11,25,0.94);z-index:999997;align-items:center;justify-content:center;padding:12px;">
-      <div style="background:linear-gradient(155deg,#1e1b4b,#311042);border:2px solid #f43f5e;border-radius:22px;padding:16px;width:100%;max-width:390px;color:#fff;text-align:center;box-shadow:0 0 35px rgba(244,63,94,0.45);">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-weight:900;font-size:15px;color:#fda4af;">🕵️ WORD IMPOSTER ARENA</span>
-          <button onclick="document.getElementById('imposterModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:8px;padding:4px 9px;font-weight:bold;cursor:pointer;">Hide</button>
-        </div>
-        <div id="impSecretRoleBox" style="background:rgba(244,63,94,0.2);border:1.5px solid #fb7185;border-radius:14px;padding:10px;margin:10px 0;font-size:15px;font-weight:900;color:#fde047;">Waiting for word...</div>
-        <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">1️⃣ Type a <b>1-word clue</b> in chat.<br>2️⃣ Tap who you vote as the <b>IMPOSTER</b>:</div>
-        <div id="impVoteGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"></div>
-        <div id="impVoteStatus" style="font-size:12px;color:#38bdf8;font-weight:bold;"></div>
-      </div>
+
     </div>
 
 <!-- === PHONK_DJ_WIDGET === -->
@@ -5953,7 +5942,7 @@ try {
           const btn = targetBtn.cloneNode(true);
           btn.id = 'btnLaunchImposter';
           btn.removeAttribute('onclick');
-          btn.textContent = '25. 🕵️ Word Imposter';
+          btn.textContent = '25. 🕵️ WORD UNSCRAMBLE';
           btn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('startWordImposter'); };
           targetBtn.parentElement.appendChild(btn);
         }
@@ -6468,7 +6457,7 @@ try {
 (function() {
       window._mafiaActive = false;
       function injectMafiaHostBtn() {
-        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /word imposter|hoop shootout/i.test(b.textContent || ''));
+        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /WORD UNSCRAMBLE|hoop shootout/i.test(b.textContent || ''));
         if (targetBtn && targetBtn.parentElement && !document.getElementById('btnLaunchMafia')) {
           const btn = targetBtn.cloneNode(true);
           btn.id = 'btnLaunchMafia';
@@ -6522,7 +6511,7 @@ try {
 try {
 (function() {
       function injectRoyaleHostBtn() {
-        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /mafia party|word imposter|hoop shootout/i.test(b.textContent || ''));
+        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /mafia party|WORD UNSCRAMBLE|hoop shootout/i.test(b.textContent || ''));
         if (targetBtn && targetBtn.parentElement && !document.getElementById('btnLaunchRoyale')) {
           const btn = targetBtn.cloneNode(true);
           btn.id = 'btnLaunchRoyale';
@@ -6568,7 +6557,7 @@ try {
         if (shake && card) { card.classList.remove('zb-hit-shake'); void card.offsetWidth; card.classList.add('zb-hit-shake'); }
       }
       function injectZombieHostBtn() {
-        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /bomb royale|mafia party|word imposter/i.test(b.textContent || ''));
+        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /bomb royale|mafia party|WORD UNSCRAMBLE/i.test(b.textContent || ''));
         if (targetBtn && targetBtn.parentElement && !document.getElementById('btnLaunchZombie')) {
           const btn = targetBtn.cloneNode(true); btn.id = 'btnLaunchZombie'; btn.removeAttribute('onclick');
           btn.textContent = '29. 🧟 Zombie Outbreak';
@@ -6798,7 +6787,7 @@ try {
 try {
 (function() {
       function injectAllFourButtons() {
-        const anchor = Array.from(document.querySelectorAll('button')).find(b => /hoop shootout|word imposter/i.test(b.textContent || ''));
+        const anchor = Array.from(document.querySelectorAll('button')).find(b => /hoop shootout|WORD UNSCRAMBLE/i.test(b.textContent || ''));
         if (!anchor || !anchor.parentElement) return;
         const parent = anchor.parentElement;
 
@@ -6956,7 +6945,7 @@ try {
             wrap.innerHTML = html;
             document.body.appendChild(wrap);
           }
-          const anchor = Array.from(document.querySelectorAll('button')).find(b => /hoop shootout|word imposter|zombie outbreak/i.test(b.textContent || ''));
+          const anchor = Array.from(document.querySelectorAll('button')).find(b => /hoop shootout|WORD UNSCRAMBLE|zombie outbreak/i.test(b.textContent || ''));
           if (anchor && anchor.parentElement) {
             const oldIsl = document.getElementById('btnLaunchIsland');
             if (oldIsl) oldIsl.remove();
@@ -11537,7 +11526,7 @@ document.addEventListener('click', function(e) {
       if (d._serverId && window.selectedServerId && d._serverId !== window.selectedServerId) return;
       endTs = d.phaseEndsAt || 0;
       const badge = document.getElementById("ecGameBadge"), lbl = document.getElementById("ecHudLabel"), main = document.getElementById("ecHudMain");
-      const map = { emoji: { text: "⚡ 5-EMOJI BLITZ", bg: "#0284c7" }, imposter: { text: "🕵️ WORD IMPOSTER", bg: "#dc2626" }, draw: { text: "🎨 QUICK DRAW", bg: "#d97706" }, chill: { text: "☕ CHILL & CHAT", bg: "#059669" }, minigames: { text: "🎮 MINI-GAME FRENZY", bg: "#7c3aed" } };
+      const map = { emoji: { text: "⚡ 5-EMOJI BLITZ", bg: "#0284c7" }, imposter: { text: "🕵️ WORD UNSCRAMBLE", bg: "#dc2626" }, draw: { text: "🎨 QUICK DRAW", bg: "#d97706" }, chill: { text: "☕ CHILL & CHAT", bg: "#059669" }, minigames: { text: "🎮 MINI-GAME FRENZY", bg: "#7c3aed" } };
       const info = map[d.phase] || map.emoji;
       badge.textContent = info.text; badge.style.background = info.bg;
       if (d.phase === "emoji") {
@@ -11557,7 +11546,7 @@ document.addEventListener('click', function(e) {
     s.on("ecImpStart", (d) => {
       const modal = document.getElementById("ecModal"), box = document.getElementById("ecBox"); modal.style.display = "flex";
       const roleHtml = d.isImp ? "<div style='background:rgba(239,68,68,0.25);border:1px solid #f87171;padding:8px;border-radius:10px;color:#fca5a5;font-weight:900;margin:8px 0;'>😈 YOU ARE THE IMPOSTER!</div>" : "<div style='background:rgba(34,197,94,0.2);border:1px solid #4ade80;padding:8px;border-radius:10px;color:#4ade80;font-weight:900;margin:8px 0;'>😇 WORD: " + d.word + "</div>";
-      box.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;'><b style='color:#f43f5e;'>🕵️ WORD IMPOSTER</b><button onclick=\"document.getElementById('ecModal').style.display='none'\" style='background:#ef4444;border:none;color:#fff;border-radius:7px;padding:3px 8px;cursor:pointer;'>Hide</button></div>" + roleHtml + "<div id='ecImpGrid' style='display:grid;grid-template-columns:1fr 1fr;gap:6px;'></div>";
+      box.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;'><b style='color:#f43f5e;'>🕵️ WORD UNSCRAMBLE</b><button onclick=\"document.getElementById('ecModal').style.display='none'\" style='background:#ef4444;border:none;color:#fff;border-radius:7px;padding:3px 8px;cursor:pointer;'>Hide</button></div>" + roleHtml + "<div id='ecImpGrid' style='display:grid;grid-template-columns:1fr 1fr;gap:6px;'></div>";
       const grid = document.getElementById("ecImpGrid");
       d.players.forEach(p => { const b = document.createElement("button"); b.style.cssText = "background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:7px;border-radius:9px;font-weight:bold;font-size:11px;cursor:pointer;"; b.textContent = "🗳️ " + p.username; b.onclick = () => { s.emit("ecImpVote", p.id); Array.from(grid.children).forEach(c => c.disabled = true); b.style.background = "#16a34a"; }; grid.appendChild(b); });
     });
@@ -12941,5 +12930,45 @@ document.addEventListener('click', function(e) {
   }, 1000);
 })();
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="sammuExactFix">
+  /* 1. Lock #chat-area so games NEVER clamp or hide messages */
+  #chat-area {
+    display: block !important;
+    min-height: 240px !important;
+    height: 36vh !important;
+    max-height: 45vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  #holoChatShell {
+    display: block !important;
+    min-height: 275px !important;
+  }
+  /* 2. Force hide any leftover imposter box */
+  #impSecretRoleBox, #impVoteGrid, #impVoteStatus {
+    display: none !important;
+  }
+</style>
+
 </body>
 </html>

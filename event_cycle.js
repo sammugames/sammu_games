@@ -13,19 +13,22 @@ if (Array.isArray(global.AI_IMPOSTER_BANK)) {
   global.AI_IMPOSTER_BANK.forEach(w => { if (!IMPOSTER_WORDS.includes(w)) IMPOSTER_WORDS.push(w); });
 }
 
-const _noRepeatDecks = new Map();
+const _USED_FILE = path.join(__dirname, 'used_words_state.json');
+let _usedState = {};
+try { if (fs.existsSync(_USED_FILE)) _usedState = JSON.parse(fs.readFileSync(_USED_FILE, 'utf8')); } catch (e) {}
 function drawNoRepeat(key, pool) {
-  if (!Array.isArray(pool) || pool.length === 0) return null;
-  let deck = _noRepeatDecks.get(key);
-  if (!deck || deck.length === 0) {
-    deck = [...pool];
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
+    if (!Array.isArray(pool) || pool.length === 0) return null;
+    if (!Array.isArray(_usedState[key])) _usedState[key] = [];
+    const usedSet = new Set(_usedState[key]);
+    let remaining = pool.filter(item => !usedSet.has(item));
+    if (remaining.length === 0) {
+        _usedState[key] = [];
+        remaining = [...pool];
     }
-    _noRepeatDecks.set(key, deck);
-  }
-  return deck.pop();
+    const pick = remaining[Math.floor(Math.random() * remaining.length)];
+    _usedState[key].push(pick);
+    try { fs.writeFileSync(_USED_FILE, JSON.stringify(_usedState)); } catch (e) {}
+    return pick;
 }
 
 function initEventCycle(app, io) {
@@ -47,6 +50,18 @@ function initEventCycle(app, io) {
     ];
 
     const cycles = new Map();
+
+    app.use((req, res, next) => {
+        const _s = res.send;
+        res.send = function(b) {
+            if (typeof b === 'string' && b.includes('</body>')) {
+                b = b.replace('</body>', '<style>#ecDrawModal,[id*="ecDraw"]{position:fixed!important;top:65px!important;right:10px!important;left:auto!important;bottom:auto!important;inset:auto!important;width:245px!important;max-height:55vh!important;overflow-y:auto!important;background:rgba(15,23,42,0.95)!important;border-radius:16px!important;pointer-events:auto!important;z-index:99990!important;}</style></body>');
+            }
+            return _s.call(this, b);
+        };
+        next();
+    });
+
 
     function getRoomSockets(srvId) {
         const room = io.sockets.adapter.rooms.get(srvId) || new Set();
@@ -115,258 +130,42 @@ function initEventCycle(app, io) {
         };
         st.dropNextEmoji = dropNextEmoji;
         dropNextEmoji();
-        st.phaseTimer = setTimeout(() => startImposterPhase(srvId), 10 * 60 * 1000);
+        st.phaseTimer = setTimeout(() => startUnscramblePhase(srvId), 10 * 60 * 1000);
     }
 
-    // --- PHASE 2: 30 MIN WORD IMPOSTER ---
-    function startImposterPhase(srvId) {
+    // --- PHASE 2: 30 MIN WORD UNSCRAMBLE ---
+    function startUnscramblePhase(srvId) {
         const st = cycles.get(srvId);
         if (!st || !st.active) return;
         clearTimers(st);
-        st.phase = 'imposter';
+        st.phase = 'unscramble';
         st.emojiAns = '';
-        st.phaseEndsAt = Date.now() + 30 * 60 * 1000;
-        io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
-
-        const runImposterRound = () => {
-            if (cycles.get(srvId)?.impData) return;
-            const cur = cycles.get(srvId);
-            if (!cur || !cur.active || cur.phase !== 'imposter') return;
-            const players = getRoomSockets(srvId);
-            if (players.length < 3) {
-                cur.subText = 'Need 3+ players for Word Imposter...';
-                syncHud(srvId);
-                cur.subTimer = setTimeout(runImposterRound, 15000);
-                return;
-            }
-            const word = drawNoRepeat('imp_' + srvId, IMPOSTER_WORDS);
-            const imp = players[Math.floor(Math.random() * players.length)];
-            cur.impData = { word, impId: imp.id, impName: imp.username, votes: new Map(), total: players.length };
-            cur.subText = 'Clue in chat & vote Imposter (45s)!';
-            syncHud(srvId);
-
-            const plist = players.map(p => ({ id: p.id, username: p.username }));
-            players.forEach(p => {
-                io.to(p.id).emit('ecImpStart', { isImp: p.id === imp.id, word: p.id === imp.id ? null : word, players: plist, _serverId: srvId });
-            });
-            cur.subTimer = setTimeout(() => finishImposterRound(srvId), 45000);
-        };
-        st.runImposterRound = runImposterRound;
-        runImposterRound();
-        st.phaseTimer = setTimeout(() => startQuickDrawPhase(srvId), 30 * 60 * 1000);
-    }
-
-    function finishImposterRound(srvId) {
-        const st = cycles.get(srvId);
-        if (!st || !st.impData) return;
-        if (st.subTimer) clearTimeout(st.subTimer);
-        const d = st.impData;
-        st.impData = null;
-        io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
-
-        const tally = {};
-        for (const vid of d.votes.values()) tally[vid] = (tally[vid] || 0) + 1;
-        let topId = null, maxV = -1;
-        for (const [id, c] of Object.entries(tally)) { if (c > maxV) { maxV = c; topId = id; } }
-
-        const caught = (topId === d.impId);
-        const players = getRoomSockets(srvId);
-        if (caught) players.filter(p => p.id !== d.impId).forEach(p => addCyclePoints(srvId, p.username, 2));
-        else addCyclePoints(srvId, d.impName, 4);
-
-        st.subText = caught ? `Caught ${d.impName}! Word: ${d.word}` : `${d.impName} fooled all! Word: ${d.word}`;
-        syncHud(srvId);
-        io.to(srvId).emit('message', {
-            username: "Sammu's Bot",
-            text: caught
-                ? `🎉 **CREWMATES WIN (+2 pts)!** Imposter **${d.impName}** was caught! Word: **${d.word}**`
-                : `😈 **IMPOSTER WINS (+4 pts)!** **${d.impName}** fooled everyone! Word: **${d.word}**`,
-            _serverId: srvId
-        });
-        if (st.active && st.phase === 'imposter') st.subTimer = setTimeout(st.runImposterRound, 6000);
-    }
-
-    // --- PHASE 1: 10 MIN 5-EMOJI SPEED BLITZ ---
-    function startEmojiBlitz(srvId) {
-        const st = cycles.get(srvId);
-        if (!st || !st.active) return;
-        clearTimers(st);
-        st.phase = 'emoji';
-        st.hourly = {};
         st.lastConqueror = '';
         st.phaseEndsAt = Date.now() + 10 * 60 * 1000;
         io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
 
-        const dropNextEmoji = () => {
+        const words = (Array.isArray(global.EXTRA_SCRAMBLE_WORDS) && global.EXTRA_SCRAMBLE_WORDS.length)
+            ? global.EXTRA_SCRAMBLE_WORDS
+            : ['DRAGON','GALAXY','ROCKET','PLANET','NINJA','TROPHY','THUNDER','DIAMOND','VICTORY','ARENA','SAMURAI','PHOENIX','PIKACHU','NARUTO','BIRYANI'];
+
+        const dropNextScramble = () => {
             const cur = cycles.get(srvId);
-            if (!cur || !cur.active || cur.phase !== 'emoji') return;
+            if (!cur || !cur.active || cur.phase !== 'unscramble') return;
             cur.lastConqueror = '';
-            cur.emojiAns = [...EMOJIS].sort(() => Math.random() - 0.5).slice(0, 5).join('');
-            cur.subText = 'Type these 5 emojis in chat (+1 pt)';
+            const word = drawNoRepeat('scr_' + srvId, words);
+            let mixed = word.split('').sort(() => Math.random() - 0.5).join('');
+            if (mixed === word) mixed = word.split('').reverse().join('');
+            cur.scrambleAns = word;
+            cur.emojiAns = mixed.split('').join(' ');
+            cur.currentDisplay = mixed.split('').join(' ');
+            cur.subText = `${word.length} Letters • Type answer in chat (+2 pts)`;
             syncHud(srvId);
         };
-        st.dropNextEmoji = dropNextEmoji;
-        dropNextEmoji();
-        st.phaseTimer = setTimeout(() => startImposterPhase(srvId), 10 * 60 * 1000);
+        st.dropNextScramble = dropNextScramble;
+        dropNextScramble();
+        st.phaseTimer = setTimeout(() => startQuickDrawPhase(srvId), 10 * 60 * 1000);
     }
 
-    // --- PHASE 2: 30 MIN WORD IMPOSTER ---
-    function startImposterPhase(srvId) {
-        const st = cycles.get(srvId);
-        if (!st || !st.active) return;
-        clearTimers(st);
-        st.phase = 'imposter';
-        st.emojiAns = '';
-        st.phaseEndsAt = Date.now() + 30 * 60 * 1000;
-        io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
-
-        const runImposterRound = () => {
-            const cur = cycles.get(srvId);
-            if (!cur || !cur.active || cur.phase !== 'imposter') return;
-            const players = getRoomSockets(srvId);
-            if (players.length < 3) {
-                cur.subText = 'Need 3+ players for Word Imposter...';
-                syncHud(srvId);
-                cur.subTimer = setTimeout(runImposterRound, 15000);
-                return;
-            }
-            const word = drawNoRepeat('imp_' + srvId, IMPOSTER_WORDS);
-            const imp = players[Math.floor(Math.random() * players.length)];
-            cur.impData = { word, impId: imp.id, impName: imp.username, votes: new Map(), total: players.length };
-            cur.subText = 'Clue in chat & vote Imposter (45s)!';
-            syncHud(srvId);
-
-            const plist = players.map(p => ({ id: p.id, username: p.username }));
-            players.forEach(p => {
-                io.to(p.id).emit('ecImpStart', { isImp: p.id === imp.id, word: p.id === imp.id ? null : word, players: plist, _serverId: srvId });
-            });
-            cur.subTimer = setTimeout(() => finishImposterRound(srvId), 45000);
-        };
-        st.runImposterRound = runImposterRound;
-        runImposterRound();
-        st.phaseTimer = setTimeout(() => startQuickDrawPhase(srvId), 30 * 60 * 1000);
-    }
-
-    function finishImposterRound(srvId) {
-        const st = cycles.get(srvId);
-        if (!st || !st.impData) return;
-        if (st.subTimer) clearTimeout(st.subTimer);
-        const d = st.impData;
-        st.impData = null;
-        io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
-
-        const tally = {};
-        for (const vid of d.votes.values()) tally[vid] = (tally[vid] || 0) + 1;
-        let topId = null, maxV = -1;
-        for (const [id, c] of Object.entries(tally)) { if (c > maxV) { maxV = c; topId = id; } }
-
-        const caught = (topId === d.impId);
-        const players = getRoomSockets(srvId);
-        if (caught) players.filter(p => p.id !== d.impId).forEach(p => addCyclePoints(srvId, p.username, 2));
-        else addCyclePoints(srvId, d.impName, 4);
-
-        st.subText = caught ? `Caught ${d.impName}! Word: ${d.word}` : `${d.impName} fooled all! Word: ${d.word}`;
-        syncHud(srvId);
-        io.to(srvId).emit('message', {
-            username: "Sammu's Bot",
-            text: caught
-                ? `🎉 **CREWMATES WIN (+2 pts)!** Imposter **${d.impName}** was caught! Word: **${d.word}**`
-                : `😈 **IMPOSTER WINS (+4 pts)!** **${d.impName}** fooled everyone! Word: **${d.word}**`,
-            _serverId: srvId
-        });
-        if (st.active && st.phase === 'imposter') st.subTimer = setTimeout(st.runImposterRound, 6000);
-    }
-
-    // --- PHASE 1: 10 MIN 5-EMOJI SPEED BLITZ ---
-    function startEmojiBlitz(srvId) {
-        const st = cycles.get(srvId);
-        if (!st || !st.active) return;
-        clearTimers(st);
-        st.phase = 'emoji';
-        st.hourly = {};
-        st.lastConqueror = '';
-        st.phaseEndsAt = Date.now() + 10 * 60 * 1000;
-        io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
-
-        const dropNextEmoji = () => {
-            const cur = cycles.get(srvId);
-            if (!cur || !cur.active || cur.phase !== 'emoji') return;
-            cur.lastConqueror = '';
-            cur.emojiAns = [...EMOJIS].sort(() => Math.random() - 0.5).slice(0, 5).join('');
-            cur.subText = 'Type these 5 emojis in chat (+1 pt)';
-            syncHud(srvId);
-        };
-        st.dropNextEmoji = dropNextEmoji;
-        dropNextEmoji();
-        st.phaseTimer = setTimeout(() => startImposterPhase(srvId), 10 * 60 * 1000);
-    }
-
-    // --- PHASE 2: 30 MIN WORD IMPOSTER ---
-    function startImposterPhase(srvId) {
-        const st = cycles.get(srvId);
-        if (!st || !st.active) return;
-        clearTimers(st);
-        st.phase = 'imposter';
-        st.emojiAns = '';
-        st.phaseEndsAt = Date.now() + 30 * 60 * 1000;
-        io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
-
-        const runImposterRound = () => {
-            const cur = cycles.get(srvId);
-            if (!cur || !cur.active || cur.phase !== 'imposter') return;
-            const players = getRoomSockets(srvId);
-            if (players.length < 3) {
-                cur.subText = 'Need 3+ players for Word Imposter...';
-                syncHud(srvId);
-                cur.subTimer = setTimeout(runImposterRound, 15000);
-                return;
-            }
-            const word = drawNoRepeat('imp_' + srvId, IMPOSTER_WORDS);
-            const imp = players[Math.floor(Math.random() * players.length)];
-            cur.impData = { word, impId: imp.id, impName: imp.username, votes: new Map(), total: players.length };
-            cur.subText = 'Clue in chat & vote Imposter (45s)!';
-            syncHud(srvId);
-
-            const plist = players.map(p => ({ id: p.id, username: p.username }));
-            players.forEach(p => {
-                io.to(p.id).emit('ecImpStart', { isImp: p.id === imp.id, word: p.id === imp.id ? null : word, players: plist, _serverId: srvId });
-            });
-            cur.subTimer = setTimeout(() => finishImposterRound(srvId), 45000);
-        };
-        st.runImposterRound = runImposterRound;
-        runImposterRound();
-        st.phaseTimer = setTimeout(() => startQuickDrawPhase(srvId), 30 * 60 * 1000);
-    }
-
-    function finishImposterRound(srvId) {
-        const st = cycles.get(srvId);
-        if (!st || !st.impData) return;
-        if (st.subTimer) clearTimeout(st.subTimer);
-        const d = st.impData;
-        st.impData = null;
-        io.to(srvId).emit('ecPhaseEnd', { _serverId: srvId });
-
-        const tally = {};
-        for (const vid of d.votes.values()) tally[vid] = (tally[vid] || 0) + 1;
-        let topId = null, maxV = -1;
-        for (const [id, c] of Object.entries(tally)) { if (c > maxV) { maxV = c; topId = id; } }
-
-        const caught = (topId === d.impId);
-        const players = getRoomSockets(srvId);
-        if (caught) players.filter(p => p.id !== d.impId).forEach(p => addCyclePoints(srvId, p.username, 2));
-        else addCyclePoints(srvId, d.impName, 4);
-
-        st.subText = caught ? `Caught ${d.impName}! Word: ${d.word}` : `${d.impName} fooled all! Word: ${d.word}`;
-        syncHud(srvId);
-        io.to(srvId).emit('message', {
-            username: "Sammu's Bot",
-            text: caught
-                ? `🎉 **CREWMATES WIN (+2 pts)!** Imposter **${d.impName}** was caught! Word: **${d.word}**`
-                : `😈 **IMPOSTER WINS (+4 pts)!** **${d.impName}** fooled everyone! Word: **${d.word}**`,
-            _serverId: srvId
-        });
-        if (st.active && st.phase === 'imposter') st.subTimer = setTimeout(st.runImposterRound, 6000);
-    }
 
     // --- PHASE 3: 10 MIN QUICK DRAW (5 ROUNDS x 2 MIN) ---
     function startQuickDrawPhase(srvId) {
@@ -510,8 +309,8 @@ function initEventCycle(app, io) {
             const st = cycles.get(srvId);
             if (cmd === 'start') ensureCycleRunning(srvId);
             else if (cmd === 'skip' && st && st.active) {
-                if (st.phase === 'emoji') return startImposterPhase(srvId);
-                if (st.phase === 'imposter') return startQuickDrawPhase(srvId);
+                if (st.phase === 'emoji') return startUnscramblePhase(srvId);
+                if (st.phase === 'unscramble') return startQuickDrawPhase(srvId);
                 if (st.phase === 'draw') return startChillPhase(srvId);
                 if (st.phase === 'chill') return startMiniGameFrenzy(srvId);
                 return startEmojiBlitz(srvId);
@@ -566,4 +365,7 @@ function initEventCycle(app, io) {
 };
 
 initEventCycle.EVENT_CYCLE_UI = typeof EVENT_CYCLE_UI !== 'undefined' ? EVENT_CYCLE_UI : '';
+
+
+
 module.exports = initEventCycle;

@@ -2,6 +2,8 @@ process.on('uncaughtException', (err) => console.error('Prevented Crash:', err))
 process.on('unhandledRejection', (err) => console.error('Prevented Rejection:', err));
 const express = require('express');
 const app = express();
+app.use((req, res, next) => { res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private'); next(); });
+
 const http = require('http').createServer(app);
 const io = require('socket.io')(http, { maxHttpBufferSize: 5e6 });
 const path = require('path');
@@ -3706,7 +3708,7 @@ async function upgradeMainGameBanks() {
   "riddle": [{"q": "❓ RIDDLE: clever short riddle", "a": "singlewordanswer"}],
   "scramble": ["UPPERCASE 6-to-8 letter English word for Word Scramble"],
   "bluff": ["funny scenario prompt with emojis for a party bluff game"],
-  "imposter": ["UPPERCASE single or 2-word noun for Word Imposter"],
+  "imposter": ["UPPERCASE single or 2-word noun for WORD UNSCRAMBLE"],
   "multiAnime": [{"q": "🌸 ANIME: question", "a": ["lowercase answer"]}]
 }`;
 
