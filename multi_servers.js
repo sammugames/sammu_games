@@ -1433,171 +1433,7 @@ module.exports = function initMultiServers(app, io) {
             }
         });
     });
-     // ================= 🕵️ WORD UNSCRAMBLE ARENA (#25 - SINGLE BLOCK) =================
-    const IMPOSTER_WORDS = ['PIZZA', 'MINECRAFT', 'CRICKET', 'NARUTO', 'IPHONE', 'GHOST', 'DIAMOND', 'BIRYANI', 'ZOMBIE', 'PIANO', 'ASTRONAUT', 'SHARK', 'CHOCOLATE', 'VAMPIRE', 'SUPERHERO', 'VOLCANO', 'DRAGON', 'SUBMARINE', 'HOSPITAL', 'YOUTUBE', 'SAMOSA', 'MANGO', 'BURGER', 'GOKU', 'LUFFY', 'BATMAN', 'TITANIC', 'TAJ MAHAL', 'DUBAI', 'ELEPHANT', 'TIGER', 'PENGUIN', 'GUITAR', 'HELICOPTER', 'PANI PURI', 'JALEBI', 'MOMOS', 'MAGGI', 'CHAI', 'LASSI', 'PANEER', 'DOSA', 'IDLI', 'GULAB JAMUN', 'RASGULLA', 'KULFI', 'ICE CREAM', 'COFFEE', 'POPCORN', 'SANDWICH', 'NOODLES', 'SUSHI', 'TACO', 'DONUT', 'WATERMELON', 'PINEAPPLE', 'STRAWBERRY', 'BANANA', 'COCONUT', 'AVOCADO', 'SPIDERMAN', 'IRON MAN', 'THOR', 'HULK', 'JOKER', 'SUPERMAN', 'DEADPOOL', 'THANOS', 'HARRY POTTER', 'DORAEMON', 'SHINCHAN', 'POKEMON', 'PIKACHU', 'CHARIZARD', 'ITACHI', 'SASUKE', 'KAKASHI', 'GOJO', 'SUKUNA', 'ZORO', 'TANJIRO', 'NEZUKO', 'EREN', 'LEVI', 'SAITAMA', 'DEATH NOTE', 'SOLO LEVELING', 'DEMON SLAYER', 'ONE PIECE', 'AVENGERS', 'FREE FIRE', 'PUBG', 'BGMI', 'GTA V', 'ROBLOX', 'VALORANT', 'FORTNITE', 'CHESS', 'LUDO', 'CARROM', 'FOOTBALL', 'BASKETBALL', 'BADMINTON', 'TENNIS', 'KABADDI', 'OLYMPICS', 'WORLD CUP', 'VIRAT KOHLI', 'MS DHONI', 'ROHIT SHARMA', 'MESSI', 'RONALDO', 'INSTAGRAM', 'WHATSAPP', 'SNAPCHAT', 'DISCORD', 'NETFLIX', 'SPOTIFY', 'GOOGLE', 'CHATGPT', 'PLAYSTATION', 'XBOX', 'LAPTOP', 'HEADPHONES', 'SMARTWATCH', 'DRONE', 'CAMERA', 'TELESCOPE', 'MICROSCOPE', 'ROBOT', 'ROCKET', 'SATELLITE', 'BLACK HOLE', 'MOON', 'SUN', 'MARS', 'SATURN', 'RAINBOW', 'LIGHTNING', 'TORNADO', 'EARTHQUAKE', 'TSUNAMI', 'WATERFALL', 'DESERT', 'JUNGLE', 'ISLAND', 'GLACIER', 'CAVE', 'PYRAMID', 'EIFFEL TOWER', 'STATUE OF LIBERTY', 'GREAT WALL', 'BURJ KHALIFA', 'MUMBAI', 'DELHI', 'TOKYO', 'PARIS', 'LONDON', 'NEW YORK', 'SPACE STATION', 'LION', 'CHEETAH', 'GORILLA', 'PANDA', 'KOALA', 'KANGAROO', 'DOLPHIN', 'WHALE', 'OCTOPUS', 'CROCODILE', 'DINOSAUR', 'T-REX', 'UNICORN', 'PHOENIX', 'WEREWOLF', 'NINJA', 'SAMURAI', 'PIRATE', 'COWBOY', 'DETECTIVE', 'SCIENTIST', 'DOCTOR', 'PILOT', 'CHEF', 'MAGICIAN', 'CLOWN', 'KING', 'QUEEN', 'PRINCE', 'PHARAOH', 'CASTLE', 'PRISON', 'SCHOOL', 'LIBRARY', 'MUSEUM', 'STADIUM', 'AIRPORT', 'RAILWAY STATION', 'CINEMA', 'AMUSEMENT PARK', 'ROLLER COASTER', 'FERRIS WHEEL', 'CIRCUS', 'CARNIVAL', 'WEDDING', 'BIRTHDAY', 'DIWALI', 'HOLI', 'HALLOWEEN', 'CHRISTMAS', 'TREASURE', 'CROWN', 'SWORD', 'SHIELD', 'LASER', 'TIME MACHINE', 'INVISIBILITY', 'TELEPORTATION', 'GRAVITY', 'MAGNET', 'BATTERY', 'MIRROR', 'COMPASS', 'HOURGLASS', 'PARACHUTE', 'HOT AIR BALLOON', 'MONSTER TRUCK', 'SPORTS CAR', 'BULLET TRAIN', 'CRUISE SHIP', 'SKATEBOARD', 'SURFBOARD', 'BICYCLE', 'MOTORCYCLE', 'AMBULANCE', 'FIRE TRUCK', 'POLICE CAR', 'TRACTOR', 'BULLDOZER', 'EXCAVATOR', 'BACKPACK', 'SUNGLASSES', 'UMBRELLA', 'PERFUME', 'WALLET', 'PASSPORT', 'TROPHY', 'MEDAL', 'DIAMOND RING', 'GOLD COIN'];
-    const imposterGameByServer = new Map();
-
-    const WORD_IMPOSTER_WIDGET = `
-    
-        <div id="impSecretRoleBox" style="background:rgba(244,63,94,0.2);border:1.5px solid #fb7185;border-radius:14px;padding:10px;margin:10px 0;font-size:15px;font-weight:900;color:#fde047;">Waiting for word...</div>
-        <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">1️⃣ Type a <b>1-word clue</b> in chat.<br>2️⃣ Tap who you vote as the <b>IMPOSTER</b>:</div>
-        <div id="impVoteGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"></div>
-        <div id="impVoteStatus" style="font-size:12px;color:#38bdf8;font-weight:bold;"></div>
-      </div>
-    </div>
-    <script>
-    (function() {
-      function injectImposterBtn() {
-        const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /hoop shootout|target sniper/i.test(b.textContent || ''));
-        if (targetBtn && targetBtn.parentElement && !document.getElementById('btnLaunchImposter')) {
-          const btn = targetBtn.cloneNode(true);
-          btn.id = 'btnLaunchImposter';
-          btn.removeAttribute('onclick');
-          btn.textContent = '25. 🕵️ WORD UNSCRAMBLE';
-          btn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('startWordImposter'); };
-          targetBtn.parentElement.appendChild(btn);
-        }
-        const memeBtn = Array.from(document.querySelectorAll('button')).find(b =>
-      (b.dataset && b.dataset.memeUpgraded) ||
-      /meme studio|draw pad|phonk dj|gifs/i.test(b.textContent || '')
-    );
-        if (memeBtn && memeBtn.parentElement && !document.getElementById('reopenImpBtn')) {
-          const rBtn = memeBtn.cloneNode(true);
-          rBtn.id = 'reopenImpBtn';
-          rBtn.style.display = 'none';
-          rBtn.textContent = '🕵️ Vote';
-          rBtn.onclick = () => { document.getElementById('imposterModal').style.display = 'flex'; };
-          memeBtn.parentElement.insertBefore(rBtn, memeBtn.nextSibling);
-        }
-      }
-      setInterval(injectImposterBtn, 1200);
-
-      function bindImposterSockets() {
-        if (typeof socket === 'undefined' || window._impBound) return;
-        window._impBound = true;
-
-        socket.on('imposterRoundStart', (data) => {
-          if (data._serverId && data._serverId !== window.selectedServerId) return;
-          document.getElementById('imposterModal').style.display = 'flex';
-          const rBtn = document.getElementById('reopenImpBtn');
-          if (rBtn) rBtn.style.display = 'inline-block';
-
-          const roleBox = document.getElementById('impSecretRoleBox');
-          if (data.isImposter) {
-            roleBox.innerHTML = '😈 YOU ARE THE IMPOSTER!<br><span style="font-size:12px;color:#fda4af;">You have NO word! Read clues & blend in!</span>';
-          } else {
-            roleBox.innerHTML = '😇 CREWMATE SECRET WORD:<br><span style="font-size:20px;color:#4ade80;">' + data.word + '</span>';
-          }
-
-          const grid = document.getElementById('impVoteGrid');
-          grid.innerHTML = '';
-          document.getElementById('impVoteStatus').textContent = 'Cast your vote when ready!';
-          data.players.forEach(p => {
-            const vBtn = document.createElement('button');
-            vBtn.style.cssText = 'background:#1e293b;border:1.5px solid #38bdf8;color:#fff;padding:8px;border-radius:12px;font-weight:bold;font-size:12px;cursor:pointer;';
-            vBtn.textContent = '🗳️ ' + p.username;
-            vBtn.onclick = () => {
-              socket.emit('castImposterVote', p.id);
-              document.getElementById('impVoteStatus').textContent = '✅ Voted for ' + p.username + '! Waiting for others...';
-              Array.from(grid.children).forEach(c => c.disabled = true);
-            };
-            grid.appendChild(vBtn);
-          });
-        });
-
-        socket.on('imposterRoundEnd', (data) => {
-          if (data._serverId && data._serverId !== window.selectedServerId) return;
-          document.getElementById('imposterModal').style.display = 'none';
-          const rBtn = document.getElementById('reopenImpBtn');
-          if (rBtn) rBtn.style.display = 'none';
-        });
-      }
-      setInterval(bindImposterSockets, 800);
-    })();
-    </script>
-    `;
-
-    
-
-    function launchServerWordImposter(serverId) {
-        syncArenaPlayers(serverId);
-        const arena = getArena(serverId);
-        if (arena.players.length < 3) {
-            io.to(serverId).emit('message', {
-                username: "Sammu's Bot",
-                text: `⚠️ Need at least **3 players in this server** to play **🕵️ WORD UNSCRAMBLE**!`,
-                _serverId: serverId
-            });
-            return;
-        }
-        const secretWord = msDrawNoRepeat('imp_' + serverId, IMPOSTER_WORDS);
-        const imposter = arena.players[Math.floor(Math.random() * arena.players.length)];
-        imposterGameByServer.set(serverId, {
-            word: secretWord,
-            imposterId: imposter.id,
-            imposterName: imposter.username,
-            votes: new Map(),
-            totalPlayers: arena.players.length
-        });
-
-        const playerList = arena.players.map(p => ({ id: p.id, username: p.username }));
-        arena.players.forEach(p => {
-            io.to(p.id).emit('imposterRoundStart', {
-                isImposter: p.id === imposter.id,
-                word: p.id === imposter.id ? null : secretWord,
-                players: playerList,
-                _serverId: serverId
-            });
-        });
-
-        io.to(serverId).emit('message', {
-            username: "Sammu's Bot",
-            text: `🕵️ **WORD UNSCRAMBLE STARTED!** Everyone got a secret word EXCEPT **1 IMPOSTER**! Drop a 1-word clue in chat and vote in the popup! 👀`,
-            _serverId: serverId
-        });
-    }
-
-    io.on('connection', (socket) => {
-        socket.on('chatMessage', (payload) => {
-            const text = (typeof payload === 'object' && payload !== null) ? payload.text : payload;
-            if (typeof text === 'string' && text.trim().toLowerCase() === '!imposter' && socket.activeServerId) {
-                launchServerWordImposter(socket.activeServerId);
-            }
-        });
-
-        socket.on('startWordImposter', () => {
-            if (socket.activeServerId) launchServerWordImposter(socket.activeServerId);
-        });
-
-        socket.on('castImposterVote', (targetId) => {
-            const srvId = socket.activeServerId;
-            if (!srvId || !imposterGameByServer.has(srvId)) return;
-            const state = imposterGameByServer.get(srvId);
-            state.votes.set(socket.id, targetId);
-
-            if (state.votes.size >= state.totalPlayers) {
-                imposterGameByServer.delete(srvId);
-                const tally = {};
-                for (const votedId of state.votes.values()) tally[votedId] = (tally[votedId] || 0) + 1;
-
-                let topId = null, maxVotes = -1;
-                for (const [id, count] of Object.entries(tally)) {
-                    if (count > maxVotes) { maxVotes = count; topId = id; }
-                }
-
-                const caught = (topId === state.imposterId);
-                io.to(srvId).emit('imposterRoundEnd', { _serverId: srvId });
-                io.to(srvId).emit('message', {
-                    username: "Sammu's Bot",
-                    text: caught
-                        ? `🎉 **CREWMATES WIN!** You caught the Imposter **${state.imposterName}**! Secret Word was **${state.word}**! 🏆`
-                        : `😈 **IMPOSTER WINS!** **${state.imposterName}** fooled everyone! Secret Word was **${state.word}**! 💀`,
-                    _serverId: srvId
-                });
-            }
-        });
-    });
-       // === ZORO / YORI AKIYAMA, ISOLATION & SLOW-NETWORK SMOOTH CHAT ADD-ON ===
+     // === ZORO / YORI AKIYAMA, ISOLATION & SLOW-NETWORK SMOOTH CHAT ADD-ON ===
     let zoroPromoOn = true;
 
     // 1. Enable Socket.IO Per-Message Compression (shrinks text & JSON packets by ~70% on slow networks)
@@ -1632,9 +1468,7 @@ module.exports = function initMultiServers(app, io) {
 
       // 2. Auto-Prune Old Chat Messages so mobile browsers never lag or freeze
       function startChatAntiFreeze() {
-        const chatContainers = Array.from(document.querySelectorAll('#chatBox, #messages, .chat-messages, [id*="chat"]'))
-          .filter(el => el.scrollHeight >= el.clientHeight && el.tagName === 'DIV');
-        const box = chatContainers.at(0);
+        const box = document.getElementById('chatBox') || document.getElementById('messages') || document.querySelector('.chat-messages');
         if (!box || box.dataset.antiFreezeAttached) return;
         box.dataset.antiFreezeAttached = 'true';
 
@@ -2739,7 +2573,7 @@ module.exports = function initMultiServers(app, io) {
                 io.to(srvId).emit('message', { username: "Sammu's Bot", text: '⚠️ Need at least **2 players** for a party game!', _serverId: srvId });
                 return;
             }
-            const cmds = count >= 3 ? ['!imposter', '!mafia', '!royale'] : ['!royale'];
+            const cmds = count >= 3 ? ['!mafia', '!royale'] : ['!royale'];
             const pick = cmds.at(Math.floor(Math.random() * cmds.length));
             socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', pick] });
         });
@@ -3134,286 +2968,7 @@ module.exports = function initMultiServers(app, io) {
             }
         });
     });
-    // === ⚖️ #35 COURTROOM CHAOS — PART 1/2 (CASES & UI) ===
-    const courtByServer = new Map();
-    const COURT_CASES = [
-        "stealing the Host's Wi-Fi and still blaming 'lag' after losing in 2 seconds!",
-        "eating everyone's Biryani in the lobby and blaming Tommy the Dog!",
-        "faking a low-battery disconnect right before losing a 1v1 duel!",
-        "using a calculator during Math Blitz and still getting the wrong answer!",
-        "camping in a corner during 3D Survive the Killer for 60 seconds straight!",
-        "secretly simping in chat while pretending to be a Sigma Chad!",
-        "putting a fake bounty on their own best friend just to start drama!",
-        "stealing Mochi the Cat's golden crown and hiding it under the sofa!",
-        "typing 'EZ' in chat after getting carried by their teammate!",
-        "hoarding all the coconuts on Castaway Island while everyone starved!",
-        "opening 5 Mystery Boxes and getting cursed with Clown Mode every time!",
-        "claiming to be the Pro of the server with a 0% win streak!",
-        "bribery of the Judge with a virtual samosa before the match started!",
-        "forgetting to pass the bomb in Bomb Pass because they were busy flexing cards!",
-        "starting a fake rumor in WORD UNSCRAMBLE to get an innocent player voted out!"
-    ];
-
-    const COURT_UI = `
-    <div id="courtBar" style="display:none;position:fixed;top:8px;left:0;right:0;z-index:999999;justify-content:center;padding:0 10px;pointer-events:none;">
-      <div style="pointer-events:auto;background:linear-gradient(155deg,rgba(69,26,3,0.97),rgba(15,23,42,0.97));border:2px solid #f59e0b;border-radius:16px;padding:10px 12px;width:100%;max-width:385px;color:#fff;text-align:center;box-shadow:0 6px 26px rgba(245,158,11,0.55);backdrop-filter:blur(6px);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <span style="font-weight:900;font-size:11px;color:#fbbf24;">⚖️ SAMMU SUPREME COURT</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span id="courtTimer" style="font-size:11px;color:#38bdf8;font-weight:900;">⏳ 30s</span>
-            <button onclick="document.getElementById('courtBar').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:bold;cursor:pointer;">✕ Hide</button>
-          </div>
-        </div>
-        <div id="courtMatchup" style="font-size:11px;font-weight:bold;color:#fde047;margin-bottom:4px;">😈 Accused vs 🕵️ Prosecutor</div>
-        <div id="courtCharge" style="background:rgba(245,158,11,0.18);border:1px solid #fbbf24;border-radius:8px;padding:5px 7px;margin-bottom:6px;font-size:11px;color:#fef3c7;">Charge loading...</div>
-        <div id="courtControls" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;"></div>
-      </div>
-    </div>
-    <script>
-    (function() {
-      function injectCourtBtn() {
-        const anchor = Array.from(document.querySelectorAll('button')).find(b => /castaway island|bluff master|bank heist|hoop shootout/i.test(b.textContent || ''));
-        if (anchor && anchor.parentElement && !document.getElementById('btnLaunchCourt35')) {
-          const btn = anchor.cloneNode(true);
-          btn.id = 'btnLaunchCourt35';
-          btn.removeAttribute('onclick');
-          btn.textContent = '35. ⚖️ Courtroom Chaos';
-          btn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('chatMessage', '!court'); };
-          anchor.parentElement.appendChild(btn);
-        }
-      }
-      setInterval(injectCourtBtn, 1800);
-
-      function bindCourt() {
-        if (typeof socket === 'undefined' || window._courtBound) return;
-        window._courtBound = true;
-
-        socket.on('courtSync', (d) => {
-          if (d._serverId && d._serverId !== window.selectedServerId) return;
-          document.getElementById('courtBar').style.display = 'flex';
-          document.getElementById('courtTimer').textContent = (d.phase === 'debate' ? '🗣️ ' : '🗳️ ') + d.timeLeft + 's';
-          document.getElementById('courtMatchup').innerHTML = '😈 <span style="color:#f87171;">' + d.accusedName + '</span> vs 🕵️ <span style="color:#38bdf8;">' + d.prosecutorName + '</span> | 👨‍⚖️ ' + d.judgeName;
-          document.getElementById('courtCharge').textContent = '📜 CHARGE: ' + d.charge;
-
-          const box = document.getElementById('courtControls');
-          box.innerHTML = '';
-
-          if (d.myRole === 'JUDGE') {
-            if (d.phase === 'debate') {
-              [
-                { act: 'gavel', label: '🔨 ORDER! (+10s)', bg: '#b45309' },
-                { act: 'objection', label: '🚨 OBJECTION! (-30🪙)', bg: '#dc2626' },
-                { act: 'voteNow', label: '⚖️ Open Jury Vote', bg: '#15803d' }
-              ].forEach(c => {
-                const b = document.createElement('button');
-                b.style.cssText = 'background:' + c.bg + ';border:1px solid #fff;color:#fff;padding:5px 8px;border-radius:8px;font-weight:900;font-size:10px;cursor:pointer;';
-                b.textContent = c.label;
-                b.onclick = () => socket.emit('judgeAction', c.act);
-                box.appendChild(b);
-              });
-            } else {
-              box.innerHTML = '<span style="font-size:11px;color:#fde047;font-weight:bold;">👨‍⚖️ Jury is voting (' + d.voteCount + ' votes cast)...</span>';
-            }
-          } else if (d.phase === 'debate') {
-            if (d.myRole === 'ACCUSED') {
-              box.innerHTML = '<span style="font-size:11px;color:#fca5a5;font-weight:bold;">😈 DEFEND YOURSELF IN CHAT NOW! Prove you are innocent!</span>';
-            } else if (d.myRole === 'PROSECUTOR') {
-              box.innerHTML = '<span style="font-size:11px;color:#7dd3fc;font-weight:bold;">🕵️ ROAST & EXPOSE THEM IN CHAT! Convince the Jury!</span>';
-            } else {
-              box.innerHTML = '<span style="font-size:11px;color:#cbd5e1;">👥 You are the JURY! Listen to both sides in chat before voting!</span>';
-            }
-          } else {
-            if (d.myRole === 'ACCUSED' || d.myRole === 'PROSECUTOR') {
-              box.innerHTML = '<span style="font-size:11px;color:#fde047;font-weight:bold;">⏳ Jury is deciding your fate...</span>';
-            } else if (d.voted) {
-              box.innerHTML = '<span style="font-size:11px;color:#4ade80;font-weight:bold;">✅ Verdict cast! Waiting for final count...</span>';
-            } else {
-              const bInn = document.createElement('button');
-              bInn.style.cssText = 'background:#16a34a;border:1.5px solid #fff;color:#fff;padding:6px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;';
-              bInn.textContent = '😇 INNOCENT';
-              bInn.onclick = () => socket.emit('courtVote', 'INNOCENT');
-
-              const bGui = document.createElement('button');
-              bGui.style.cssText = 'background:#dc2626;border:1.5px solid #fff;color:#fff;padding:6px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;';
-              bGui.textContent = '😈 GUILTY';
-              bGui.onclick = () => socket.emit('courtVote', 'GUILTY');
-
-              box.appendChild(bInn);
-              box.appendChild(bGui);
-            }
-          }
-        });
-
-        socket.on('courtEnd', (d) => {
-          if (d._serverId && d._serverId !== window.selectedServerId) return;
-          document.getElementById('courtBar').style.display = 'none';
-        });
-      }
-      setInterval(bindCourt, 1200);
-    })();
-    </script>`;
-
-    
-    // === ⚖️ #35 COURTROOM CHAOS — PART 2/2 (ENGINE & SOCKET EVENTS) ===
-    function broadcastCourt(srvId) {
-        const st = courtByServer.get(srvId);
-        if (!st) return;
-        st.players.forEach(p => {
-            let myRole = 'JURY';
-            if (p.id === st.judge.id) myRole = 'JUDGE';
-            else if (p.id === st.accused.id) myRole = 'ACCUSED';
-            else if (p.id === st.prosecutor.id) myRole = 'PROSECUTOR';
-
-            io.to(p.id).emit('courtSync', {
-                phase: st.phase,
-                timeLeft: st.timeLeft,
-                charge: st.charge,
-                judgeName: st.judge.username,
-                accusedName: st.accused.username,
-                prosecutorName: st.prosecutor.username,
-                myRole,
-                voted: st.votes.has(p.id),
-                voteCount: st.votes.size,
-                _serverId: srvId
-            });
-        });
-    }
-
-    function finishCourt(srvId) {
-        const st = courtByServer.get(srvId);
-        if (!st) return;
-        clearInterval(st.interval);
-        courtByServer.delete(srvId);
-        io.to(srvId).emit('courtEnd', { _serverId: srvId });
-
-        let guilty = 0, innocent = 0;
-        for (const v of st.votes.values()) {
-            if (v === 'GUILTY') guilty++;
-            else innocent++;
-        }
-
-        const isGuilty = guilty > innocent;
-        const winner = isGuilty ? st.prosecutor.username : st.accused.username;
-        const newBal = addCoins(winner, 150);
-
-        io.to(srvId).emit('message', {
-            username: "Sammu's Bot",
-            text: `🔨⚖️ **COURT VERDICT IS IN!** (Guilty: **${guilty}** vs Innocent: **${innocent}**)\n` +
-                  (isGuilty
-                      ? `🚨 **GUILTY!!** Prosecutor **${st.prosecutor.username}** destroyed **${st.accused.username}** in court and won **+150🪙** (Total: **${newBal}🪙**)! ⛓️😂`
-                      : `😇 **NOT GUILTY!!** **${st.accused.username}** talked their way out of jail and won **+150🪙** (Total: **${newBal}🪙**)! 🏆🔥`),
-            _serverId: srvId
-        });
-    }
-
-    io.on('connection', (socket) => {
-        socket.on('chatMessage', (payload) => {
-            const txt = (typeof payload === 'object' && payload) ? payload.text : payload;
-            const srvId = socket.activeServerId;
-            return;
-            if (courtByServer.has(srvId)) return;
-
-            const roomPlayers = getFullRoomPlayers(srvId);
-            if (roomPlayers.length < 3) {
-                io.to(srvId).emit('message', {
-                    username: "Sammu's Bot",
-                    text: '⚠️ Need at least **3 players** (Judge, Accused, Prosecutor/Jury) for **⚖️ Courtroom Chaos**!',
-                    _serverId: srvId
-                });
-                return;
-            }
-
-            const arena = getArena(srvId);
-            const judge = roomPlayers.find(p => p.id === arena.hostId || p.isHost) || roomPlayers[0];
-            const others = roomPlayers.filter(p => p.id !== judge.id).sort(() => Math.random() - 0.5);
-            const accused = others[0];
-            const prosecutor = others[1];
-            const charge = COURT_CASES[Math.floor(Math.random() * COURT_CASES.length)];
-
-            const st = {
-                players: roomPlayers,
-                judge,
-                accused,
-                prosecutor,
-                charge,
-                phase: 'debate',
-                timeLeft: 30,
-                votes: new Map(),
-                interval: null
-            };
-            courtByServer.set(srvId, st);
-
-            st.interval = setInterval(() => {
-                const c = courtByServer.get(srvId);
-                if (!c) return;
-                c.timeLeft--;
-                if (c.timeLeft <= 0) {
-                    if (c.phase === 'debate') {
-                        c.phase = 'vote';
-                        c.timeLeft = 15;
-                        io.to(srvId).emit('message', {
-                            username: "Sammu's Bot",
-                            text: '🗳️ **DEBATE OVER! JURY VOTING OPEN!** Tap **😇 INNOCENT** or **😈 GUILTY** in the top bar!',
-                            _serverId: srvId
-                        });
-                        broadcastCourt(srvId);
-                    } else {
-                        finishCourt(srvId);
-                    }
-                } else {
-                    broadcastCourt(srvId);
-                }
-            }, 1000);
-
-            io.to(srvId).emit('message', {
-                username: "Sammu's Bot",
-                text: `⚖️🔨 **COURT IS IN SESSION!**\n👨‍⚖️ **Judge:** **${judge.username}**\n😈 **Accused:** **${accused.username}** (Charged with *${charge}*)\n🕵️ **Prosecutor:** **${prosecutor.username}**\n🗣️ Argue in chat for 30s—everyone else is the Jury!`,
-                _serverId: srvId
-            });
-            broadcastCourt(srvId);
-        });
-
-        socket.on('judgeAction', (act) => {
-            const srvId = socket.activeServerId;
-            const st = srvId ? courtByServer.get(srvId) : null;
-            if (!st || socket.id !== st.judge.id) return;
-
-            if (act === 'gavel') {
-                st.timeLeft += 10;
-                io.to(srvId).emit('message', { username: "👨‍⚖️ Judge " + st.judge.username, text: '🔨 **ORDER IN THE COURT!** Judge added **+10 seconds** to the debate!', _serverId: srvId });
-                broadcastCourt(srvId);
-            } else if (act === 'objection') {
-                const target = Math.random() < 0.5 ? st.accused : st.prosecutor;
-                addCoins(target.username, -30);
-                io.to(srvId).emit('message', { username: "👨‍⚖️ Judge " + st.judge.username, text: `🚨 **OBJECTION SUSTAINED!** **${target.username}** was fined **-30🪙** for Contempt of Court! 😂`, _serverId: srvId });
-            } else if (act === 'voteNow' && st.phase === 'debate') {
-                st.phase = 'vote';
-                st.timeLeft = 15;
-                io.to(srvId).emit('message', { username: "👨‍⚖️ Judge " + st.judge.username, text: '⚖️ **SILENCE!** Judge closed the debate early—**JURY VOTE NOW!**', _serverId: srvId });
-                broadcastCourt(srvId);
-            }
-        });
-
-        socket.on('courtVote', (choice) => {
-            const srvId = socket.activeServerId;
-            const st = srvId ? courtByServer.get(srvId) : null;
-            if (!st || st.phase !== 'vote') return;
-            if (socket.id === st.accused.id || socket.id === st.prosecutor.id) return;
-            if (st.votes.has(socket.id)) return;
-
-            st.votes.set(socket.id, choice === 'GUILTY' ? 'GUILTY' : 'INNOCENT');
-            const eligibleVoters = st.players.filter(p => p.id !== st.accused.id && p.id !== st.prosecutor.id).length;
-            if (st.votes.size >= eligibleVoters) {
-                finishCourt(srvId);
-            } else {
-                broadcastCourt(srvId);
-            }
-        });
-    });
-                
-
-                
-           // ============================================================================
+    // ============================================================================
     // 🃏 ROYAL LOUNGE BACKEND — PIECE 1/3 (10-PLAYER UNO + SMART BOTS)
     // ============================================================================
     const unoByServer = new Map();
@@ -3550,50 +3105,14 @@ module.exports = function initMultiServers(app, io) {
      // ============================================================================
     // 🎲 ROYAL LOUNGE BACKEND — PIECE 2/3 (CHESS, CARROM, 6P LUDO, 6P SNAKES)
     // ============================================================================
-    // [Chess Wiped]
-    const loungeCarromByServer = new Map();
-    const loungeLudoByServer   = new Map();
     const loungeSnakesByServer = new Map();
-
     const LADDERS = { 4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92 };
     const SNAKES  = { 27: 5, 40: 3, 43: 18, 54: 31, 66: 45, 76: 58, 89: 53, 99: 41 };
 
-    function initChessBoard() {
-        return [
-            ['r','n','b','q','k','b','n','r'],
-            ['p','p','p','p','p','p','p','p'],
-            ['','','','','','','',''],['','','','','','','',''],
-            ['','','','','','','',''],['','','','','','','',''],
-            ['P','P','P','P','P','P','P','P'],
-            ['R','N','B','Q','K','B','N','R']
-        ];
-    }
-
-    function isValidChessMove(board, r1, c1, r2, c2, turnColor) {
-        if (r1 === r2 && c1 === c2) return false;
-        const p = board[r1]?.[c1], target = board[r2]?.[c2];
-        if (!p) return false;
-        const isWhite = p === p.toUpperCase();
-        if ((turnColor === 'w') !== isWhite) return false;
-        if (target && (target === target.toUpperCase()) === isWhite) return false;
-        const dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc), type = p.toLowerCase();
-        const clear = () => {
-            const sr = Math.sign(dr), sc = Math.sign(dc);
-            let r = r1 + sr, c = c1 + sc;
-            while (r !== r2 || c !== c2) { if (board[r][c] !== '') return false; r += sr; c += sc; }
-            return true;
-        };
-        if (type === 'p') {
-            const dir = isWhite ? -1 : 1, start = isWhite ? 6 : 1;
-            if (dc === 0 && target === '' && (dr === dir || (r1 === start && dr === 2 * dir && board[r1 + dir][c1] === ''))) return true;
-            return adc === 1 && dr === dir && target !== '';
-        }
-        if (type === 'r') return (dr === 0 || dc === 0) && clear();
-        if (type === 'b') return adr === adc && clear();
-        if (type === 'q') return (dr === 0 || dc === 0 || adr === adc) && clear();
-        if (type === 'n') return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
-        if (type === 'k') return adr <= 1 && adc <= 1;
-        return false;
+    function getFullRoomPlayers(srvId) {
+        if (!srvId) return [];
+        syncArenaPlayers(srvId);
+        return getArena(srvId).players || [];
     }
      // ============================================================================
     // 👑 ROYAL LOUNGE BACKEND — PIECE 3A/3 (UNO LISTENERS)
@@ -4072,6 +3591,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
     });
 };
 
+    const launchServerWordImposter = () => {};
     initSammuverseVoice(app, io, { getCoins, launchServerWordImposter, triggerServerAnimeQuiz });
 
     const SAMMUVERSE_UI = `

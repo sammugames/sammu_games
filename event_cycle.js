@@ -6,12 +6,10 @@ const path = require('path');
 const fs = require('fs');
 try {
   const extra = JSON.parse(fs.readFileSync('offline_extra_banks.json', 'utf8'));
-  if (Array.isArray(extra.words)) extra.words.forEach(w => { if (!IMPOSTER_WORDS.includes(w)) IMPOSTER_WORDS.push(w); });
-  if (Array.isArray(extra.minis)) extra.minis.forEach(m => MINI_GAMES_50.push(m));
+  
+  
 } catch (e) {}
-if (Array.isArray(global.AI_IMPOSTER_BANK)) {
-  global.AI_IMPOSTER_BANK.forEach(w => { if (!IMPOSTER_WORDS.includes(w)) IMPOSTER_WORDS.push(w); });
-}
+
 
 const _USED_FILE = path.join(__dirname, 'used_words_state.json');
 let _usedState = {};
@@ -40,7 +38,7 @@ function initEventCycle(app, io) {
         try { fs.writeFileSync(SCORE_FILE, JSON.stringify(allTimeScores, null, 2)); } catch (e) {}
     }
 
-    const EMOJIS = ['🐉','⚡','👑','🔥','💎','🥷','🎯','🦁','🛸','🍀','🎃','🦊','🚀','⚔️','🌊','❄️','🍕','🎮','🏆','👻'];
+    const EMOJIS = Array.from('🐉🔥💎🥷🎯🦁🛸🍀🎃🦊🚀🌊🍕🎮🏆👻🐯🐼🐨🐸🐵🦄🐝🦋🐢🐙🦈🐬🐳🐊🦖🦕🍎🍉🍓🍒🍑🥭🍍🥥🥑🍔🍟🌭🍿🍩🍪🎂⚽🏀🏈⚾🎾🏐🎱🏓🏸🥊🥋🛹🎸🎹🎺🎻🚗🚕🚓🚑🚒🚜🏍🚲🚁🚂🚢🗽🗼🏰🌋🌙🌟🌈⛄🌵🌴🍄🌹🌻🍁🔔💡🔦🔋🧲💣🔪🛡🏹🔮🎲🧩🧸🎭🎨🎬🎤🎧📱💻🤖👽💀🤡👹👺🤠🥳🥶🥵🤯😱😈👑💍💰🎁');
     const IMPOSTER_WORDS = ['PIZZA', 'MINECRAFT', 'CRICKET', 'NARUTO', 'IPHONE', 'GHOST', 'DIAMOND', 'BIRYANI', 'ZOMBIE', 'PIANO', 'ASTRONAUT', 'SHARK', 'CHOCOLATE', 'VAMPIRE', 'SUPERHERO', 'VOLCANO', 'DRAGON', 'SUBMARINE', 'HOSPITAL', 'YOUTUBE', 'SAMOSA', 'MANGO', 'BURGER', 'GOKU', 'LUFFY', 'BATMAN', 'TITANIC', 'TAJ MAHAL', 'DUBAI', 'ELEPHANT', 'TIGER', 'PENGUIN', 'GUITAR', 'HELICOPTER', 'PANI PURI', 'JALEBI', 'MOMOS', 'MAGGI', 'CHAI', 'LASSI', 'PANEER', 'DOSA', 'IDLI', 'GULAB JAMUN', 'RASGULLA', 'KULFI', 'ICE CREAM', 'COFFEE', 'POPCORN', 'SANDWICH', 'NOODLES', 'SUSHI', 'TACO', 'DONUT', 'WATERMELON', 'PINEAPPLE', 'STRAWBERRY', 'BANANA', 'COCONUT', 'AVOCADO', 'SPIDERMAN', 'IRON MAN', 'THOR', 'HULK', 'JOKER', 'SUPERMAN', 'DEADPOOL', 'THANOS', 'HARRY POTTER', 'DORAEMON', 'SHINCHAN', 'POKEMON', 'PIKACHU', 'CHARIZARD', 'ITACHI', 'SASUKE', 'KAKASHI', 'GOJO', 'SUKUNA', 'ZORO', 'TANJIRO', 'NEZUKO', 'EREN', 'LEVI', 'SAITAMA', 'DEATH NOTE', 'SOLO LEVELING', 'DEMON SLAYER', 'ONE PIECE', 'AVENGERS', 'FREE FIRE', 'PUBG', 'BGMI', 'GTA V', 'ROBLOX', 'VALORANT', 'FORTNITE', 'CHESS', 'LUDO', 'CARROM', 'FOOTBALL', 'BASKETBALL', 'BADMINTON', 'TENNIS', 'KABADDI', 'OLYMPICS', 'WORLD CUP', 'VIRAT KOHLI', 'MS DHONI', 'ROHIT SHARMA', 'MESSI', 'RONALDO', 'INSTAGRAM', 'WHATSAPP', 'SNAPCHAT', 'DISCORD', 'NETFLIX', 'SPOTIFY', 'GOOGLE', 'CHATGPT', 'PLAYSTATION', 'XBOX', 'LAPTOP', 'HEADPHONES', 'SMARTWATCH', 'DRONE', 'CAMERA', 'TELESCOPE', 'MICROSCOPE', 'ROBOT', 'ROCKET', 'SATELLITE', 'BLACK HOLE', 'MOON', 'SUN', 'MARS', 'SATURN', 'RAINBOW', 'LIGHTNING', 'TORNADO', 'EARTHQUAKE', 'TSUNAMI', 'WATERFALL', 'DESERT', 'JUNGLE', 'ISLAND', 'GLACIER', 'CAVE', 'PYRAMID', 'EIFFEL TOWER', 'STATUE OF LIBERTY', 'GREAT WALL', 'BURJ KHALIFA', 'MUMBAI', 'DELHI', 'TOKYO', 'PARIS', 'LONDON', 'NEW YORK', 'SPACE STATION', 'LION', 'CHEETAH', 'GORILLA', 'PANDA', 'KOALA', 'KANGAROO', 'DOLPHIN', 'WHALE', 'OCTOPUS', 'CROCODILE', 'DINOSAUR', 'T-REX', 'UNICORN', 'PHOENIX', 'WEREWOLF', 'NINJA', 'SAMURAI', 'PIRATE', 'COWBOY', 'DETECTIVE', 'SCIENTIST', 'DOCTOR', 'PILOT', 'CHEF', 'MAGICIAN', 'CLOWN', 'KING', 'QUEEN', 'PRINCE', 'PHARAOH', 'CASTLE', 'PRISON', 'SCHOOL', 'LIBRARY', 'MUSEUM', 'STADIUM', 'AIRPORT', 'RAILWAY STATION', 'CINEMA', 'AMUSEMENT PARK', 'ROLLER COASTER', 'FERRIS WHEEL', 'CIRCUS', 'CARNIVAL', 'WEDDING', 'BIRTHDAY', 'DIWALI', 'HOLI', 'HALLOWEEN', 'CHRISTMAS', 'TREASURE', 'CROWN', 'SWORD', 'SHIELD', 'LASER', 'TIME MACHINE', 'INVISIBILITY', 'TELEPORTATION', 'GRAVITY', 'MAGNET', 'BATTERY', 'MIRROR', 'COMPASS', 'HOURGLASS', 'PARACHUTE', 'HOT AIR BALLOON', 'MONSTER TRUCK', 'SPORTS CAR', 'BULLET TRAIN', 'CRUISE SHIP', 'SKATEBOARD', 'SURFBOARD', 'BICYCLE', 'MOTORCYCLE', 'AMBULANCE', 'FIRE TRUCK', 'POLICE CAR', 'TRACTOR', 'BULLDOZER', 'EXCAVATOR', 'BACKPACK', 'SUNGLASSES', 'UMBRELLA', 'PERFUME', 'WALLET', 'PASSPORT', 'TROPHY', 'MEDAL', 'DIAMOND RING', 'GOLD COIN'];
     const DRAW_PROMPTS = [
         "🐉 Fire Breathing Dragon", "🍕 Flying Pepperoni Pizza", "👽 Alien Eating Samosa",
@@ -54,7 +52,7 @@ function initEventCycle(app, io) {
     app.use((req, res, next) => {
         const _s = res.send;
         res.send = function(b) {
-            if (typeof b === 'string' && b.includes('<script>(function(){const t=setInterval(()=>{if(typeof socket==="undefined"||window._unscrambleUiFixed)return;window._unscrambleUiFixed=true;clearInterval(t);socket.on("ecHudState",(d)=>{if(!d||d.phase!=="unscramble")return;if(d._serverId&&window.selectedServerId&&d._serverId!==window.selectedServerId)return;const titleEl=Array.from(document.querySelectorAll("div,span")).find(el=>el.children.length===0&&/5-EMOJI BLITZ|WORD UNSCRAMBLE|CURRENT SEQUENCE/i.test(el.textContent||""));if(titleEl){titleEl.textContent="🔤 WORD UNSCRAMBLE BLITZ";const box=titleEl.nextElementSibling;if(box){box.style.display="block";box.textContent=d.conqueror?("🏆 Solved by "+d.conqueror+"!"):(d.seq||"⏳ Loading...");}}});},400);})();</script></body>')) {
+            if (typeof b === 'string' && b.includes('<script>(function(){const t=setInterval(()=>{if(typeof socket==="undefined"||window._unscrambleUiFixed)return;window._unscrambleUiFixed=true;clearInterval(t);socket.on("ecHudState",(d)=>{if(!d||(d.phase!=="unscramble"&&d.phase!=="emoji"))return;if(d._serverId&&window.selectedServerId&&d._serverId!==window.selectedServerId)return;const titleEl=Array.from(document.querySelectorAll("div,span")).find(el=>el.children.length===0&&/5-EMOJI BLITZ|WORD UNSCRAMBLE|CURRENT SEQUENCE/i.test(el.textContent||""));if(titleEl){titleEl.textContent=d.phase==="emoji"?"⚡ 5-EMOJI BLITZ":"🔤 WORD UNSCRAMBLE";const box=titleEl.nextElementSibling;if(box){box.style.display="block";box.textContent=d.conqueror?("🏆 Solved by "+d.conqueror+"!"):(d.seq||"⏳ Loading...");}}});},400);})();</script></body>')) {
                 b = b.replace('</body>', '<style>#ecDrawModal,[id*="ecDraw"]{position:fixed!important;top:65px!important;right:10px!important;left:auto!important;bottom:auto!important;inset:auto!important;width:245px!important;max-height:55vh!important;overflow-y:auto!important;background:rgba(15,23,42,0.95)!important;border-radius:16px!important;pointer-events:auto!important;z-index:99990!important;}</style></body>');
             }
             return _s.call(this, b);
@@ -124,7 +122,7 @@ function initEventCycle(app, io) {
             const cur = cycles.get(srvId);
             if (!cur || !cur.active || cur.phase !== 'emoji') return;
             cur.lastConqueror = '';
-            cur.emojiAns = [...EMOJIS].sort(() => Math.random() - 0.5).slice(0, 5).join('');
+            cur.emojiAns = Array.from({length:5}, () => drawNoRepeat('em_' + srvId, EMOJIS)).join('');
             cur.subText = 'Type these 5 emojis in chat (+1 pt)';
             syncHud(srvId);
         };
@@ -269,7 +267,7 @@ function initEventCycle(app, io) {
             if (players.length >= 2) {
                 const pick = players[Math.floor(Math.random() * players.length)];
                 const s = io.sockets.sockets.get(pick.id);
-                const cmds = ['!royale', '!mafia', '!cricket', '!dragon', '!russian', '!colorflash', '!viperbox'];
+                const cmds = ['!royale', '!mafia', '!vault'];
                 if (s) s.onevent({ type: 2, nsp: '/', data: ['chatMessage', cmds[Math.floor(Math.random() * cmds.length)]] });
             }
             cur.subTimer = setTimeout(triggerRandomMiniGame, 35000);
@@ -352,7 +350,7 @@ function initEventCycle(app, io) {
             const clean = raw.trim(), sender = socket.username || 'Player';
             const st = cycles.get(srvId);
 
-            if (st && st.active && st.phase === 'emoji' && st.emojiAns && clean.replace(/\s+/g, '') === st.emojiAns) {
+            if (st && st.active && st.phase === 'emoji' && st.emojiAns && clean.replace(/[\s\uFE0F]/g, '') === st.emojiAns.replace(/[\s\uFE0F]/g, '')) {
                 st.emojiAns = '';
                 st.lastConqueror = sender;
                 if (st.subTimer) clearTimeout(st.subTimer);
