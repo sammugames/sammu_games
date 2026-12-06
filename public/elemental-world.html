@@ -46,6 +46,51 @@
   .item-card.owned{border-color:#22c55e}
   #toastMsg{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:60;background:#0f172a;border:1.5px solid #facc15;color:#fde047;padding:5px 14px;border-radius:999px;font-size:11.5px;font-weight:800;display:none}
 </style>
+
+<style id="classyRpgUi">
+  .hud-box {
+    background: linear-gradient(145deg, rgba(10, 15, 34, 0.88), rgba(20, 28, 58, 0.82)) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    backdrop-filter: blur(12px) !important;
+    border-radius: 16px !important;
+  }
+  .bar-bg {
+    height: 9px !important;
+    background: rgba(15, 23, 42, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6) !important;
+  }
+  #hpBar { background: linear-gradient(90deg, #16a34a, #4ade80) !important; box-shadow: 0 0 10px rgba(74, 222, 128, 0.5) !important; }
+  #xpBar { background: linear-gradient(90deg, #7c3aed, #e879f9) !important; box-shadow: 0 0 10px rgba(232, 121, 249, 0.5) !important; }
+  .btn-pill {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95)) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.6) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+    backdrop-filter: blur(8px) !important;
+    letter-spacing: 0.3px !important;
+    transition: transform 0.12s ease, box-shadow 0.15s ease !important;
+  }
+  .btn-pill:hover { box-shadow: 0 0 14px rgba(56, 189, 248, 0.55) !important; }
+  .sk-btn {
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.25), rgba(15, 23, 42, 0.92)) !important;
+    border: 2px solid rgba(255, 255, 255, 0.75) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), inset 0 2px 6px rgba(255, 255, 255, 0.25) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+  .modal-card {
+    background: linear-gradient(160deg, rgba(12, 18, 38, 0.96), rgba(24, 20, 56, 0.96)) !important;
+    border: 2px solid #38bdf8 !important;
+    box-shadow: 0 0 45px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+    border-radius: 22px !important;
+  }
+  #chatFeed {
+    background: rgba(8, 12, 26, 0.78) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+</style>
+
 </head>
 <body>
 <div id="portraitWarn">
@@ -73,9 +118,13 @@
 </div>
 
 <div class="top-btns">
+    <button class="btn-pill" style="border-color:#a855f7" onclick="tpToDungeon()">🏰 Dungeon (3P)</button>
+    <button class="btn-pill" style="border-color:#e879f9" onclick="openModal('v2Modal')">⚡ V2 Awaken</button>
+    <button class="btn-pill" id="hudOmegaBtn" style="display:none;background:linear-gradient(90deg,#f59e0b,#eab308);color:#090d16;border-color:#fff" onclick="socket.emit('rpgActivateOmegaStone')">🔮 OMEGA +50%</button>
   <button class="btn-pill" style="border-color:#facc15;color:#fde047" onclick="socket.emit('rpgDailyClaim')">🎁 Daily</button><button class="btn-pill" style="border-color:#c084fc" onclick="socket.emit('rpgGetTop');openModal('topModal')">🏆 Top</button><button class="btn-pill" onclick="openModal('shopModal')">🦸 Avatars</button>
   <button class="btn-pill" onclick="openModal('gangModal')">🏴 Gang (4)</button>
   <button class="btn-pill" onclick="openModal('elModal')">✨ Element</button>
+    <button class="btn-pill" onclick="renamePlayer()">✏️ Name</button>
   <button class="btn-pill" style="border-color:#ef4444" onclick="location.href='/'">🏠 Lobby</button>
 </div>
 
@@ -151,7 +200,10 @@ const AVATAR_STYLES = {
   antim:    { tier:'host', hair:'#0f172a', hairHi:'#475569', armor:'#1d4ed8', armor2:'#0f172a', trim:'#facc15', skin:'#e8b692', skinSh:'#b27850', eye:'#38bdf8', cap:true, weapon:'pokeballs', aura:'#facc15' },
   sarah:    { tier:'host', hair:'#e2e8f0', hairHi:'#ffffff', armor:'#881337', armor2:'#1f0710', trim:'#fda4af', skin:'#f7d7c4', skinSh:'#c79b82', eye:'#f43f5e', valkyrieWings:true, tiara:true, cape:'#4c0519', weapon:'rapier', aura:'#f43f5e' },
   shubhi:   { tier:'host', hair:'#311042', hairHi:'#c084fc', armor:'#4c1d95', armor2:'#1e1b4b', trim:'#fde047', skin:'#f5d4c0', skinSh:'#c4977e', eye:'#c084fc', gown:true, moonHalo:true, tiara:true, weapon:'lotus', aura:'#c084fc' },
-  samaksh:  { tier:'god',  hair:'#050814', hairHi:'#1e3a8a', armor:'#0369a1', armor2:'#0c4a6e', trim:'#facc15', skin:'#38bdf8', skinSh:'#0284c7', eye:'#fef08a', cape:'#d97706', mukut:true, fourArms:true, weapon:'vishnu', aura:'#facc15' }
+  samaksh:  { tier:'god',  hair:'#050814', hairHi:'#1e3a8a', armor:'#0369a1', armor2:'#0c4a6e', trim:'#facc15', skin:'#38bdf8', skinSh:'#0284c7', eye:'#fef08a', cape:'#d97706', mukut:true, fourArms:true, weapon:'vishnu', aura:'#facc15' },
+  zoro:     { tier:'host', hair:'#16a34a', hairHi:'#4ade80', armor:'#064e3b', armor2:'#022c22', trim:'#ef4444', skin:'#f5d0b5', skinSh:'#c69270', eye:'#4ade80', scar:true, bandana:true, threeSwords:true, weapon:'santoryu', aura:'#22c55e' },
+  cb:       { tier:'host', hair:'#0f172a', hairHi:'#38bdf8', armor:'#1e293b', armor2:'#090d16', trim:'#38bdf8', skin:'#e2e8f0', skinSh:'#94a3b8', eye:'#38bdf8', cyberVisor:true, cyberWings:true, weapon:'plasmaBlades', aura:'#38bdf8' },
+  luffy:    { tier:'host', hair:'#ffffff', hairHi:'#fef08a', armor:'#dc2626', armor2:'#991b1b', trim:'#facc15', skin:'#f5d0b5', skinSh:'#c69270', eye:'#ef4444', strawHat:true, nikaCloud:true, weapon:'nikaFists', aura:'#fde047' }
 };
 
 function drawCharacter25D(c, x, y, avId, elColor, t, moving, swing) {
@@ -191,6 +243,138 @@ function drawCharacter25D(c, x, y, avId, elColor, t, moving, swing) {
     c.beginPath(); c.arc(0, 0, 23, -Math.PI * 0.85, Math.PI * 0.15); c.stroke();
     c.shadowBlur = 0; c.restore();
   }
+  if (st.nikaCloud) {
+    c.save(); c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 5; c.shadowColor = '#fde047'; c.shadowBlur = 10;
+    c.beginPath(); c.arc(0, 2 + bob, 22, Math.PI * 0.95, Math.PI * 2.05); c.stroke();
+    c.fillStyle = '#ffffff';
+    [[-21, 4], [-13, -12], [0, -17], [13, -12], [21, 4]].forEach(([cx, cy]) => {
+      c.beginPath(); c.arc(cx, cy + bob * 0.7, 5.5, 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+  }
+  if (st.cyberWings) {
+    [-1, 1].forEach(d => {
+      c.save(); c.strokeStyle = '#38bdf8'; c.fillStyle = 'rgba(56,189,248,0.28)'; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(d * 8, -2 + bob); c.lineTo(d * 34, -18 + bob); c.lineTo(d * 28, 4 + bob); c.lineTo(d * 10, 6 + bob); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    });
+  }
+  if (st.threeSwords) {
+    c.save(); c.strokeStyle = '#e2e8f0'; c.lineWidth = 2.4; c.shadowColor = '#22c55e'; c.shadowBlur = 8;
+    // Mouth blade (Wado Ichimonji)
+    c.beginPath(); c.moveTo(-26, -3 + bob); c.lineTo(28, -5 + bob); c.stroke();
+    // Dual hip/hand blades
+    c.beginPath(); c.moveTo(-18, 12 + bob); c.lineTo(-34, -14 + bob + swing * 12); c.stroke();
+    c.beginPath(); c.moveTo(18, 12 + bob); c.lineTo(34, -14 + bob - swing * 12); c.stroke();
+    c.restore();
+  }
+
+  if (window.applyPseudo3DShader) window.applyPseudo3DShader(c, st, bob, swing, typeof aimAngle !== 'undefined' ? aimAngle : 0);
+  if (window.drawReworkedTrio) window.drawReworkedTrio(c, st, bob, swing);
+  // === 🌐 FULL HOLOGRAM PROJECTION EFFECT FOR ALL AVATARS ===
+  const holoT = Date.now() / 1000;
+  const isVishnu = (st.weapon === 'vishnu' || st.fourArms);
+  const holoCol = isVishnu ? '#facc15' : (st.aura || '#38bdf8');
+
+  // Hologram Projector Base Disc + Vertical Light Beams
+  c.save();
+  const baseGrad = c.createRadialGradient(0, 22, 2, 0, 22, 26);
+  baseGrad.addColorStop(0, isVishnu ? 'rgba(250,204,21,0.55)' : 'rgba(56,189,248,0.45)');
+  baseGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = baseGrad;
+  c.beginPath(); c.ellipse(0, 22, 26, 9, 0, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = holoCol; c.lineWidth = 1.4;
+  c.beginPath(); c.ellipse(0, 22, 22 + Math.sin(holoT * 5) * 2, 7.5, 0, 0, Math.PI * 2); c.stroke();
+
+  // Subtle Holographic Scanlines & Shimmer
+  c.globalAlpha = 0.22;
+  c.fillStyle = holoCol;
+  for (let sy = -28; sy <= 20; sy += 4) {
+    c.fillRect(-18, sy + ((holoT * 18) % 4), 36, 1.1);
+  }
+  c.restore();
+
+  // === 🔱 ULTRA-DETAILED MAHAVISHNU (SAMAKSH) GOD-TIER MODEL ===
+  if (isVishnu) {
+    c.save();
+    // 1. Rotating Golden Prabhamandal (Divine Sun-Wheel Halo behind head)
+    c.save();
+    c.translate(0, -10 + bob);
+    c.rotate(holoT * 0.9);
+    c.strokeStyle = '#fde047'; c.lineWidth = 2; c.shadowColor = '#f59e0b'; c.shadowBlur = 14;
+    c.beginPath(); c.arc(0, 0, 27, 0, Math.PI * 2); c.stroke();
+    for (let r = 0; r < 12; r++) {
+      const a = (r / 12) * Math.PI * 2;
+      c.beginPath();
+      c.moveTo(Math.cos(a) * 24, Math.sin(a) * 24);
+      c.lineTo(Math.cos(a) * 32, Math.sin(a) * 32);
+      c.stroke();
+    }
+    c.restore();
+
+    // 2. 3-Tier Golden Ratna-Mukut (Crown) + Ruby + Peacock Feather (Mor Pankh)
+    c.fillStyle = '#facc15'; c.strokeStyle = '#b45309'; c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(-10, -20 + bob); c.lineTo(-7, -33 + bob); c.lineTo(-3, -29 + bob);
+    c.lineTo(0, -39 + bob); c.lineTo(3, -29 + bob); c.lineTo(7, -33 + bob);
+    c.lineTo(10, -20 + bob); c.closePath(); c.fill(); c.stroke();
+    // Center Ruby Gem
+    c.fillStyle = '#ef4444'; c.beginPath(); c.arc(0, -26 + bob, 2.3, 0, Math.PI * 2); c.fill();
+    // Mor Pankh (Peacock Feather) on top
+    c.fillStyle = '#10b981'; c.beginPath(); c.ellipse(5, -42 + bob, 4.5, 6.5, 0.35, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#1d4ed8'; c.beginPath(); c.arc(5, -42 + bob, 2.3, 0, Math.PI * 2); c.fill();
+
+    // 3. Tilak on Forehead + Vaijayanti Golden Garland on Chest
+    c.strokeStyle = '#fef08a'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-2, -16 + bob); c.lineTo(0, -12 + bob); c.lineTo(2, -16 + bob); c.stroke();
+    c.strokeStyle = '#facc15'; c.lineWidth = 2;
+    c.beginPath(); c.arc(0, 4 + bob, 11, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+
+    // 4. Four Divine Arms & Sacred Weapons
+    c.strokeStyle = '#38bdf8'; c.lineWidth = 3.2; c.lineCap = 'round';
+    // Upper-Right Arm -> Spinning Sudarshan Chakra
+    c.beginPath(); c.moveTo(10, -2 + bob); c.lineTo(26, -16 + bob); c.stroke();
+    c.save();
+    c.translate(29, -20 + bob);
+    c.rotate(holoT * 9);
+    c.strokeStyle = '#fde047'; c.fillStyle = '#f97316'; c.lineWidth = 1.8; c.shadowColor = '#facc15'; c.shadowBlur = 12;
+    c.beginPath(); c.arc(0, 0, 8, 0, Math.PI * 2); c.fill(); c.stroke();
+    for (let t = 0; t < 8; t++) {
+      const ta = (t / 8) * Math.PI * 2;
+      c.beginPath(); c.moveTo(Math.cos(ta) * 7, Math.sin(ta) * 7); c.lineTo(Math.cos(ta) * 11, Math.sin(ta) * 11); c.stroke();
+    }
+    c.restore();
+
+    // Upper-Left Arm -> Panchajanya Shankh (Conch Shell)
+    c.beginPath(); c.moveTo(-10, -2 + bob); c.lineTo(-26, -16 + bob); c.stroke();
+    c.fillStyle = '#f8fafc'; c.strokeStyle = '#fde047'; c.lineWidth = 1.4;
+    c.beginPath(); c.ellipse(-28, -19 + bob, 5, 7.5, -0.5, 0, Math.PI * 2); c.fill(); c.stroke();
+
+    // Lower-Right Arm -> Kaumodaki Gada (Golden Mace)
+    c.strokeStyle = '#38bdf8'; c.beginPath(); c.moveTo(11, 4 + bob); c.lineTo(24, 14 + bob); c.stroke();
+    c.strokeStyle = '#facc15'; c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(24, 14 + bob); c.lineTo(24, 24 + bob); c.stroke();
+    c.fillStyle = '#eab308'; c.beginPath(); c.arc(24, 25 + bob, 4.5, 0, Math.PI * 2); c.fill();
+
+    // Lower-Left Arm -> Blooming Pink Lotus (Padma)
+    c.strokeStyle = '#38bdf8'; c.lineWidth = 3.2;
+    c.beginPath(); c.moveTo(-11, 4 + bob); c.lineTo(-24, 14 + bob); c.stroke();
+    c.fillStyle = '#f472b6';
+    [[-27, 13], [-21, 13], [-24, 10]].forEach(([lx, ly]) => {
+      c.beginPath(); c.arc(lx, ly + bob, 3.2, 0, Math.PI * 2); c.fill();
+    });
+
+    // 5. 8 Orbiting Divine Energy Stars
+    for (let s = 0; s < 8; s++) {
+      const sa = holoT * 2.5 + (s * Math.PI / 4);
+      c.fillStyle = s % 2 === 0 ? '#fde047' : '#38bdf8';
+      c.beginPath();
+      c.arc(Math.cos(sa) * 34, Math.sin(sa) * 14 + bob, 2.2, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+
   if (st.fairyWings) {
     [-1, 1].forEach(d => {
       const fl = Math.sin(t * 7) * 4;
@@ -403,7 +587,14 @@ socket.on('rpgChatMsg', (m) => {
 });
 
 function syncProfileUI(prof, stats) {
-  myProf = prof; myStats = stats; localStorage.setItem('sammu_username', prof.username);
+  myProf = prof; myStats = stats;
+  try {
+    if (prof.username) {
+      localStorage.setItem('sammu_username', prof.username);
+      localStorage.setItem('username', prof.username);
+    }
+    if (typeof prof.coins === 'number') localStorage.setItem('sammu_coins', String(prof.coins));
+  } catch (e) {} localStorage.setItem('sammu_username', prof.username);
   const me = worldPlayers.find(p => p.id === socket.id), hp = me ? me.hp : stats.maxHp;
   document.getElementById('hudName').textContent = `${prof.username} • Lv.${prof.level} (${(prof.element||'NONE').toUpperCase()})`;
   document.getElementById('hpBar').style.width = Math.max(0, Math.min(100, (hp / stats.maxHp) * 100)) + '%';
@@ -656,5 +847,683 @@ function draw() {
 }
 draw();
 </script>
+
+<div id="omegaModal" class="modal-ov">
+  <div class="modal-card" style="border-color:#facc15;text-align:center">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="color:#facc15;font-size:15px">🔮 OMEGA SAGE — ANCIENT ARTIFACT</b>
+      <button class="btn-pill" onclick="closeModal('omegaModal')">✕</button>
+    </div>
+    <div style="font-size:46px;margin:10px 0">🔮✨</div>
+    <div style="font-size:13px;font-weight:900;color:#fde047">OMEGA STONE (1-Time Purchase)</div>
+    <div style="font-size:12px;color:#cbd5e1;margin:6px 0">Activate anytime for <b>1 Minute (60s)</b> of <b>+50% ALL STATS</b> (DMG, Max HP, Speed, XP & Coins)!</div>
+    <div id="omegaStatusText" style="font-size:12px;font-weight:900;color:#38bdf8;margin:8px 0">Cost: 10,00,000 Coins</div>
+    <button id="omegaActionBtn" class="btn-pill" style="width:100%;padding:11px;background:linear-gradient(90deg,#f59e0b,#d97706);color:#090d16;font-size:13px" onclick="buyOrUseOmega()">🔮 Buy Omega Stone (10,00,000🪙)</button>
+  </div>
+</div>
+
+<div id="v2Modal" class="modal-ov">
+  <div class="modal-card" style="border-color:#e879f9;text-align:center">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="color:#e879f9;font-size:15px">⚡ V2 AWAKENING TRIAL</b>
+      <button class="btn-pill" onclick="closeModal('v2Modal')">✕</button>
+    </div>
+    <div style="font-size:40px;margin:8px 0">⚡👑🔥</div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px">Ascend to <b>V2 Form</b> for permanent +30% DMG/HP, V2 Aura, and an <b>Animated Cutscene on S4 Ultimate</b>!</div>
+    <div id="v2ReqBox" style="background:#1e293b;border-radius:12px;padding:10px;font-size:12px;text-align:left;margin-bottom:10px">Loading requirements...</div>
+    <button id="v2AwakenBtn" class="btn-pill" style="width:100%;padding:11px;background:linear-gradient(90deg,#c026d3,#7c3aed);font-size:13px" onclick="socket.emit('rpgAwakenV2')">⚡ AWAKEN V2 NOW</button>
+  </div>
+</div>
+
+
+
+<div id="v2CutsceneOv" style="display:none;position:fixed;inset:0;z-index:99990;pointer-events:none;overflow:hidden">
+  <div id="v2CutFlash" style="position:absolute;inset:0;opacity:0.42;transition:opacity 0.25s"></div>
+  <div id="v2CutStrip" style="position:absolute;left:-100%;top:32%;width:100%;height:145px;display:flex;align-items:center;justify-content:center;gap:18px;border-top:3px solid #fff;border-bottom:3px solid #fff;box-shadow:0 0 45px rgba(0,0,0,0.9);transition:left 0.32s cubic-bezier(0.16,1,0.3,1)">
+    <div style="font-size:56px;filter:drop-shadow(0 0 14px #fff)">⚡👑🔥</div>
+    <div style="text-align:left">
+      <div id="v2CutUser" style="font-size:13px;font-weight:900;letter-spacing:2px;color:#fde047">V2 AWAKENED ULTIMATE</div>
+      <div id="v2CutSkill" style="font-size:28px;font-weight:900;color:#fff;text-shadow:0 3px 14px #000">☄️ METEOR</div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function() {
+  // Pre-generate deterministic world props (trees, cacti, ice crystals, magma cracks, void stars) for zero lag
+  const WORLD_PROPS = [];
+  let seed = 1337;
+  function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  const CX = 3200, CY = 3200;
+  for (let i = 0; i < 360; i++) {
+    const ang = rand() * Math.PI * 2;
+    const dist = 420 + rand() * 2650;
+    const x = CX + Math.cos(ang) * dist;
+    const y = CY + Math.sin(ang) * dist;
+    let bType = 'meadow';
+    if (dist > 2500) bType = 'void';
+    else if (dist > 1950) bType = 'magma';
+    else if (dist > 1400) bType = 'tundra';
+    else if (dist > 880) bType = 'desert';
+    WORLD_PROPS.push({ x, y, bType, size: 0.8 + rand() * 0.7, variant: Math.floor(rand() * 3) });
+  }
+
+  window.renderRichBiomes = function(ctx, camX, camY, W, H, mapSize, safeRadius, pvpArena, dungeonZone, liveDungeonCount) {
+    const cx = mapSize / 2 - camX, cy = mapSize / 2 - camY;
+
+    // Outer Cosmic Void Ground
+    ctx.fillStyle = '#070614';
+    ctx.fillRect(0, 0, W, H);
+
+    // Concentric Biome Regions (drawn outside-in so inner rings layer cleanly)
+    const zones = [
+      { r: 3150, c1: '#160d2e', c2: '#0b081c', border: '#a855f7', label: '🌌 ASTRAL VOID REALM (LV.50+)' },
+      { r: 2500, c1: '#2b0f0e', c2: '#1a0808', border: '#f97316', label: '🌋 MAGMA OBSIDIAN WASTES (LV.35+)' },
+      { r: 1950, c1: '#16384d', c2: '#0e2433', border: '#38bdf8', label: '❄️ FROSTBITE TUNDRA (LV.20+)' },
+      { r: 1400, c1: '#5c4322', c2: '#3d2b14', border: '#facc15', label: '🏜️ SCORCHED SUN-DESERT (LV.10+)' },
+      { r: 880,  c1: '#133b24', c2: '#0b2617', border: '#22c55e', label: '🌿 EMERALD MEADOWS (LV.1–10)' }
+    ];
+
+    zones.forEach(z => {
+      const grd = ctx.createRadialGradient(cx, cy, z.r * 0.25, cx, cy, z.r);
+      grd.addColorStop(0, z.c1);
+      grd.addColorStop(1, z.c2);
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(cx, cy, z.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = z.border + '55';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    });
+
+    // Subtle Terrain Tile Grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    const step = 110, sx = -(camX % step), sy = -(camY % step);
+    for (let x = sx; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = sy; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Render Biome Props only inside camera viewport
+    for (let i = 0; i < WORLD_PROPS.length; i++) {
+      const p = WORLD_PROPS[i];
+      const px = p.x - camX, py = p.y - camY;
+      if (px < -60 || px > W + 60 || py < -60 || py > H + 60) continue;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(p.size, p.size);
+      if (p.bType === 'meadow') {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 14, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#5c3a21'; ctx.fillRect(-4, -2, 8, 16);
+        ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(0, -10, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(-4, -14, 12, 0, Math.PI * 2); ctx.fill();
+      } else if (p.bType === 'desert') {
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.roundRect(-5, -18, 10, 30, 5); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(-14, -10, 9, 6, 3); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(5, -6, 9, 6, 3); ctx.fill();
+      } else if (p.bType === 'tundra') {
+        ctx.fillStyle = 'rgba(56,189,248,0.65)';
+        ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(12, 8); ctx.lineTo(-12, 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(4, 8); ctx.lineTo(-4, 8); ctx.closePath(); ctx.fill();
+      } else if (p.bType === 'magma') {
+        ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(-3, 2); ctx.lineTo(14, -8); ctx.stroke();
+        ctx.fillStyle = 'rgba(239,68,68,0.35)'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = p.variant === 0 ? '#e879f9' : '#38bdf8';
+        ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Safe Plaza Sanctuary (Golden Marble + Emerald Ring)
+    const spGrd = ctx.createRadialGradient(cx, cy, 20, cx, cy, safeRadius);
+    spGrd.addColorStop(0, 'rgba(34, 197, 94, 0.28)');
+    spGrd.addColorStop(1, 'rgba(16, 185, 129, 0.08)');
+    ctx.fillStyle = spGrd;
+    ctx.beginPath(); ctx.arc(cx, cy, safeRadius, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#86efac'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🛡️ SAFE SANCTUARY PLAZA (HEAL & OMEGA NPC)', cx, cy - safeRadius + 22);
+
+    // PvP Colosseum Arena
+    const ax = pvpArena.x - camX, ay = pvpArena.y - camY;
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.18)';
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(ax, ay, pvpArena.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fca5a5'; ctx.font = '900 14px sans-serif';
+    ctx.fillText('⚔️ PVP COLOSSEUM ARENA (2.5x COINS) ⚔️', ax, ay - pvpArena.r + 24);
+
+    // 3-Player Hardcore Abyssal Raid Dungeon
+    const dx = dungeonZone.x - camX, dy = dungeonZone.y - camY;
+    ctx.fillStyle = 'rgba(88, 28, 135, 0.28)';
+    ctx.strokeStyle = liveDungeonCount >= 3 ? '#4ade80' : '#c084fc';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(dx, dy, dungeonZone.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = liveDungeonCount >= 3 ? '#4ade80' : '#f0abfc';
+    ctx.font = '900 15px sans-serif';
+    ctx.fillText(`🏰 ABYSSAL RAID DUNGEON (LV.500+) • RAIDERS: ${liveDungeonCount}/3 ${liveDungeonCount >= 3 ? '🔓 UNLOCKED' : '🔒 NEED 3'}`, dx, dy - dungeonZone.r + 28);
+  };
+})();
+</script>
+
+
+<script>
+(function() {
+  window._pvpArenaCfg = { x: 3200, y: 1550, r: 380 };
+  window._dungeonCfg = { x: 5150, y: 3200, r: 580 };
+  window._liveDungeonCount = 0;
+  let screenShake = 0;
+
+  window.tpToPvPArena = function() {
+    if (typeof myX !== 'undefined' && typeof myY !== 'undefined') {
+      myX = window._pvpArenaCfg.x;
+      myY = window._pvpArenaCfg.y + window._pvpArenaCfg.r - 50;
+      if (typeof socket !== 'undefined') socket.emit('rpgMove', { x: myX, y: myY });
+      if (typeof toast === 'function') toast('⚔️ Teleported to PvP Colosseum Arena!');
+    }
+  };
+
+  window.tpToDungeon = function() {
+    if (typeof myX !== 'undefined' && typeof myY !== 'undefined') {
+      myX = window._dungeonCfg.x - window._dungeonCfg.r + 65;
+      myY = window._dungeonCfg.y;
+      if (typeof socket !== 'undefined') socket.emit('rpgMove', { x: myX, y: myY });
+      if (typeof toast === 'function') toast('🏰 Entered Abyssal Raid Dungeon! Need 3 Players!');
+    }
+  };
+
+  window.buyOrUseOmega = function() {
+    if (typeof myProf !== 'undefined' && myProf && myProf.hasOmegaStone) {
+      socket.emit('rpgActivateOmegaStone');
+      closeModal('omegaModal');
+    } else {
+      socket.emit('rpgBuyOmegaStone');
+    }
+  };
+
+  window.postBounty = function() {
+    const t = document.getElementById('bountyTargetInp').value.trim();
+    const a = document.getElementById('bountyAmtInp').value;
+    if (t) {
+      socket.emit('rpgPlaceBounty', { targetName: t, amount: a });
+      document.getElementById('bountyTargetInp').value = '';
+    }
+  };
+
+  function renderBountiesUI(list) {
+    const box = document.getElementById('bountyList');
+    if (!box) return;
+    if (!list || !list.length) {
+      box.innerHTML = 'No active bounties. Place one above or hit a 3x PvP streak!';
+      return;
+    }
+    box.innerHTML = list.map(b =>
+      `<div style="display:flex;justify-content:space-between;background:#1e293b;padding:7px 10px;border-radius:9px;margin-bottom:5px;border:1px solid #f97316">
+        <b>💀 ${b.target}</b><span style="color:#fde047;font-weight:900">Reward: ${b.amount}🪙</span>
+      </div>`
+    ).join('');
+  }
+
+  function refreshOmegaAndV2UI(prof) {
+    if (!prof) return;
+    const hudOm = document.getElementById('hudOmegaBtn');
+    if (hudOm) hudOm.style.display = prof.hasOmegaStone ? 'inline-block' : 'none';
+
+    const omStat = document.getElementById('omegaStatusText');
+    const omBtn = document.getElementById('omegaActionBtn');
+    if (omStat && omBtn) {
+      if (prof.hasOmegaStone) {
+        omStat.textContent = '✅ OWNED! Activate +50% All Stats for 60s';
+        omBtn.textContent = '⚡ ACTIVATE OMEGA BOOST (+50%)';
+      } else {
+        omStat.textContent = `Cost: 10,00,000 Coins (You have: ${prof.coins || 0}🪙)`;
+        omBtn.textContent = '🔮 Buy Omega Stone (10,00,000🪙)';
+      }
+    }
+
+    const v2Box = document.getElementById('v2ReqBox');
+    const v2Btn = document.getElementById('v2AwakenBtn');
+    if (v2Box && v2Btn) {
+      const mOk = (prof.mobKills || 0) >= 50;
+      const lOk = (prof.level || 1) >= 200;
+      v2Box.innerHTML = `<div>${mOk ? '✅' : '❌'} Kill 50 Mobs: <b>${prof.mobKills || 0} / 50</b></div>
+                         <div>${lOk ? '✅' : '❌'} Reach Level 200: <b>Lv.${prof.level || 1} / 200</b></div>`;
+      if (prof.v2Awakened) {
+        v2Btn.textContent = '⚡ V2 AWAKENED (ACTIVE)';
+        v2Btn.disabled = true;
+        v2Btn.style.opacity = '0.7';
+      }
+    }
+  }
+
+  function playV2Cutscene(data) {
+    const ov = document.getElementById('v2CutsceneOv');
+    const strip = document.getElementById('v2CutStrip');
+    const flash = document.getElementById('v2CutFlash');
+    if (!ov || !strip) return;
+    const col = data.color || '#a855f7';
+    flash.style.background = col;
+    strip.style.background = `linear-gradient(90deg, #090d16, ${col}, #090d16)`;
+    document.getElementById('v2CutUser').textContent = `⚡ ${data.username} • V2 AWAKENED ⚡`;
+    document.getElementById('v2CutSkill').textContent = data.skillName || 'V2 ULTIMATE';
+    ov.style.display = 'block';
+    strip.style.left = '-100%';
+    requestAnimationFrame(() => { strip.style.left = '0%'; });
+    screenShake = 24;
+    setTimeout(() => { strip.style.left = '100%'; }, 1150);
+    setTimeout(() => { ov.style.display = 'none'; }, 1450);
+  }
+
+  const waitHooks = setInterval(() => {
+    if (typeof socket === 'undefined' || typeof canvas === 'undefined') return;
+    clearInterval(waitHooks);
+
+    socket.on('rpgInit', (d) => {
+      if (d.pvpArena) window._pvpArenaCfg = d.pvpArena;
+      if (d.dungeonZone) window._dungeonCfg = d.dungeonZone;
+      renderBountiesUI(d.bounties || []);
+      refreshOmegaAndV2UI(d.prof);
+    });
+    socket.on('rpgWorldTick', (d) => {
+      if (typeof d.dungeonCount === 'number') window._liveDungeonCount = d.dungeonCount;
+    });
+    socket.on('rpgProfileSync', ({ prof }) => refreshOmegaAndV2UI(prof));
+    socket.on('rpgBountiesSync', renderBountiesUI);
+    socket.on('rpgV2Cutscene', playV2Cutscene);
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (typeof mapSize === 'undefined' || typeof myX === 'undefined') return;
+      const npcX = mapSize / 2 + 120, npcY = mapSize / 2 - 80;
+      const camX = myX - canvas.width / 2, camY = myY - canvas.height / 2;
+      if (Math.hypot(e.clientX - (npcX - camX), e.clientY - (npcY - camY)) <= 48) {
+        if (typeof myProf !== 'undefined') refreshOmegaAndV2UI(myProf);
+        openModal('omegaModal');
+      }
+    });
+
+    function drawMegaOverlay() {
+      requestAnimationFrame(drawMegaOverlay);
+      if (typeof ctx === 'undefined' || typeof myX === 'undefined' || typeof mapSize === 'undefined') return;
+      const camX = myX - canvas.width / 2, camY = myY - canvas.height / 2;
+      const t = Date.now() / 1000;
+
+      ctx.save();
+      if (screenShake > 0) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+        screenShake *= 0.85;
+        if (screenShake < 0.5) screenShake = 0;
+      }
+
+      // Omega Sage NPC in Safe Plaza
+      const nx = (mapSize / 2 + 120) - camX, ny = (mapSize / 2 - 80) - camY;
+      const pulse = 22 + Math.sin(t * 4) * 4;
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+      ctx.beginPath(); ctx.arc(nx, ny, pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(nx, ny, 20, 0, Math.PI * 2); ctx.stroke();
+      ctx.font = '26px serif'; ctx.textAlign = 'center'; ctx.fillText('🧙‍♂️', nx, ny + 8);
+      ctx.font = '18px serif'; ctx.fillText('🔮', nx + 18, ny - 10 + Math.sin(t * 5) * 3);
+      ctx.fillStyle = '#fde047'; ctx.font = '900 10px sans-serif';
+      ctx.fillText('🔮 OMEGA SAGE (TAP)', nx, ny - 26);
+
+      // V2 Auras, Omega Ring & Bounty Badges
+      if (Array.isArray(worldPlayers)) {
+        worldPlayers.forEach(p => {
+          const px = (p.id === socket.id ? myX : p.x) - camX;
+          const py = (p.id === socket.id ? myY : p.y) - camY;
+          if (p.v2) {
+            ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(px, py, 32 + Math.sin(t * 8) * 3, 0, Math.PI * 2); ctx.stroke();
+            for (let k = 0; k < 3; k++) {
+              const ang = t * 4 + (k * Math.PI * 2 / 3);
+              ctx.fillStyle = '#facc15';
+              ctx.beginPath(); ctx.arc(px + Math.cos(ang) * 34, py + Math.sin(ang) * 34, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          if (p.omega) {
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(px, py, 40, t * 3, t * 3 + Math.PI * 2); ctx.stroke();
+          }
+          🪙`, px, py - 48);
+          }
+        });
+      }
+
+      // Live Corner Radar Minimap (Top-Right below buttons)
+      const mmR = 46, mmX = canvas.width - 62, mmY = 98;
+      ctx.fillStyle = 'rgba(7, 11, 25, 0.84)';
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mmX, mmY, mmR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const toMM = (wx, wy) => ({
+        x: mmX + ((wx - mapSize / 2) / (mapSize / 2)) * (mmR - 6),
+        y: mmY + ((wy - mapSize / 2) / (mapSize / 2)) * (mmR - 6)
+      });
+      // Safe Plaza dot
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(mmX, mmY, 4, 0, Math.PI * 2); ctx.fill();
+      // PvP Arena dot
+      const pPt = toMM(window._pvpArenaCfg.x, window._pvpArenaCfg.y);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(pPt.x, pPt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      // Dungeon dot
+      const dPt = toMM(window._dungeonCfg.x, window._dungeonCfg.y);
+      ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(dPt.x, dPt.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      // Self dot
+      const mePt = toMM(myX, myY);
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(mePt.x, mePt.y, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
+    }
+    drawMegaOverlay();
+  }, 500);
+})();
+</script>
+
+
+<script>
+(function() {
+  // Pseudo-3D Volumetric Shading & Parallax Depth Enhancer for 2.5D Avatars
+  window.applyPseudo3DShader = function(c, st, bob, swing, aimAngle) {
+    const t = Date.now() / 1000;
+    const lookX = Math.cos(aimAngle || 0) * 3.2;
+    const lookY = Math.sin(aimAngle || 0) * 1.8;
+    const mainCol = st.armor || '#38bdf8';
+    const rimCol = st.trim || st.aura || '#fde047';
+
+    c.save();
+
+    // 1. 3D Contact Shadow & Reflective Pedestal
+    const shGrad = c.createRadialGradient(0, 22, 2, 0, 22, 24);
+    shGrad.addColorStop(0, 'rgba(0,0,0,0.75)');
+    shGrad.addColorStop(0.65, 'rgba(0,0,0,0.35)');
+    shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = shGrad;
+    c.beginPath(); c.ellipse(0, 22, 24, 8, 0, 0, Math.PI * 2); c.fill();
+
+    // 2. 3D Cylindrical Shaded Torso Armor + Top Bevel Highlight
+    const bodyGrad = c.createLinearGradient(-13, -6 + bob, 13, 14 + bob);
+    bodyGrad.addColorStop(0, '#ffffff55');
+    bodyGrad.addColorStop(0.28, mainCol);
+    bodyGrad.addColorStop(0.85, st.armor2 || '#0f172a');
+    bodyGrad.addColorStop(1, '#000000aa');
+    c.fillStyle = bodyGrad;
+    c.beginPath();
+    c.roundRect(-12 + lookX * 0.3, -4 + bob, 24, 20, 7);
+    c.fill();
+
+    // 3D Top Bevel Rim Highlight (just like a 3D glossy button)
+    c.strokeStyle = rimCol;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.roundRect(-11.5 + lookX * 0.3, -3.5 + bob, 23, 19, 6.5);
+    c.stroke();
+
+    // 3. 3D Spherical Shaded Head with Parallax Shift
+    const hx = lookX * 0.85, hy = -14 + bob + lookY * 0.5;
+    const headGrad = c.createRadialGradient(hx - 4, hy - 4, 1.5, hx, hy, 12);
+    headGrad.addColorStop(0, '#ffffffcc');
+    headGrad.addColorStop(0.3, st.skin || '#f5d0b5');
+    headGrad.addColorStop(0.85, st.skinSh || '#b07d56');
+    headGrad.addColorStop(1, '#1e1b4b');
+    c.fillStyle = headGrad;
+    c.beginPath();
+    c.arc(hx, hy, 10.5, 0, Math.PI * 2);
+    c.fill();
+
+    // Glowing 3D Anime Eyes shifted toward aim direction
+    c.fillStyle = st.eye || '#38bdf8';
+    c.shadowColor = st.eye || '#38bdf8';
+    c.shadowBlur = 6;
+    c.beginPath();
+    c.ellipse(hx - 3.6 + lookX * 0.4, hy + 0.5, 2.1, 1.5, 0, 0, Math.PI * 2);
+    c.ellipse(hx + 3.6 + lookX * 0.4, hy + 0.5, 2.1, 1.5, 0, 0, Math.PI * 2);
+    c.fill();
+    c.shadowBlur = 0;
+
+    // 4. 3D Metallic Specular Slash Arc when attacking
+    if (Math.abs(swing) > 0.25) {
+      const sGrad = c.createLinearGradient(-28, -20, 28, 20);
+      sGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      sGrad.addColorStop(0.5, rimCol);
+      sGrad.addColorStop(1, '#ffffff');
+      c.strokeStyle = sGrad;
+      c.lineWidth = 3.5;
+      c.beginPath();
+      c.arc(0, bob, 26, -0.8 + swing, 0.9 + swing);
+      c.stroke();
+    }
+
+    c.restore();
+  };
+})();
+</script>
+
+
+<script>
+(function() {
+  // Custom High-Detail Visual Rework for Moon, Milly & Zoro
+  window.drawReworkedTrio = function(c, st, bob, swing) {
+    const t = Date.now() / 1000;
+    const wpn = st.weapon || '';
+    const aura = (st.aura || '').toLowerCase();
+
+    // === 1. DR. PRINCESS MOON REWORK (Crescent Crown, 3-Ring Lunar Halo, Twin-Serpent Caduceus) ===
+    if (wpn === 'caduceus' || st.moonHalo) {
+      c.save();
+      // Rotating Lunar Halo + Crescent Moon Crown
+      c.strokeStyle = '#6ee7b7'; c.lineWidth = 1.8; c.shadowColor = '#10b981'; c.shadowBlur = 12;
+      c.beginPath(); c.arc(0, -14 + bob, 24, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#fef08a';
+      c.beginPath(); c.arc(0, -29 + bob, 6.5, 0.2 * Math.PI, 1.8 * Math.PI); c.fill();
+
+      // Emerald Caduceus Healing Staff + Twin Spiraling Serpents
+      const sx = 17, sy = -18 + bob + swing * 8;
+      c.strokeStyle = '#facc15'; c.lineWidth = 2.6;
+      c.beginPath(); c.moveTo(sx, sy + 34); c.lineTo(sx, sy - 10); c.stroke();
+      // Glowing Winged Top + Healing Cross
+      c.fillStyle = '#34d399';
+      c.beginPath(); c.arc(sx, sy - 12, 5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffffff';
+      c.fillRect(sx - 1.2, sy - 15, 2.4, 6); c.fillRect(sx - 3, sy - 13.2, 6, 2.4);
+
+      // Orbiting Silver Moon Orbs
+      for (let i = 0; i < 3; i++) {
+        const a = t * 2.8 + (i * Math.PI * 2 / 3);
+        c.fillStyle = i === 0 ? '#fef08a' : '#a7f3d0';
+        c.beginPath(); c.arc(Math.cos(a) * 28, Math.sin(a) * 11 + bob, 3, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    }
+
+    // === 2. PRINCESS MILLY REWORK (Diamond Tiara, Royal Cape, Starlight Scepter & Floating Hearts) ===
+    if (wpn === 'starsScepter' || (st.tier === 'royal' && !st.moonHalo)) {
+      c.save();
+      // Flowing Royal Rose-Gold Cape
+      c.fillStyle = 'rgba(219, 39, 119, 0.35)';
+      c.beginPath();
+      c.moveTo(-11, -2 + bob); c.lineTo(11, -2 + bob);
+      c.lineTo(18 + Math.sin(t * 4) * 3, 21); c.lineTo(-18 + Math.sin(t * 4) * 3, 21);
+      c.closePath(); c.fill();
+
+      // Diamond Tiara Crown
+      c.fillStyle = '#facc15'; c.shadowColor = '#f472b6'; c.shadowBlur = 10;
+      c.beginPath();
+      c.moveTo(-8, -21 + bob); c.lineTo(-5, -29 + bob); c.lineTo(0, -33 + bob);
+      c.lineTo(5, -29 + bob); c.lineTo(8, -21 + bob); c.closePath(); c.fill();
+      c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(0, -26 + bob, 2.2, 0, Math.PI * 2); c.fill();
+
+      // Starlight Crystal Scepter
+      const rx = -17, ry = -16 + bob + swing * 8;
+      c.strokeStyle = '#fde047'; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(rx, ry + 32); c.lineTo(rx, ry - 8); c.stroke();
+      c.fillStyle = '#f472b6';
+      c.beginPath(); c.arc(rx, ry - 11, 5.5, 0, Math.PI * 2); c.fill();
+
+      // Orbiting Sakura & Heart Sparkles
+      for (let i = 0; i < 4; i++) {
+        const a = t * 2.4 + (i * Math.PI / 2);
+        c.fillStyle = i % 2 === 0 ? '#f472b6' : '#fde047';
+        c.beginPath(); c.arc(Math.cos(a) * 27, Math.sin(a) * 12 + bob, 2.8, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    }
+
+    // === 3. SANTORYU ZORO REWORK (Bandana, King of Hell Conqueror Haki Flames & 3 Named Katanas) ===
+    if (st.threeSwords || wpn === 'santoryu') {
+      c.save();
+      // King of Hell Dark-Green & Violet Conqueror Haki Flame Aura
+      for (let f = 0; f < 6; f++) {
+        const fa = t * 3.5 + (f * Math.PI / 3);
+        const fx = Math.cos(fa) * 23, fy = Math.sin(fa) * 14 + bob;
+        c.fillStyle = f % 2 === 0 ? 'rgba(34, 197, 94, 0.45)' : 'rgba(168, 85, 247, 0.4)';
+        c.beginPath(); c.arc(fx, fy, 6 + Math.sin(t * 8 + f) * 2, 0, Math.PI * 2); c.fill();
+      }
+
+      // Black Pirate Bandana + Trailing Cloth Tails
+      c.fillStyle = '#090d16';
+      c.beginPath(); c.arc(0, -16 + bob, 10.6, Math.PI, Math.PI * 2); c.fill();
+      c.strokeStyle = '#16a34a'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-10, -17 + bob); c.lineTo(-18, -14 + bob + Math.sin(t * 7) * 2); c.stroke();
+
+      // 1. Wado Ichimonji (White Hilt Blade in Mouth)
+      c.strokeStyle = '#ffffff'; c.lineWidth = 2.6; c.shadowColor = '#4ade80'; c.shadowBlur = 10;
+      c.beginPath(); c.moveTo(-28, -6 + bob); c.lineTo(30, -8 + bob); c.stroke();
+
+      // 2. Enma (Right Hand Katana with Purple-Green Haki Trail)
+      c.strokeStyle = '#c084fc'; c.lineWidth = 2.8; c.shadowColor = '#a855f7';
+      c.beginPath(); c.moveTo(12, 6 + bob); c.lineTo(34, -18 + bob - swing * 14); c.stroke();
+
+      // 3. Sandai Kitetsu (Left Hand Katana with Crimson-Green Trail)
+      c.strokeStyle = '#f87171'; c.lineWidth = 2.8; c.shadowColor = '#22c55e';
+      c.beginPath(); c.moveTo(-12, 6 + bob); c.lineTo(-34, -18 + bob + swing * 14); c.stroke();
+
+      c.restore();
+    }
+  };
+})();
+</script>
+
+
+<script>
+(function() {
+  window._dungeonCfg = { x: 5150, y: 3200, r: 580 };
+  window._liveDungeonCount = 0;
+  const smoothMobs = new Map();
+
+  window.tpToDungeon = function() {
+    if (typeof myX === 'undefined' || typeof myY === 'undefined') return;
+    myX = window._dungeonCfg.x - window._dungeonCfg.r + 75;
+    myY = window._dungeonCfg.y;
+    if (typeof socket !== 'undefined') socket.emit('rpgMove', { x: myX, y: myY });
+    if (typeof toast === 'function') toast('🏰 Entered Abyssal Raid Dungeon! Need 3 Raiders to damage Boss!');
+  };
+
+  window.buyOrUseOmega = function() {
+    if (typeof myProf !== 'undefined' && myProf && myProf.hasOmegaStone) {
+      socket.emit('rpgActivateOmegaStone');
+      closeModal('omegaModal');
+    } else {
+      socket.emit('rpgBuyOmegaStone');
+    }
+  };
+
+  function syncOmegaV2(prof) {
+    if (!prof) return;
+    const hudOm = document.getElementById('hudOmegaBtn');
+    if (hudOm) hudOm.style.display = prof.hasOmegaStone ? 'inline-block' : 'none';
+    const st = document.getElementById('omegaStatusText'), btn = document.getElementById('omegaActionBtn');
+    if (st && btn) {
+      if (prof.hasOmegaStone) {
+        st.textContent = '✅ OWNED! Activate +50% All Stats for 60s';
+        btn.textContent = '⚡ ACTIVATE OMEGA BOOST (+50%)';
+      } else {
+        st.textContent = `Cost: 10,00,000 Coins (You: ${prof.coins || 0}🪙)`;
+        btn.textContent = '🔮 Buy Omega Stone (10,00,000🪙)';
+      }
+    }
+    const v2b = document.getElementById('v2ReqBox'), v2btn = document.getElementById('v2AwakenBtn');
+    if (v2b && v2btn) {
+      v2b.innerHTML = `${(prof.mobKills||0)>=50?'✅':'❌'} Kill 50 Mobs: <b>${prof.mobKills||0}/50</b><br>${(prof.level||1)>=200?'✅':'❌'} Level 200: <b>Lv.${prof.level||1}/200</b>`;
+      if (prof.v2Awakened) { v2btn.textContent = '⚡ V2 AWAKENED (ACTIVE)'; v2btn.disabled = true; }
+    }
+  }
+
+  const bindLoop = setInterval(() => {
+    if (typeof socket === 'undefined' || typeof canvas === 'undefined') return;
+    clearInterval(bindLoop);
+
+    socket.on('rpgInit', d => {
+      if (d.dungeonZone) window._dungeonCfg = d.dungeonZone;
+      syncOmegaV2(d.prof);
+    });
+    socket.on('rpgProfileSync', ({ prof }) => syncOmegaV2(prof));
+
+    socket.on('rpgWorldTick', d => {
+      if (typeof d.dungeonCount === 'number') window._liveDungeonCount = d.dungeonCount;
+      if (Array.isArray(d.mobs)) {
+        const seen = new Set();
+        d.mobs.forEach(m => {
+          seen.add(m.id);
+          const prev = smoothMobs.get(m.id);
+          if (!prev) smoothMobs.set(m.id, { sx: m.x, sy: m.y, tx: m.x, ty: m.y });
+          else { prev.tx = m.x; prev.ty = m.y; }
+        });
+        smoothMobs.forEach((_, id) => { if (!seen.has(id)) smoothMobs.delete(id); });
+      }
+    });
+
+    canvas.addEventListener('pointerdown', e => {
+      if (typeof mapSize === 'undefined' || typeof myX === 'undefined') return;
+      const nx = mapSize / 2 + 120, ny = mapSize / 2 - 80;
+      const camX = myX - canvas.width / 2, camY = myY - canvas.height / 2;
+      if (Math.hypot(e.clientX - (nx - camX), e.clientY - (ny - camY)) <= 52) {
+        if (typeof myProf !== 'undefined') syncOmegaV2(myProf);
+        openModal('omegaModal');
+      }
+    });
+
+    function overlayTick() {
+      requestAnimationFrame(overlayTick);
+      if (Array.isArray(worldMobs)) {
+        worldMobs.forEach(m => {
+          const sm = smoothMobs.get(m.id);
+          if (sm) {
+            sm.sx += (sm.tx - sm.sx) * 0.22;
+            sm.sy += (sm.ty - sm.sy) * 0.22;
+            m.x = sm.sx; m.y = sm.sy;
+          }
+        });
+      }
+      if (typeof ctx === 'undefined' || typeof myX === 'undefined' || typeof mapSize === 'undefined') return;
+      const camX = myX - canvas.width / 2, camY = myY - canvas.height / 2, t = Date.now() / 1000;
+
+      // Omega Sage NPC in Green Safe Zone
+      const nx = (mapSize / 2 + 120) - camX, ny = (mapSize / 2 - 80) - camY;
+      ctx.save();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+      ctx.beginPath(); ctx.arc(nx, ny, 22 + Math.sin(t * 4) * 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(nx, ny, 20, 0, Math.PI * 2); ctx.stroke();
+      ctx.font = '26px serif'; ctx.textAlign = 'center'; ctx.fillText('🧙‍♂️', nx, ny + 8);
+      ctx.font = '18px serif'; ctx.fillText('🔮', nx + 18, ny - 10 + Math.sin(t * 5) * 3);
+      ctx.fillStyle = '#fde047'; ctx.font = '900 10px sans-serif';
+      ctx.fillText('🔮 OMEGA SAGE (TAP)', nx, ny - 26);
+
+      // Dungeon Zone Portal Ring
+      const dx = window._dungeonCfg.x - camX, dy = window._dungeonCfg.y - camY;
+      ctx.fillStyle = 'rgba(88, 28, 135, 0.22)';
+      ctx.strokeStyle = window._liveDungeonCount >= 3 ? '#4ade80' : '#c084fc';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(dx, dy, window._dungeonCfg.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = window._liveDungeonCount >= 3 ? '#4ade80' : '#f0abfc';
+      ctx.font = '900 15px sans-serif';
+      ctx.fillText(`🏰 ABYSSAL RAID DUNGEON (LV.500+) • RAIDERS: ${window._liveDungeonCount}/3 ${window._liveDungeonCount >= 3 ? '🔓 UNLOCKED' : '🔒 NEED 3'}`, dx, dy - window._dungeonCfg.r + 28);
+      ctx.restore();
+    }
+    overlayTick();
+  }, 400);
+})();
+</script>
+
 </body>
 </html>
