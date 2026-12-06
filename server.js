@@ -1965,8 +1965,8 @@ const TOURNEY_GAME_POOL = [
         clearAllTimers(); gameData.gameState = 'bomb'; gameData.bombHolder = Math.random() < 0.5 ? pA.id : pB.id; io.emit('syncGame', gameData);
         bombTimer = setTimeout(() => {
             if (gameData.gameState !== 'bomb') return;
-            if (gameData.bombHolder === gameData.captainA.id) { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Bomb exploded on Red! 💥)", '💣', gameData.captainB.username, "💣 Bomb Survivor"); }
-            else { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Bomb exploded on Blue! 💥)", '💣', gameData.captainA.username, "💣 Bomb Survivor"); }
+            if (gameData.bombHolder === gameData.captainA.id) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
             gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
         }, Math.floor(Math.random() * 9000) + 7000);
     }},
@@ -2467,11 +2467,9 @@ io.on('connection', (socket) => {
             if (lowerMsg === '/win a') {
                 gameData.scores.teamA++;
                 const capName = gameData.captainA ? gameData.captainA.username : "🔴 Team A";
-                recordWin(capName, '👑', gameData.captainA ? gameData.captainA.username : null, "🎵 Task Champion");
             } else {
                 gameData.scores.teamB++;
                 const capName = gameData.captainB ? gameData.captainB.username : "🔵 Team B";
-                recordWin(capName, '👑', gameData.captainB ? gameData.captainB.username : null, "🎵 Task Champion");
             }
             io.emit('syncGame', gameData);
             return;
@@ -2696,11 +2694,9 @@ io.on('connection', (socket) => {
         if (team === 'A') {
             gameData.scores.teamA++;
             const name = gameData.captainA ? gameData.captainA.username : "🔴 Team A";
-            recordWin(name, '👑', gameData.captainA ? gameData.captainA.username : null, "🎵 Task Champion");
         } else if (team === 'B') {
             gameData.scores.teamB++;
             const name = gameData.captainB ? gameData.captainB.username : "🔵 Team B";
-            recordWin(name, '👑', gameData.captainB ? gameData.captainB.username : null, "🎵 Task Champion");
         }
         io.emit('syncGame', gameData);
     });
@@ -2802,7 +2798,6 @@ io.on('connection', (socket) => {
 
         if (checkWin(gameData.tttBoard)) {
             if (isFighterA) gameData.scores.teamA++; else gameData.scores.teamB++;
-            recordWin(name, '⚔️', name, "⚔️ TTT Master");
             gameData.gameState = 'lobby';
         } else if (!gameData.tttBoard.includes(null)) {
             io.emit('announceWinner', { winner: 'Tie Game', icon: null });
@@ -2829,8 +2824,8 @@ io.on('connection', (socket) => {
         if (gameData.gameState !== 'sumo') return;
         if (gameData.captainA && socket.id === gameData.captainA.id) gameData.sumoPosition -= 3.5;
         else if (gameData.captainB && socket.id === gameData.captainB.id) gameData.sumoPosition += 3.5;
-        if (gameData.sumoPosition <= 10) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (🔴 Team A)", '🏆', gameData.captainA.username, "🤼 Sumo King"); gameData.gameState = 'lobby'; }
-        else if (gameData.sumoPosition >= 90) { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (🔵 Team B)", '🏆', gameData.captainB.username, "🤼 Sumo King"); gameData.gameState = 'lobby'; }
+        if (gameData.sumoPosition <= 10) { gameData.scores.teamA++; gameData.gameState = 'lobby'; }
+        else if (gameData.sumoPosition >= 90) { gameData.scores.teamB++; gameData.gameState = 'lobby'; }
         io.emit('syncGame', gameData);
     });
 
@@ -2869,11 +2864,11 @@ io.on('connection', (socket) => {
         if (!isA && !isB) return;
         clearAllTimers();
         if (!gameData.drawReady) {
-            if (isA) { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Opponent fouled!)", '🤠', gameData.captainB.username, "🤠 Quick-Draw Ace"); }
-            else { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Opponent fouled!)", '🤠', gameData.captainA.username, "🤠 Quick-Draw Ace"); }
+            if (isA) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
         } else {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Fastest Draw!)", '🔫', gameData.captainA.username, "🤠 Quick-Draw Ace"); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Fastest Draw!)", '🔫', gameData.captainB.username, "🤠 Quick-Draw Ace"); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
         }
         gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
     });
@@ -2890,8 +2885,8 @@ io.on('connection', (socket) => {
         if (gameData.gameState !== 'math') return;
         const isA = gameData.captainA && socket.id === gameData.captainA.id, isB = gameData.captainB && socket.id === gameData.captainB.id;
         if ((isA || isB) && Number(val) === gameData.mathQ.answer) {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (🔴 Team A)", '🧠', gameData.captainA.username, "🧮 Math Genius"); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (🔵 Team B)", '🧠', gameData.captainB.username, "🧮 Math Genius"); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
             gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
         }
     });
@@ -2902,8 +2897,8 @@ io.on('connection', (socket) => {
         announceMatchup("💣 Bomb Pass");
         bombTimer = setTimeout(() => {
             if (gameData.gameState !== 'bomb') return;
-            if (gameData.bombHolder === gameData.captainA.id) { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Bomb exploded on Red! 💥)", '💣', gameData.captainB.username, "💣 Bomb Survivor"); }
-            else { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Bomb exploded on Blue! 💥)", '💣', gameData.captainA.username, "💣 Bomb Survivor"); }
+            if (gameData.bombHolder === gameData.captainA.id) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
             gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
         }, Math.floor(Math.random() * 9000) + 7000);
     });
@@ -2925,8 +2920,8 @@ io.on('connection', (socket) => {
         const { a, b } = gameData.rpsChoices;
         if (a && b) {
             if (a === b) { io.emit('message', { username: "Sammu's Bot", text: `🤝 Both picked ${a}! Rematch!` }); gameData.rpsChoices = { a: null, b: null }; }
-            else if ((a === '🪨' && b === '✂️') || (a === '📄' && b === '🪨') || (a === '✂️' && b === '📄')) { gameData.scores.teamA++; recordWin(`${gameData.captainA.username} (${a} beats ${b})`, '🏆', gameData.captainA.username); gameData.gameState = 'lobby'; }
-            else { gameData.scores.teamB++; recordWin(`${gameData.captainB.username} (${b} beats ${a})`, '🏆', gameData.captainB.username); gameData.gameState = 'lobby'; }
+            else if ((a === '🪨' && b === '✂️') || (a === '📄' && b === '🪨') || (a === '✂️' && b === '📄')) { gameData.scores.teamA++; gameData.gameState = 'lobby'; }
+            else { gameData.scores.teamB++; gameData.gameState = 'lobby'; }
         }
         io.emit('syncGame', gameData);
     });
@@ -2944,8 +2939,8 @@ io.on('connection', (socket) => {
         const isA = gameData.captainA && socket.id === gameData.captainA.id, isB = gameData.captainB && socket.id === gameData.captainB.id;
         if ((isA || isB) && gameData.memoryGrid.at(idx) === gameData.memoryTarget) {
             clearAllTimers();
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Found " + gameData.memoryTarget + "!)", '✨', gameData.captainA.username); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Found " + gameData.memoryTarget + "!)", '✨', gameData.captainB.username); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
             gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
         }
     });
@@ -2963,8 +2958,8 @@ io.on('connection', (socket) => {
         if (gameData.teamA.some(p => p.id === socket.id)) gameData.tugPosition -= 2.5;
         else if (gameData.teamB.some(p => p.id === socket.id)) gameData.tugPosition += 2.5;
         else return;
-        if (gameData.tugPosition <= 10) { gameData.scores.teamA++; recordWin("🔴 Team A Pulled the Rope!", '🪢', gameData.captainA ? gameData.captainA.username : null); gameData.gameState = 'lobby'; }
-        else if (gameData.tugPosition >= 90) { gameData.scores.teamB++; recordWin("🔵 Team B Pulled the Rope!", '🪢', gameData.captainB ? gameData.captainB.username : null); gameData.gameState = 'lobby'; }
+        if (gameData.tugPosition <= 10) { gameData.scores.teamA++; gameData.gameState = 'lobby'; }
+        else if (gameData.tugPosition >= 90) { gameData.scores.teamB++; gameData.gameState = 'lobby'; }
         io.emit('syncGame', gameData);
     });
 
@@ -2981,11 +2976,11 @@ io.on('connection', (socket) => {
         const isA = gameData.captainA && socket.id === gameData.captainA.id, isB = gameData.captainB && socket.id === gameData.captainB.id;
         if (!isA && !isB) return;
         if (colorName === gameData.colorTrap.targetName) {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Fastest Reflex!)", '🎨', gameData.captainA.username); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Fastest Reflex!)", '🎨', gameData.captainB.username); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
         } else {
-            if (isA) { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Red fell for Color Trap!)", '🎨', gameData.captainB.username); }
-            else { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Blue fell for Color Trap!)", '🎨', gameData.captainA.username); }
+            if (isA) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
         }
         gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
     });
@@ -3000,8 +2995,8 @@ io.on('connection', (socket) => {
         if (gameData.gameState !== 'scramble') return;
         const isA = gameData.captainA && socket.id === gameData.captainA.id, isB = gameData.captainB && socket.id === gameData.captainB.id;
         if ((isA || isB) && guess.toUpperCase().trim() === gameData.scrambleAnswer) {
-            if (isA) { gameData.scores.teamA++; recordWin(`${gameData.captainA.username} (${gameData.scrambleAnswer})`, '🔤', gameData.captainA.username); }
-            else { gameData.scores.teamB++; recordWin(`${gameData.captainB.username} (${gameData.scrambleAnswer})`, '🔤', gameData.captainB.username); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
             gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
         }
     });
@@ -3022,8 +3017,8 @@ io.on('connection', (socket) => {
         const { a, b } = gameData.diceRolls;
         if (a && b) {
             if (a === b) { io.emit('message', { username: "Sammu's Bot", text: `🎲 Both rolled ${a}! Roll again!` }); gameData.diceRolls = { a: null, b: null }; }
-            else if (a > b) { gameData.scores.teamA++; recordWin(`${gameData.captainA.username} (Rolled ${a} vs ${b})`, '🎲', gameData.captainA.username); gameData.gameState = 'lobby'; }
-            else { gameData.scores.teamB++; recordWin(`${gameData.captainB.username} (Rolled ${b} vs ${a})`, '🎲', gameData.captainB.username); gameData.gameState = 'lobby'; }
+            else if (a > b) { gameData.scores.teamA++; gameData.gameState = 'lobby'; }
+            else { gameData.scores.teamB++; gameData.gameState = 'lobby'; }
         }
         io.emit('syncGame', gameData);
     });
@@ -3043,8 +3038,8 @@ io.on('connection', (socket) => {
         else return;
         const { shooter, keeper } = gameData.penaltyPicks;
         if (shooter && keeper) {
-            if (shooter === keeper) { gameData.scores.teamB++; recordWin(`${gameData.captainB.username} (SAVED ${shooter}! 🧤)`, '⚽', gameData.captainB.username); }
-            else { gameData.scores.teamA++; recordWin(`${gameData.captainA.username} (GOAL ${shooter}! 🥅)`, '⚽', gameData.captainA.username); }
+            if (shooter === keeper) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
             gameData.gameState = 'lobby';
         }
         io.emit('syncGame', gameData);
@@ -3062,8 +3057,8 @@ io.on('connection', (socket) => {
         if (gameData.gameState !== 'typing') return;
         const isA = gameData.captainA && socket.id === gameData.captainA.id, isB = gameData.captainB && socket.id === gameData.captainB.id;
         if ((isA || isB) && text.trim().toLowerCase() === gameData.typingPhrase.toLowerCase()) {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Speed Typer!)", '⌨️', gameData.captainA.username); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Speed Typer!)", '⌨️', gameData.captainB.username); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
             gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
         }
     });
@@ -3082,8 +3077,8 @@ io.on('connection', (socket) => {
         if (!isA && !isB) return;
         gameData.treasureGrid.at(idx).opened = true;
         if (gameData.treasureGrid.at(idx).icon === '💎') {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Found the Diamond!)", '💎', gameData.captainA.username); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Found the Diamond!)", '💎', gameData.captainB.username); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
             gameData.gameState = 'lobby';
         }
         io.emit('syncGame', gameData);
@@ -3108,11 +3103,11 @@ io.on('connection', (socket) => {
         if (!isA && !isB) return;
         clearAllTimers();
         if (gameData.simonIsValid) {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Followed Simon!)", '🚨', gameData.captainA.username, "🚨 Simon Master"); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Followed Simon!)", '🚨', gameData.captainB.username, "🚨 Simon Master"); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
         } else {
-            if (isA) { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Red tapped fake command!)", '🚨', gameData.captainB.username); }
-            else { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Blue tapped fake command!)", '🚨', gameData.captainA.username); }
+            if (isA) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
         }
         gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
     });
@@ -3133,11 +3128,11 @@ io.on('connection', (socket) => {
         if (!isA && !isB) return;
         const won = (dir === 'higher' && gameData.cardNext > gameData.cardCurrent) || (dir === 'lower' && gameData.cardNext < gameData.cardCurrent);
         if (won) {
-            if (isA) { gameData.scores.teamA++; recordWin(`${gameData.captainA.username} (Next card was ${gameData.cardNext}!)`, '🃏', gameData.captainA.username, "🃏 Card Shark"); }
-            else { gameData.scores.teamB++; recordWin(`${gameData.captainB.username} (Next card was ${gameData.cardNext}!)`, '🃏', gameData.captainB.username, "🃏 Card Shark"); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
         } else {
-            if (isA) { gameData.scores.teamB++; recordWin(`${gameData.captainB.username} (Red guessed wrong: ${gameData.cardNext})`, '🃏', gameData.captainB.username); }
-            else { gameData.scores.teamA++; recordWin(`${gameData.captainA.username} (Blue guessed wrong: ${gameData.cardNext})`, '🃏', gameData.captainA.username); }
+            if (isA) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
         }
         gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
     });
@@ -3159,12 +3154,12 @@ io.on('connection', (socket) => {
         wire.cut = true;
         const isA = socket.id === gameData.captainA.id;
         if (wire.type === 'DEFUSE') {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Defused the Bomb! ✂️)", '💣', gameData.captainA.username, "💣 Bomb Defuser"); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Defused the Bomb! ✂️)", '💣', gameData.captainB.username, "💣 Bomb Defuser"); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
             gameData.gameState = 'lobby';
         } else if (wire.type === 'BOOM') {
-            if (isA) { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Red cut the BOOM wire! 💥)", '💥', gameData.captainB.username); }
-            else { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Blue cut the BOOM wire! 💥)", '💥', gameData.captainA.username); }
+            if (isA) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
             gameData.gameState = 'lobby';
         } else {
             gameData.defuseTurn = isA ? gameData.captainB.id : gameData.captainA.id;
@@ -3186,8 +3181,8 @@ io.on('connection', (socket) => {
         if (!isA && !isB) return;
         const g = Number(num);
         if (g === gameData.guessSecret) {
-            if (isA) { gameData.scores.teamA++; recordWin(`${gameData.captainA.username} (Nailed ${g}!)`, '🔢', gameData.captainA.username, "🔢 Mind Reader"); }
-            else { gameData.scores.teamB++; recordWin(`${gameData.captainB.username} (Nailed ${g}!)`, '🔢', gameData.captainB.username, "🔢 Mind Reader"); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
             gameData.gameState = 'lobby';
         } else if (g < gameData.guessSecret) {
             gameData.guessHint = `📈 ${g} is TOO LOW! Go Higher!`;
@@ -3208,8 +3203,8 @@ io.on('connection', (socket) => {
         if (gameData.gameState !== 'target') return;
         const isA = gameData.captainA && socket.id === gameData.captainA.id, isB = gameData.captainB && socket.id === gameData.captainB.id;
         if (!isA && !isB) return;
-        if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Bullseye Sniper!)", '🎯', gameData.captainA.username, "🎯 Sharp Sniper"); }
-        else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Bullseye Sniper!)", '🎯', gameData.captainB.username, "🎯 Sharp Sniper"); }
+        if (isA) { gameData.scores.teamA++; }
+        else { gameData.scores.teamB++; }
         gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
     });
     socket.on('launchFruit', () => {
@@ -3223,7 +3218,6 @@ io.on('connection', (socket) => {
         const { name } = resolvePlayerIdentity(socket, null);
         const isB = gameData.captainB && socket.id === gameData.captainB.id;
         if (isB) { gameData.scores.teamB++; } else { gameData.scores.teamA++; }
-        recordWin(name + " (Fruit Ninja Master!)", '🗡️', name, "🗡️ Fruit Ninja");
         gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
     });
 
@@ -3242,11 +3236,11 @@ io.on('connection', (socket) => {
         if (!isA && !isB) return;
         clearAllTimers();
         if (!gameData.reflexGreen) {
-            if (isA) { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Red tapped early!)", '⚡', gameData.captainB.username); }
-            else { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Blue tapped early!)", '⚡', gameData.captainA.username); }
+            if (isA) { gameData.scores.teamB++; }
+            else { gameData.scores.teamA++; }
         } else {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (Lightning Reflexes!)", '⚡', gameData.captainA.username, "⚡ Flash Speed"); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (Lightning Reflexes!)", '⚡', gameData.captainB.username, "⚡ Flash Speed"); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
         }
         gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
     });
@@ -3263,8 +3257,8 @@ io.on('connection', (socket) => {
         if (!isA && !isB) return;
         const p = Number(pos);
         if (p >= 40 && p <= 60) {
-            if (isA) { gameData.scores.teamA++; recordWin(gameData.captainA.username + " (SWISH 3-POINTER! 🏀)", '🏀', gameData.captainA.username, "🏀 Hoop Star"); }
-            else { gameData.scores.teamB++; recordWin(gameData.captainB.username + " (SWISH 3-POINTER! 🏀)", '🏀', gameData.captainB.username, "🏀 Hoop Star"); }
+            if (isA) { gameData.scores.teamA++; }
+            else { gameData.scores.teamB++; }
             gameData.gameState = 'lobby'; io.emit('syncGame', gameData);
         } else {
             socket.emit('message', { username: "Sammu's Bot", text: `🧱 **BRICK!** Missed the green zone—shoot again! 🏀` });
@@ -3388,10 +3382,8 @@ setInterval(() => {
             const capBName = gameData.captainB ? gameData.captainB.username : "Blue Spinner";
             if (distA >= distB) {
                 gameData.scores.teamB++;
-                recordWin(capBName + " (🔵 Team B)", '🌀', capBName, "🌀 Spinner Pro");
             } else {
                 gameData.scores.teamA++;
-                recordWin(capAName + " (🔴 Team A)", '🌀', capAName, "🌀 Spinner Pro");
             }
             io.emit('syncGame', gameData);
         } else {
@@ -4178,7 +4170,7 @@ io.on('connection', (socket) => {
       st.tries[sender] = (st.tries[sender] || 0) + 1;
       if (clean === st.secret) {
         endArcade(srvId); if (typeof addCoins === 'function') addCoins(sender, 150);
-        runInServerRoom(srvId, () => { if (socket.id === st.pA.id) gameData.scores.teamA++; else gameData.scores.teamB++; recordWin(`${sender} (PIN ${st.secret} in ${st.tries[sender]} tries!)`, '🔐', sender, '🔐 Master Hacker'); io.to(srvId).emit('syncGame', gameData); });
+        runInServerRoom(srvId, () => { if (socket.id === st.pA.id) gameData.scores.teamA++; else gameData.scores.teamB++; io.to(srvId).emit('syncGame', gameData); });
       } else {
         let ex = 0, mis = 0, b = '';
         for (let i = 0; i < 4; i++) { if (clean[i] === st.secret[i]) { ex++; b += '🟩'; } else if (st.secret.includes(clean[i])) { mis++; b += '🟨'; } else b += '⬛'; }
