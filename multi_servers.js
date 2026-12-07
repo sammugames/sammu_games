@@ -3679,13 +3679,14 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
                         const svgRes = await httpsReqJson('http://' + '127.0.0.1:8080' + '/v1/chat/completions', 'POST', {}, {
                             model: 'qwen-coder',
                             messages: [{ role: 'user', content: 'Write ONLY clean valid <svg xmlns="http://w3.org" viewBox="0 0 300 300" width="300" height="300"> code with dark background and colorful geometric art for: ' + artPrompt }],
-                            max_tokens: 350
+                            max_tokens: 240
                         }, 45000);
                         let svgTxt = (svgRes.ok && svgRes.data?.choices?.[0]?.message?.content) || '';
                         const s1 = svgTxt.indexOf('<svg');
-                        const s2 = svgTxt.lastIndexOf('</svg>');
-                        if (s1 !== -1 && s2 !== -1) {
-                            const cleanSvg = svgTxt.slice(s1, s2 + 6);
+                        if (s1 !== -1) {
+                            let cleanSvg = svgTxt.slice(s1);
+                            const s2 = cleanSvg.lastIndexOf('</svg>');
+                            cleanSvg = s2 !== -1 ? cleanSvg.slice(0, s2 + 6) : (cleanSvg + '</svg>');
                             const dataUri = 'data:image/svg+xml;base64,' + Buffer.from(cleanSvg).toString('base64');
                             io.to(room).emit('message', { username: "🔵 SammuVerse", avatar: "🖌️", text: `✨ **Offline AI Vector by @${sender}:** ${artPrompt}`, imageUrl: dataUri, _serverId: room });
                             return;
@@ -3708,7 +3709,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
                     global.__lastImagineAt = Date.now();
                     io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🎨 **@${sender}** generating HD AI art for: *"${rawPrompt}"*...`, _serverId: room });
                     const imgHost = ['image', 'pollinations', 'ai'].join('.');
-                    const imgUrl = `https://${imgHost}/prompt/${encodeURIComponent(rawPrompt + ', vibrant digital art, high quality')}?width=512&height=512&nologo=true&seed=${Date.now()}`;
+                    const imgUrl = `https://${imgHost}/prompt/${encodeURIComponent(rawPrompt + ', vibrant digital art, high quality')}?width=512&height=512&seed=${Date.now()}`;
                     io.to(room).emit('message', {
                         username: "🔵 SammuVerse",
                         avatar: "🎨",
