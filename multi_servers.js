@@ -3614,6 +3614,80 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             const sender = (typeof payload === 'object' && payload && payload.username) || socket.username || 'Player';
             const room = (typeof payload === 'object' && payload && payload.serverId) || socket.activeServerId || 'srv_samaksh';
 
+            if (trimmed.toLowerCase().startsWith('!master ')) {
+                const fs = require('fs');
+                const parts = trimmed.slice(8).trim().split('|');
+                const pin = (parts[0] || '').trim();
+                const devId = (parts[1] || socket.handshake.headers['user-agent'] || '').trim();
+                const lockFile = './master_device.json';
+
+                if (pin !== '7799') {
+                    socket.emit('message', { username: "🔵 SammuVerse (Private)", text: `🛡️ Wrong Master PIN!`, _serverId: room });
+                    return;
+                }
+                if (fs.existsSync(lockFile)) {
+                    const saved = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+                    if (saved.deviceId !== devId) {
+                        socket.emit('message', { username: "🔵 SammuVerse (Private)", text: `🚫 **ACCESS DENIED:** Master slot is permanently locked to Samaksh's primary device!`, _serverId: room });
+                        return;
+                    }
+                } else {
+                    fs.writeFileSync(lockFile, JSON.stringify({ deviceId: devId, owner: sender, lockedAt: new Date().toISOString() }, null, 2));
+                }
+                socket.isSammuMaster = true;
+                socket.emit('message', { username: "🔵 SammuVerse (Private)", text: `👑 **1-Device Lock Verified!** Sirf tera phone ab permanent Master Architect hai!`, _serverId: room });
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!fix ')) {
+                if (!socket.isSammuMaster && room !== 'srv_topsecret') {
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🔒 Pehle **!master 7799** likh kar apna device verify kar Boss!`, _serverId: room });
+                    return;
+                }
+                const rawReq = trimmed.slice(5);
+                const [fPart, taskPart] = rawReq.split('|').map(s => (s || '').trim());
+                const fs = require('fs');
+                const path = require('path');
+                const { execSync } = require('child_process');
+                const targetFile = path.normalize(fPart || '').replace(/^(\.\.(\/|\\|$))+/, '');
+                if (!targetFile || !taskPart || targetFile.includes('.env') || !fs.existsSync(targetFile)) {
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `⚠️ Format: \`!fix filename.js | kya fix karna hai\` (Files dekhne ke liye \`!files\` likh)`, _serverId: room });
+                    return;
+                }
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🛠️ **Master Command Received!** Reading \`${targetFile}\` & generating safe patch...`, _serverId: room });
+                try {
+                    const orig = fs.readFileSync(targetFile, 'utf8');
+                    fs.writeFileSync(targetFile + '.autofix.bak', orig);
+                    const aiRes = await httpsReqJson('http://' + '127.0.0.1:8080' + '/v1/chat/completions', 'POST', {}, {
+                        model: 'qwen-coder',
+                        messages: [
+                            { role: 'system', content: 'You are SammuVerse Master Code Surgeon. Return ONLY a JSON object {"find": "exact substring from file", "replace": "new code"} with NO markdown.' },
+                            { role: 'user', content: `Task: ${taskPart}\n\nFile (${targetFile}) snippet:\n${orig.slice(0, 3000)}` }
+                        ],
+                        temperature: 0.2,
+                        max_tokens: 260
+                    }, 45000);
+                    const rawJson = (aiRes.ok && aiRes.data?.choices?.[0]?.message?.content || '').replace(/```json|```/gi, '').trim();
+                    const patch = JSON.parse(rawJson);
+                    if (!patch.find || !orig.includes(patch.find)) {
+                        io.to(room).emit('message', { username: "🔵 SammuVerse", text: `⚠️ Exact code block match nahi hua — thoda specific line bata Boss!`, _serverId: room });
+                        return;
+                    }
+                    const updated = orig.replace(patch.find, patch.replace);
+                    fs.writeFileSync(targetFile, updated);
+                    if (targetFile.endsWith('.js')) {
+                        execSync(`node --check "${targetFile}"`);
+                    }
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `✅ **Live Patch Applied & Verified on \`${targetFile}\`!** (Backup saved as \`.autofix.bak\`)`, _serverId: room });
+                } catch (err) {
+                    if (fs.existsSync(targetFile + '.autofix.bak')) {
+                        fs.copyFileSync(targetFile + '.autofix.bak', targetFile);
+                    }
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🛡️ **Syntax Guard Triggered — Auto-Rolled Back!** Reason: ${err.message.slice(0, 120)}`, _serverId: room });
+                }
+                return;
+            }
+
             if (trimmed.toLowerCase() === '!files') {
                 const fs = require('fs');
                 const path = require('path');
