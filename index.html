@@ -668,7 +668,30 @@
     }
   });
 </script>
-</head>
+<style id="noFlash3d">
+  #srvBrowserOverlay { background:radial-gradient(circle at 50% 35%, #1e1b4b, #040610) !important; padding:0 !important; overflow:hidden !important; }
+  #srvBrowserBox:not(.show-custom-drawer){ display:none !important; }
+  #srvBrowserBox.show-custom-drawer { position:fixed !important; top:54px !important; left:50% !important; transform:translateX(-50%) !important; width:92% !important; max-width:410px !important; max-height:70vh !important; background:rgba(6,10,24,0.95) !important; border:1.5px solid #38bdf8 !important; border-radius:20px !important; padding:12px !important; z-index:20 !important; }
+  #r3dCanvas { position:fixed; inset:0; width:100vw; height:100vh; z-index:2; touch-action:none; cursor:pointer; }
+  #r3dTopBar { position:fixed; top:10px; left:50%; transform:translateX(-50%); width:94%; max-width:430px; z-index:15; display:flex; justify-content:space-between; align-items:center; gap:6px; background:rgba(9,13,28,0.88); border:1.5px solid #38bdf8; border-radius:999px; padding:5px 10px; color:#fff; font-size:11px; font-weight:900; }
+  #r3dBottomDock { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); width:92%; max-width:420px; z-index:15; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }
+  #r3dDriveBtn { pointer-events:auto; width:100%; padding:13px 18px; border:none; border-radius:999px; background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899); color:#fff; font-size:14px; font-weight:900; cursor:pointer; }
+  #avZoomModal { display:none; position:fixed; inset:0; background:rgba(4,7,18,0.94); z-index:9999999; align-items:center; justify-content:center; flex-direction:column; backdrop-filter:blur(10px); }
+  #avZoomImg { width:240px; height:240px; border-radius:26px; border:3px solid #f472b6; box-shadow:0 0 40px rgba(244,114,182,0.65); object-fit:cover; background:#0f172a; }
+</style><style id="killMemeCss">
+  #memeModal, #memeStudioModal, [id*="meme" i][id*="modal" i], [id*="meme" i][id*="studio" i] {
+    display: none !important; visibility: hidden !important; pointer-events: none !important;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("button, div").forEach(el => {
+    if (el.children.length === 0 && /meme studio/i.test(el.textContent || "")) {
+      el.style.display = "none";
+    }
+  });
+});
+</script><style>[onclick*="meme" i], [id*="meme" i] { display:none !important; }</style></head>
 <body>
     <div id="floating-container"></div>
 
@@ -12970,5 +12993,435 @@ document.addEventListener('click', function(e) {
   }
 </style>
 
-</body>
+
+
+
+</div>
+
+
+
+
+</div>
+
+
+
+
+</div>
+
+
+
+
+</div><div id="avZoomModal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(4,7,18,0.95);z-index:99999999;align-items:center;justify-content:center;flex-direction:column;backdrop-filter:blur(12px);">
+  <div style="background:linear-gradient(155deg,#0f172a,#1e1b4b);border:2.5px solid #38bdf8;border-radius:26px;padding:18px;text-align:center;box-shadow:0 0 45px rgba(56,189,248,0.65);max-width:300px;width:86%;">
+    <img id="avZoomImg" src="" style="width:210px;height:210px;border-radius:22px;border:3px solid #f472b6;object-fit:cover;background:#090d16;margin:0 auto;display:block;">
+    <div id="avZoomTitle" style="color:#fde047;font-weight:900;font-size:17px;margin-top:12px;"></div>
+    <div style="color:#38bdf8;font-size:11px;font-weight:bold;margin-top:4px;">✨ SAMMUVERSE AVATAR CARD</div>
+    <div style="color:#94a3b8;font-size:10px;margin-top:8px;">Tap anywhere to close</div>
+  </div>
+</div>
+
+<div id="avForgeModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,18,0.97);z-index:99999998;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(12px);">
+  <div style="background:linear-gradient(155deg,#0f172a,#1e1b4b);border:2px solid #38bdf8;border-radius:24px;padding:14px;width:100%;max-width:365px;color:#fff;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-weight:900;font-size:14px;color:#38bdf8;">⚡ 1000X AVATAR FORGE</span>
+      <button type="button" onclick="document.getElementById('avForgeModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;border-radius:8px;padding:4px 10px;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+    <canvas id="avForgeCvs" width="200" height="200" style="border-radius:24px;border:3px solid #38bdf8;box-shadow:0 0 25px rgba(56,189,248,0.5);margin-bottom:8px;background:#090d16;"></canvas>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;">
+      <button type="button" id="fBtnHair" onclick="stepForge('hair')" style="background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:7px;border-radius:10px;font-size:11px;font-weight:bold;">💇 Hair</button>
+      <button type="button" id="fBtnHcol" onclick="stepForge('hcol')" style="background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:7px;border-radius:10px;font-size:11px;font-weight:bold;">🎨 Color</button>
+      <button type="button" id="fBtnEyes" onclick="stepForge('eyes')" style="background:#1e293b;border:1px solid #f472b6;color:#fff;padding:7px;border-radius:10px;font-size:11px;font-weight:bold;">👁️ Eyes</button>
+      <button type="button" id="fBtnMask" onclick="stepForge('mask')" style="background:#1e293b;border:1px solid #f472b6;color:#fff;padding:7px;border-radius:10px;font-size:11px;font-weight:bold;">🎭 Mask</button>
+      <button type="button" id="fBtnOutfit" onclick="stepForge('outfit')" style="background:#1e293b;border:1px solid #facc15;color:#fff;padding:7px;border-radius:10px;font-size:11px;font-weight:bold;">👘 Outfit</button>
+      <button type="button" id="fBtnAcc" onclick="stepForge('acc')" style="background:#1e293b;border:1px solid #facc15;color:#fff;padding:7px;border-radius:10px;font-size:11px;font-weight:bold;">👑 Gear</button>
+      <button type="button" id="fBtnFace" onclick="stepForge('face')" style="background:#1e293b;border:1px solid #a855f7;color:#fff;padding:7px;border-radius:10px;font-size:11px;font-weight:bold;">😎 Vibe</button>
+      <button type="button" id="fBtnBg" onclick="stepForge('bg')" style="background:#1e293b;border:1px solid #a855f7;color:#fff;padding:7px;border-radius:10px;font-size:11px;font-weight:bold;">🌌 Aura</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" onclick="randForge()" style="flex:1;padding:10px;border:none;border-radius:12px;background:#7c3aed;color:#fff;font-weight:900;cursor:pointer;">🎲 Random</button>
+      <button type="button" onclick="saveForge()" style="flex:2;padding:10px;border:none;border-radius:12px;background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);color:#fff;font-weight:900;cursor:pointer;">✅ Equip & Flex</button>
+    </div>
+  </div>
+</div><script id="avForgeJs">
+(function(){
+  const O = {
+    hair:["Spiky Hero","Wolf Cut","Samurai Bun","Messy Boy","Twin Tails (Girl)","Long Silky (Girl)","Ponytail"],
+    hcol:[{n:"Jet Black",c:"#111827"},{n:"Snow White",c:"#e2e8f0"},{n:"Cyber Cyan",c:"#0284c7"},{n:"Sakura Pink",c:"#db2777"},{n:"Royal Gold",c:"#ca8a04"},{n:"Crimson",c:"#b91c1c"}],
+    eyes:[{n:"Cyber Visor",c:"#38bdf8",sh:true},{n:"Gojo Blindfold",c:"#090d16",sh:true},{n:"Neon Blue",c:"#38bdf8"},{n:"Sharingan Red",c:"#ef4444"},{n:"Sakura Pink",c:"#f472b6"},{n:"Golden Flame",c:"#facc15"}],
+    mask:["No Mask","Ninja Mask","Oni Fang","Cyber Respirator"],
+    outfit:["🩺 Doctor Coat","Cyber Hoodie","Demon Armor","Ninja Suit","Royal Kimono","Princess Dress"],
+    acc:["🎧 Headset","👑 King Crown","😈 Oni Horns","⚔️ Back Katana","🐱 Cat Ears","🎀 Ribbon","😇 Halo","None"],
+    face:["Confident Smirk","Fierce Warrior","Cute Smile","Cat :3","Wink"],
+    bg:[{n:"Cyber Neon",c1:"#083344",c2:"#0284c7",g:"#38bdf8"},{n:"Void Purple",c1:"#2e1065",c2:"#7c3aed",g:"#c084fc"},{n:"Crimson",c1:"#450a0a",c2:"#dc2626",g:"#f87171"},{n:"Royal Gold",c1:"#422006",c2:"#ca8a04",g:"#facc15"},{n:"Sakura",c1:"#500724",c2:"#db2777",g:"#f472b6"}]
+  };
+  let st = { hair:0, hcol:0, eyes:0, mask:0, outfit:0, acc:0, face:0, bg:0 };
+
+  window.renderForge = function(){
+    const c=document.getElementById("avForgeCvs"); if(!c)return;
+    const x=c.getContext("2d"), hc=O.hcol[st.hcol], ey=O.eyes[st.eyes], hr=O.hair[st.hair], mk=O.mask[st.mask], ot=O.outfit[st.outfit], ac=O.acc[st.acc], fc=O.face[st.face], bg=O.bg[st.bg];
+    document.getElementById("fBtnHair").textContent="💇 "+hr; document.getElementById("fBtnHcol").textContent="🎨 "+hc.n;
+    document.getElementById("fBtnEyes").textContent="👁️ "+ey.n; document.getElementById("fBtnMask").textContent="🎭 "+mk;
+    document.getElementById("fBtnOutfit").textContent="👘 "+ot; document.getElementById("fBtnAcc").textContent=ac==="None"?"👑 No Gear":ac;
+    document.getElementById("fBtnFace").textContent="😎 "+fc; document.getElementById("fBtnBg").textContent="🌌 "+bg.n;
+
+    const g=x.createRadialGradient(100,72,12,100,100,115); g.addColorStop(0,bg.c2); g.addColorStop(1,bg.c1);
+    x.fillStyle=g; x.fillRect(0,0,200,200);
+    x.strokeStyle=bg.g; x.lineWidth=5; x.strokeRect(2.5,2.5,195,195);
+
+    // Aura Ring
+    x.beginPath(); x.arc(100,98,70,0,Math.PI*2); x.strokeStyle=bg.g+"55"; x.lineWidth=3; x.stroke();
+
+    if(ac.includes("Katana")){
+      x.strokeStyle="#e2e8f0"; x.lineWidth=5; x.beginPath(); x.moveTo(42,165); x.lineTo(158,38); x.stroke();
+      x.strokeStyle="#facc15"; x.lineWidth=7; x.beginPath(); x.moveTo(136,48); x.lineTo(150,62); x.stroke();
+    }
+
+    x.fillStyle=hc.c;
+    if(hr.includes("Long")){x.beginPath();x.roundRect(48,64,104,120,38);x.fill();}
+    else if(hr.includes("Twin")){x.beginPath();x.ellipse(46,120,15,46,-0.22,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(154,120,15,46,0.22,0,Math.PI*2);x.fill();}
+    else if(hr==="Ponytail"){x.beginPath();x.ellipse(140,70,18,42,0.45,0,Math.PI*2);x.fill();}
+
+    // Neck & Outfit
+    x.fillStyle="#f1c2a5"; x.fillRect(88,126,24,24);
+    const oc={"🩺 Doctor Coat":"#f8fafc","Cyber Hoodie":"#0f172a","Demon Armor":"#7f1d1d","Ninja Suit":"#18181b","Royal Kimono":"#6d28d9","Princess Dress":"#db2777"};
+    x.fillStyle=oc[ot]; x.beginPath(); x.moveTo(36,200); x.quadraticCurveTo(46,148,100,148); x.quadraticCurveTo(154,148,164,200); x.fill();
+    x.strokeStyle=bg.g; x.lineWidth=2.5; x.stroke();
+    if(ot==="🩺 Doctor Coat"){
+      x.strokeStyle="#38bdf8"; x.lineWidth=3.5;
+      x.beginPath(); x.moveTo(82,148); x.quadraticCurveTo(78,176,100,178); x.quadraticCurveTo(122,176,118,148); x.stroke();
+      x.fillStyle="#cbd5e1"; x.beginPath(); x.arc(100,180,6,0,Math.PI*2); x.fill();
+    }
+
+    // Head
+    x.fillStyle="#fbd3b8"; x.beginPath(); x.moveTo(64,84); x.quadraticCurveTo(62,124,100,136); x.quadraticCurveTo(138,124,136,84); x.arc(100,84,36,0,Math.PI,true); x.fill();
+
+    if(ey.sh){
+      x.fillStyle=ey.c; x.beginPath(); x.roundRect(66,88,68,15,5); x.fill();
+      if(ey.n==="Cyber Visor"){x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.moveTo(74,95);x.lineTo(126,95);x.stroke();}
+    } else {
+      [83,117].forEach((ex,i)=>{
+        if(fc==="Wink"&&i===1){x.strokeStyle="#111";x.lineWidth=2.5;x.beginPath();x.arc(ex,96,8,Math.PI,Math.PI*2);x.stroke();return;}
+        x.fillStyle="#fff";x.beginPath();x.ellipse(ex,96,9.5,7.5,0,0,Math.PI*2);x.fill();
+        x.fillStyle=ey.c;x.beginPath();x.arc(ex,96.5,6,0,Math.PI*2);x.fill();
+        x.fillStyle="#090d16";x.beginPath();x.arc(ex,96.5,2.8,0,Math.PI*2);x.fill();
+        x.fillStyle="#fff";x.beginPath();x.arc(ex-2,94,2,0,Math.PI*2);x.fill();
+      });
+    }
+
+    x.strokeStyle="#9f1239"; x.lineWidth=2.4;
+    if(fc==="Cute Smile"){x.beginPath();x.arc(100,115,7,0.1*Math.PI,0.9*Math.PI);x.stroke();}
+    else if(fc==="Cat :3"){x.beginPath();x.arc(95,116,4.5,0,Math.PI);x.stroke();x.beginPath();x.arc(105,116,4.5,0,Math.PI);x.stroke();}
+    else if(fc==="Fierce Warrior"){x.beginPath();x.moveTo(91,119);x.lineTo(100,114);x.lineTo(109,119);x.stroke();}
+    else{x.beginPath();x.moveTo(92,117);x.quadraticCurveTo(101,121,109,114);x.stroke();}
+
+    if(mk!=="No Mask"){
+      x.fillStyle=mk==="Oni Fang"?"#991b1b":"#0f172a";
+      x.beginPath();x.arc(100,104,35,0.08*Math.PI,0.92*Math.PI);x.fill();
+      if(mk==="Oni Fang"){x.fillStyle="#fff";x.beginPath();x.moveTo(82,118);x.lineTo(87,106);x.lineTo(92,118);x.fill();x.beginPath();x.moveTo(108,118);x.lineTo(113,106);x.lineTo(118,118);x.fill();}
+    }
+
+    x.fillStyle=hc.c;
+    if(hr==="Spiky Hero"||hr==="Wolf Cut"||hr==="Messy Boy"){
+      // Full hair dome + sideburns + sharp anime bangs
+      x.beginPath(); x.arc(100,82,39,Math.PI*0.92,Math.PI*2.08); x.fill();
+      x.beginPath();
+      x.moveTo(61,80); x.lineTo(64,104); x.lineTo(70,84); // Left sideburn
+      x.lineTo(82,92); x.lineTo(90,74); x.lineTo(100,94); x.lineTo(110,74); x.lineTo(118,92); // Front bangs
+      x.lineTo(130,84); x.lineTo(136,104); x.lineTo(139,80); // Right sideburn
+      x.lineTo(134,46); x.lineTo(116,58); x.lineTo(100,38); x.lineTo(84,58); x.lineTo(66,46); // Top spikes
+      x.closePath(); x.fill();
+    } else {
+      x.beginPath();x.arc(100,80,39,Math.PI,Math.PI*2);x.fill();
+      x.beginPath();x.moveTo(62,80);x.lineTo(75,94);x.lineTo(86,78);x.lineTo(100,95);x.lineTo(114,78);x.lineTo(125,94);x.lineTo(138,80);x.closePath();x.fill();
+      if(hr==="Samurai Bun"){x.beginPath();x.arc(100,38,15,0,Math.PI*2);x.fill();}
+    }
+
+    if(ac.includes("Crown")||ac.includes("Tiara")){x.fillStyle="#facc15";x.beginPath();x.moveTo(72,50);x.lineTo(81,30);x.lineTo(91,46);x.lineTo(100,26);x.lineTo(109,46);x.lineTo(119,30);x.lineTo(128,50);x.fill();}
+    else if(ac.includes("Horns")){x.fillStyle="#ef4444";x.beginPath();x.moveTo(68,58);x.lineTo(52,24);x.lineTo(82,48);x.fill();x.beginPath();x.moveTo(132,58);x.lineTo(148,24);x.lineTo(118,48);x.fill();}
+    else if(ac.includes("Headset")){x.strokeStyle="#38bdf8";x.lineWidth=6;x.beginPath();x.arc(100,82,42,Math.PI,Math.PI*2);x.stroke();x.fillStyle="#38bdf8";x.fillRect(54,75,9,25);x.fillRect(137,75,9,25);}
+    else if(ac.includes("Cat")){x.fillStyle=hc.c;x.beginPath();x.moveTo(64,60);x.lineTo(56,26);x.lineTo(84,48);x.fill();x.beginPath();x.moveTo(136,60);x.lineTo(144,26);x.lineTo(116,48);x.fill();}
+    else if(ac.includes("Ribbon")){x.font="32px serif";x.fillText("🎀",122,54);}
+    else if(ac.includes("Halo")){x.strokeStyle="#fde047";x.lineWidth=4;x.beginPath();x.ellipse(100,28,28,7,0,0,Math.PI*2);x.stroke();}
+  };
+
+  window.stepForge=(k)=>{st[k]=(st[k]+1)%O[k].length;window.renderForge();};
+  window.randForge=()=>{Object.keys(st).forEach(k=>st[k]=Math.floor(Math.random()*O[k].length));window.renderForge();};
+  window.saveForge=()=>{
+    const c=document.getElementById("avForgeCvs");if(!c)return;
+    const u=c.toDataURL("image/jpeg",0.86);
+    window._myChosenAvatar=u;localStorage.setItem("sammu_avatar",u);
+    const p=document.getElementById("myCustomAvPreview");if(p){p.src=u;p.style.display="block";}
+    document.getElementById("avForgeModal").style.display="none";
+  };
+
+  // Universal Tap-to-View Avatar Zoom (works for all avatars in chat + preview)
+  document.addEventListener("click",(e)=>{
+    const img=e.target&&e.target.tagName==="IMG"?e.target:null;
+    if(!img||img.id==="avZoomImg"||!img.src)return;
+    if(img.id==="myCustomAvPreview"||img.closest("#chatMessages,#chatBox,#messages,.msg,.chat-msg,[id*='chat' i]")){
+      e.preventDefault(); e.stopPropagation();
+      const m=document.getElementById("avZoomModal"),zi=document.getElementById("avZoomImg"),zt=document.getElementById("avZoomTitle");
+      zi.src=img.src;
+      const w=img.closest("div");
+      zt.textContent=img.id==="myCustomAvPreview"?"🔥 Your Custom Avatar":((w&&w.querySelector("b,strong,span")?.textContent)||"✨ Player Avatar");
+      m.style.display="flex";
+    }
+  },true);
+
+  const mount=setInterval(()=>{
+    const ninja=Array.from(document.querySelectorAll("button,div")).find(el=>el.children.length===0&&el.textContent.trim()==="🥷");
+    if(ninja&&ninja.parentElement&&!document.getElementById("proDeck1000")){
+      clearInterval(mount);
+      const deck=document.createElement("div");
+      deck.id="proDeck1000";
+      deck.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(15,23,42,0.92);border:1.5px solid #38bdf8;border-radius:18px;padding:8px 10px;margin:8px auto;max-width:350px;box-shadow:0 0 22px rgba(56,189,248,0.3);";
+      const prev=document.createElement("img");
+      prev.id="myCustomAvPreview";
+      prev.src=localStorage.getItem("sammu_avatar")||"";
+      prev.style.cssText="width:56px;height:56px;border-radius:14px;border:2.5px solid #f472b6;object-fit:cover;background:#1e1b4b;cursor:pointer;flex-shrink:0;display:"+(prev.src.startsWith("data:image")?"block":"none")+";";
+      const btns=document.createElement("div");
+      btns.style.cssText="display:flex;flex-direction:column;gap:5px;flex:1;";
+      const b1=document.createElement("button");
+      b1.type="button";b1.textContent="⚡ Customize Avatar (1000x)";
+      b1.style.cssText="width:100%;padding:8px;border:none;border-radius:10px;background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);color:#fff;font-weight:900;font-size:11px;cursor:pointer;";
+      b1.onclick=()=>{document.getElementById("avForgeModal").style.display="flex";window.renderForge();};
+      const b2=document.createElement("button");
+      b2.type="button";b2.textContent="🎲 Instant Random Look";
+      b2.style.cssText="width:100%;padding:6px;border:1px solid #38bdf8;border-radius:10px;background:#1e293b;color:#7dd3fc;font-weight:900;font-size:10px;cursor:pointer;";
+      b2.onclick=()=>{window.randForge();window.saveForge();};
+      btns.appendChild(b1);btns.appendChild(b2);
+      deck.appendChild(prev);deck.appendChild(btns);
+      ninja.parentElement.parentElement.insertBefore(deck,ninja.parentElement);
+    }
+    if(typeof socket!=="undefined"&&!socket._avHooked){
+      socket._avHooked=true;
+      const oe=socket.emit.bind(socket);
+      socket.emit=function(ev,d,...r){
+        if(ev==="joinRoom"&&d&&typeof d==="object"){
+          const av=window._myChosenAvatar||localStorage.getItem("sammu_avatar");
+          if(av&&av.startsWith("data:image"))d.avatar=av;
+        }
+        return oe(ev,d,...r);
+      };
+    }
+  },80);
+})();
+</script>
+<script id="r3dScript">
+(function(){
+  function startCoaster(){
+    const ov=document.getElementById("srvBrowserOverlay");
+    if(!ov||window._r3dOk)return false;
+    window._r3dOk=true;
+    const box=document.getElementById("srvBrowserBox");
+    const tb=document.createElement("div"); tb.id="r3dTopBar";
+    tb.innerHTML='<span id="r3dStatus" style="color:#67e8f9;padding-left:6px;">🎢 COASTER RIDE</span><div style="display:flex;gap:5px;"><button id="r3dBtnTrack" style="background:#38bdf8;color:#050814;border:none;border-radius:999px;padding:4px 10px;font-weight:900;font-size:10px;">🎢 Coaster</button><button id="r3dBtnCustom" style="background:#1e293b;color:#fff;border:1px solid #38bdf8;border-radius:999px;padding:4px 10px;font-weight:900;font-size:10px;">✨ Custom / +New</button></div>';
+    ov.appendChild(tb);
+    const dk=document.createElement("div"); dk.id="r3dBottomDock";
+    dk.innerHTML='<div style="font-size:11px;color:#cbd5e1;background:rgba(5,8,20,0.82);padding:3px 12px;border-radius:999px;border:1px solid rgba(56,189,248,0.3);">👈 Swipe Track • Hold TURBO • Tap Gate 👉</div><button id="r3dDriveBtn">🎢 RIDE INTO ARENA</button>';
+    ov.appendChild(dk);
+    document.getElementById("r3dBtnTrack").onclick=()=>{if(box)box.classList.remove("show-custom-drawer");if(typeof switchSrvTab==="function")switchSrvTab("official");};
+    document.getElementById("r3dBtnCustom").onclick=()=>{if(box)box.classList.toggle("show-custom-drawer");if(typeof switchSrvTab==="function")switchSrvTab("custom");};
+
+    const c=document.createElement("canvas"); c.id="r3dCanvas"; ov.insertBefore(c,ov.firstChild);
+    const ctx=c.getContext("2d"); let w=c.width=innerWidth, h=c.height=innerHeight;
+    addEventListener("resize",()=>{w=c.width=innerWidth;h=c.height=innerHeight;});
+
+    let rideAng=Math.PI/2, rideVel=0, dir=0, hold=false, orb=0, ovl=0, drg=false, mov=false, sx=0, lx=0, gates=[], near=null, bst=0;
+    const t0=Date.now(), sparks=[], stars=Array.from({length:60},()=>({x:Math.random()*w,y:Math.random()*h*0.5,r:Math.random()*1.6+0.4}));
+
+    const hillY=(ang)=> 38 - Math.sin(ang * 3) * 44 - Math.cos(ang * 2) * 18;
+    const proj=(x,y,z)=>{const d=480+z;if(d<=30)return null;const s=380/d;return{sx:w/2+x*s,sy:h*0.5+y*s,s,z};};
+
+    c.addEventListener("pointerdown",e=>{drg=true;mov=false;hold=true;sx=lx=e.clientX;ovl=0;dir=e.clientX>=w/2?1:-1;});
+    c.addEventListener("pointermove",e=>{if(!drg)return;if(Math.abs(e.clientX-sx)>14)mov=true;ovl=(e.clientX-lx)*0.0085;orb+=ovl;lx=e.clientX;});
+    addEventListener("pointerup",e=>{hold=false;dir=0;if(drg&&!mov&&e.target===c){const b=window._elBanner;if(b&&e.clientX>=b.x&&e.clientX<=b.x+b.w&&e.clientY>=b.y&&e.clientY<=b.y+b.h){location.href="/elemental-world.html";return;}for(let i=gates.length-1;i>=0;i--){const g=gates[i];if(Math.abs(e.clientX-g.sx)<=g.gw/2+14&&Math.abs(e.clientY-g.sy)<=g.gh/2+14){go(g);break;}}}drg=false;});
+    const go=(g)=>{if(g&&g.el){bst=28;setTimeout(()=>g.el.click(),160);}};
+    document.getElementById("r3dDriveBtn").onclick=()=>go(near);
+
+    function drawCart(ang, isLead, act){
+      const y=hillY(ang), p=proj(Math.cos(ang)*225, y-6, Math.sin(ang)*225);
+      const p2=proj(Math.cos(ang+0.07)*225, hillY(ang+0.07)-6, Math.sin(ang+0.07)*225);
+      if(!p||!p2)return;
+      if(isLead&&act) sparks.push({x:p.sx,y:p.sy+4,vx:(Math.random()-0.5)*5,vy:-Math.random()*3.5,l:1});
+      ctx.save(); ctx.translate(p.sx,p.sy); ctx.scale(p.s*1.12,p.s*1.12);
+      ctx.rotate(Math.atan2(p2.sy-p.sy,p2.sx-p.sx));
+      ctx.fillStyle=isLead?"#0f172a":"#1e1b4b"; ctx.strokeStyle=isLead?"#facc15":"#38bdf8"; ctx.lineWidth=2.4;
+      ctx.beginPath(); ctx.roundRect(-22,-11,44,18,6); ctx.fill(); ctx.stroke();
+      // Passengers silhouettes
+      ctx.fillStyle=isLead?"#38bdf8":"#f472b6";
+      ctx.beginPath(); ctx.arc(-6,-13,5,0,Math.PI*2); ctx.arc(8,-13,5,0,Math.PI*2); ctx.fill();
+      if(isLead){
+        const fl=act?(20+Math.random()*12):(8+Math.random()*4);
+        ctx.fillStyle=act?"#facc15":"#ec4899";
+        ctx.beginPath(); ctx.moveTo(-23,-6); ctx.lineTo(-23-fl,0); ctx.lineTo(-23,6); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function loop(){
+      if(ov.style.display==="none"){tb.style.display="none";dk.style.display="none";return;}
+      requestAnimationFrame(loop);
+      const el=(Date.now()-t0)/1000, auto=el<5.0; if(bst>0)bst--;
+      const stEl=document.getElementById("r3dStatus");
+      if(auto){rideAng=el*3.2;orb=el*0.9;if(stEl)stEl.textContent="🎢 LOOPING ("+Math.max(0,5-el).toFixed(1)+"s)";}
+      else{if(hold)rideVel+=dir*0.0055;rideVel*=0.92;rideAng+=rideVel;if(!drg){orb+=ovl;ovl*=0.93;}if(stEl)stEl.textContent=hold?"⚡ TURBO COASTER!":"👆 TAP GATE TO RIDE";}
+      const act=auto||hold||bst>0;
+
+      ctx.fillStyle="#040712"; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle="rgba(255,255,255,0.65)";
+      stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();});
+
+      // Twin-Rail Roller Coaster + Neon Support Pillars
+      const SEGS=64;
+      for(let i=0;i<SEGS;i++){
+        const a1=(i/SEGS)*Math.PI*2+orb, a2=((i+1)/SEGS)*Math.PI*2+orb;
+        const y1=hillY(a1), y2=hillY(a2);
+        const o1=proj(Math.cos(a1)*255,y1,Math.sin(a1)*255), o2=proj(Math.cos(a2)*255,y2,Math.sin(a2)*255);
+        const i1=proj(Math.cos(a1)*195,y1,Math.sin(a1)*195), i2=proj(Math.cos(a2)*195,y2,Math.sin(a2)*195);
+        if(!o1||!o2||!i1||!i2)continue;
+        if(i%4===0){
+          const b1=proj(Math.cos(a1)*225,135,Math.sin(a1)*225), m1=proj(Math.cos(a1)*225,y1,Math.sin(a1)*225);
+          if(b1&&m1){ctx.strokeStyle="rgba(139,92,246,0.38)";ctx.lineWidth=2*m1.s;ctx.beginPath();ctx.moveTo(m1.sx,m1.sy);ctx.lineTo(b1.sx,b1.sy);ctx.stroke();}
+        }
+        // Cross ties
+        ctx.strokeStyle="rgba(56,189,248,0.45)"; ctx.lineWidth=1.5*o1.s;
+        ctx.beginPath(); ctx.moveTo(i1.sx,i1.sy); ctx.lineTo(o1.sx,o1.sy); ctx.stroke();
+        // Outer & Inner Glowing Rails
+        ctx.strokeStyle=i%2===0?"#38bdf8":"#ec4899"; ctx.lineWidth=Math.max(1.8,3*o1.s);
+        ctx.beginPath(); ctx.moveTo(o1.sx,o1.sy); ctx.lineTo(o2.sx,o2.sy); ctx.stroke();
+        ctx.strokeStyle="#a855f7"; ctx.lineWidth=Math.max(1.5,2.5*i1.s);
+        ctx.beginPath(); ctx.moveTo(i1.sx,i1.sy); ctx.lineTo(i2.sx,i2.sy); ctx.stroke();
+      }
+
+      // Center 3D Rotating Wireframe Hologram Globe + Elemental Banner
+      const gc=proj(0,-30,0);
+      if(gc){
+        const R=62, beam=ctx.createRadialGradient(gc.sx,gc.sy+32*gc.s,4,gc.sx,gc.sy,R*1.5*gc.s);
+        beam.addColorStop(0,"rgba(56,189,248,0.42)"); beam.addColorStop(0.6,"rgba(168,85,247,0.16)"); beam.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.fillStyle=beam; ctx.beginPath(); ctx.arc(gc.sx,gc.sy,R*1.5*gc.s,0,Math.PI*2); ctx.fill();
+        ctx.lineWidth=1.2;
+        for(let m=0;m<6;m++){
+          const lon=(m/6)*Math.PI+el*1.2;
+          ctx.strokeStyle=m%2===0?"rgba(56,189,248,0.58)":"rgba(232,121,249,0.48)";
+          ctx.beginPath();
+          for(let s=0;s<=20;s++){const lt=(s/20)*Math.PI*2,p=proj(Math.cos(lt)*Math.cos(lon)*R,-30+Math.sin(lt)*R,Math.cos(lt)*Math.sin(lon)*R);if(p){if(s===0)ctx.moveTo(p.sx,p.sy);else ctx.lineTo(p.sx,p.sy);}}
+          ctx.stroke();
+        }
+        [-0.5,0,0.5].forEach((lf,idx)=>{
+          const rY=-30+lf*R, rR=Math.cos(Math.asin(lf))*R;
+          ctx.strokeStyle=idx===1?"rgba(250,204,21,0.8)":"rgba(103,232,249,0.48)";
+          ctx.beginPath();
+          for(let s=0;s<=24;s++){const a=(s/24)*Math.PI*2+el,p=proj(Math.cos(a)*rR,rY,Math.sin(a)*rR);if(p){if(s===0)ctx.moveTo(p.sx,p.sy);else ctx.lineTo(p.sx,p.sy);}}
+          ctx.stroke();
+        });
+        const bw=176*gc.s, bh=30*gc.s;
+        ctx.fillStyle="rgba(6,12,28,0.88)"; ctx.beginPath(); ctx.roundRect(gc.sx-bw/2,gc.sy-bh/2,bw,bh,8*gc.s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle="#67e8f9"; ctx.font="900 "+Math.max(8,Math.round(9.5*gc.s))+"px sans-serif"; ctx.textAlign="center";
+        ctx.fillText("WELCOME TO",gc.sx,gc.sy-2*gc.s);
+        ctx.fillStyle="#facc15"; ctx.font="900 "+Math.max(9,Math.round(11*gc.s))+"px sans-serif";
+        ctx.fillText("SAMMUVERSE",gc.sx,gc.sy+10*gc.s);
+        const tb2=proj(0,-125,0);
+        if(tb2){
+          const tw=180*tb2.s, th=32*tb2.s; window._elBanner={x:tb2.sx-tw/2,y:tb2.sy-th/2,w:tw,h:th};
+          ctx.fillStyle="rgba(10,18,40,0.92)"; ctx.strokeStyle="#4ade80"; ctx.beginPath(); ctx.roundRect(window._elBanner.x,window._elBanner.y,tw,th,10*tb2.s); ctx.fill(); ctx.stroke();
+          ctx.fillStyle="#4ade80"; ctx.fillText("⚔️ ELEMENTAL REALMS 2.5D",tb2.sx,tb2.sy+3*tb2.s);
+        }
+      }
+
+      const cwa=rideAng+orb;
+      const cards=Array.from(document.querySelectorAll("#srvListContainer .srv-card")), tot=Math.max(1,cards.length);
+      let bd=999; near=null;
+      gates=cards.map((el,i)=>{
+        const title=(el.querySelector("div>div")?.textContent||("Server "+(i+1))).trim(), badge=(el.querySelector(".srv-pill")?.textContent||"0/20").trim();
+        const ang=(i/tot)*Math.PI*2+orb, pt=proj(Math.cos(ang)*225, hillY(ang)-46, Math.sin(ang)*225);
+        if(!pt)return null;
+        const df=Math.abs(Math.atan2(Math.sin(ang-cwa),Math.cos(ang-cwa)));
+        if(df<bd){bd=df;near={title,el};}
+        return{title,badge,el,...pt,gw:112*pt.s,gh:42*pt.s};
+      }).filter(Boolean).sort((a,b)=>b.z-a.z);
+
+      if(near)document.getElementById("r3dDriveBtn").textContent="🎢 RIDE INTO "+near.title.toUpperCase();
+      gates.forEach(g=>{
+        const tg=near&&g.el===near.el;
+        ctx.fillStyle=tg?"rgba(30,27,75,0.95)":"rgba(8,12,26,0.85)"; ctx.strokeStyle=tg?"#facc15":"#38bdf8"; ctx.lineWidth=tg?3:1.5;
+        ctx.beginPath(); ctx.roundRect(g.sx-g.gw/2,g.sy-g.gh/2,g.gw,g.gh,10*g.s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=tg?"#fde047":"#fff"; ctx.font="900 "+Math.max(8,Math.round(10*g.s))+"px sans-serif"; ctx.textAlign="center";
+        ctx.fillText(g.title.slice(0,17),g.sx,g.sy-2*g.s);
+        ctx.fillStyle="#38bdf8"; ctx.font="bold "+Math.max(7,Math.round(8*g.s))+"px sans-serif";
+        ctx.fillText(g.badge,g.sx,g.sy+12*g.s);
+      });
+
+      // 3-Cart Coaster Train + Sparks
+      drawCart(cwa-0.36, false, false);
+      drawCart(cwa-0.18, false, false);
+      drawCart(cwa, true, act);
+      for(let i=sparks.length-1;i>=0;i--){
+        const sp=sparks[i]; sp.x+=sp.vx; sp.y+=sp.vy; sp.l-=0.07;
+        if(sp.l<=0){sparks.splice(i,1);continue;}
+        ctx.fillStyle="rgba(250,204,21,"+sp.l+")"; ctx.fillRect(sp.x,sp.y,3,3);
+      }
+    }
+    loop(); return true;
+  }
+  if(!startCoaster()){const t=setInterval(()=>{if(startCoaster())clearInterval(t);},40);}
+})();
+</script><script>
+setInterval(()=>{
+  const c = document.getElementById("chatMessages") || document.getElementById("chatBox");
+  if(c){ c.style.display="flex"; c.style.opacity="1"; c.style.visibility="visible"; }
+}, 1000);
+</script><div id="fixScrambleBox" style="display:none;position:fixed;top:13%;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg,#1e1b4b,#311042);border:2.5px solid #38bdf8;border-radius:18px;padding:12px 16px;text-align:center;color:#fff;box-shadow:0 0 30px rgba(56,189,248,0.65);width:88%;max-width:340px;">
+  <div style="font-size:11px;font-weight:900;color:#7dd3fc;">🔤 WORD SCRAMBLE — UNSCRAMBLE THIS!</div>
+  <div id="fixScrambleLetters" style="font-size:26px;font-weight:900;letter-spacing:6px;color:#fde047;margin:8px 0;background:rgba(0,0,0,0.45);padding:8px;border-radius:12px;"></div>
+  <div style="display:flex;gap:6px;">
+    <input id="fixScrambleInp" placeholder="Type answer..." style="flex:1;padding:8px;border-radius:10px;border:1.5px solid #38bdf8;background:#090d16;color:#fff;font-size:14px;text-transform:uppercase;">
+    <button type="button" onclick="sendScrambleAns()" style="background:#10b981;border:none;color:#fff;font-weight:900;padding:8px 14px;border-radius:10px;cursor:pointer;">✅</button>
+  </div>
+</div><script id="scrChatFixJs">
+(function(){
+  window.sendScrambleAns = function(){
+    const inp = document.getElementById("fixScrambleInp");
+    const v = inp ? inp.value.trim() : "";
+    if (!v || typeof socket === "undefined") return;
+    socket.emit("submitScramble", v);
+    socket.emit("chatMessage", v);
+    inp.value = "";
+  };
+
+  let lastMsgCount = 0, stuckTicks = 0;
+  const hook = setInterval(() => {
+    if (typeof socket !== "undefined" && !socket._scrBound) {
+      socket._scrBound = true;
+      const updateScr = (gd) => {
+        const b = document.getElementById("fixScrambleBox");
+        const l = document.getElementById("fixScrambleLetters");
+        if (!b || !l) return;
+        const word = gd && (gd.scrambleWord || gd.scrambledWord || (gd.gameState === "scramble" && gd.currentWord));
+        if (gd && gd.gameState === "scramble" && word) {
+          l.textContent = String(word).toUpperCase();
+          b.style.display = "block";
+        } else {
+          b.style.display = "none";
+        }
+      };
+      socket.on("syncGame", updateScr);
+      socket.on("gameState", updateScr);
+      socket.on("scrambleWord", (w) => updateScr({ gameState: "scramble", scrambleWord: w }));
+      socket.on("disconnect", () => { setTimeout(() => { if (!socket.connected) socket.connect(); }, 800); });
+    }
+
+    // Chat auto-heal: keep visible, un-frozen, and scrolled to newest message
+    const chatBox = document.getElementById("chatMessages") || document.getElementById("messages") || document.querySelector("[id*='chat' i][style*='overflow']");
+    if (chatBox) {
+      if (chatBox.style.display === "none") chatBox.style.display = "block";
+      const count = chatBox.children.length;
+      if (count !== lastMsgCount) {
+        lastMsgCount = count;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+  }, 500);
+})();
+</script></body>
 </html>

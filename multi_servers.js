@@ -1409,7 +1409,7 @@ module.exports = function initMultiServers(app, io) {
 
         socket.on('disconnect', () => {
                     const srvId = socket.activeServerId;
-                    const uSt = srvId ? unoByServer.get(srvId) : null;
+                    const uSt = (srvId && typeof unoByServer !== 'undefined') ? unoByServer.get(srvId) : null;
                     if (uSt) {
                         const prev = uSt.players.length;
                         uSt.players = uSt.players.filter(p => p.id !== socket.id);
@@ -2031,7 +2031,7 @@ module.exports = function initMultiServers(app, io) {
 
                 socket.on('disconnect', () => {
                     const srvId = socket.activeServerId;
-                    const uSt = srvId ? unoByServer.get(srvId) : null;
+                    const uSt = (srvId && typeof unoByServer !== 'undefined') ? unoByServer.get(srvId) : null;
                     if (uSt) {
                         const prev = uSt.players.length;
                         uSt.players = uSt.players.filter(p => p.id !== socket.id);
@@ -3347,6 +3347,49 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
 
         const chatOnlyKey = getCleanEnv('HACKCLUB_AI_CHAT_KEY');
         const hcKeys = [getCleanEnv('HACKCLUB_AI_CHAT_KEY'), getCleanEnv('HACKCLUB_AI_KEY_2'), getCleanEnv('HACKCLUB_AI_KEY')].filter(Boolean);
+        // === LOCAL OFFLINE QWEN AI (127.0.0.1:8080 - ZERO TOKEN LIMIT) ===
+        if (!imageBase64) {
+            try {
+                const localUrl = 'http://' + '127.0.0.1:8080' + '/v1/chat/completions';
+                const localMsgs = [
+                    { role: 'system', content: (() => {
+                        try {
+                            const fs = require('fs');
+                            const memFile = './ai_memory.json';
+                            const mem = fs.existsSync(memFile) ? JSON.parse(fs.readFileSync(memFile, 'utf8')) : {};
+                            const uKey = String(sender || 'guest').toLowerCase();
+                            const uData = mem[uKey] || { notes: [], chats: 0 };
+                            uData.chats = (uData.chats || 0) + 1;
+                            uData.lastSeen = new Date().toLocaleDateString('en-IN');
+                            mem[uKey] = uData;
+                            fs.writeFileSync(memFile, JSON.stringify(mem, null, 2));
+                            const notesTxt = uData.notes.length ? ' Saved facts about ' + sender + ': ' + uData.notes.slice(-5).join('; ') + '.' : '';
+                            return `You are SammuVerse, a witty Hinglish gaming AI on Sammu Games (created by Samaksh). Player ${sender} has chatted ${uData.chats} times.${notesTxt} Reply naturally in Hinglish.`;
+                        } catch (e) {
+                            return 'You are SammuVerse, a witty Hinglish gaming AI on Sammu Games. Reply in Hinglish.';
+                        }
+                    })() },
+                    ...history.slice(-4).map(m => ({
+                        role: m.role === 'model' ? 'assistant' : 'user',
+                        content: (m.parts && m.parts[0] && m.parts[0].text) || ''
+                    })),
+                    { role: 'user', content: `[${sender}]: ${query}` }
+                ];
+                const lRes = await httpsReqJson(
+                    localUrl,
+                    'POST',
+                    {},
+                    { model: 'qwen-coder', messages: localMsgs, max_tokens: /code|story|explain|detail|essay|how|kyu|kaise|batao/i.test(query) ? 350 : 120, temperature: 0.8 },
+                    60000
+                );
+                if (lRes.ok && lRes.data && Array.isArray(lRes.data.choices) && lRes.data.choices[0]) {
+                    const lTxt = (lRes.data.choices[0].message && lRes.data.choices[0].message.content) || '';
+                    const cleanLocal = lTxt.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/[*#_`~]/g, '').trim();
+                    if (cleanLocal) return cleanLocal;
+                }
+            } catch (e) {}
+        }
+
         const hcHost = ['ai', 'hackclub', 'com'].join('.');
         const hcEndpoint = 'https://' + hcHost + '/proxy/v1/chat/completions';
 
@@ -3363,7 +3406,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             : `[${sender}]: ${query}`;
 
         const hcMsgs = [
-            { role: 'system', content: sys },
+            { role: 'system', content: 'You are SammuVerse, a witty Hinglish gaming AI on Sammu Games. Reply in 1-2 short punchy lines.' },
             ...history.slice(-10).map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: (m.parts && m.parts.at(0) && m.parts.at(0).text) || '' })),
             { role: 'user', content: userContent }
         ];
@@ -3569,6 +3612,80 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             const trimmed = raw.trim();
             const sender = (typeof payload === 'object' && payload && payload.username) || socket.username || 'Player';
             const room = (typeof payload === 'object' && payload && payload.serverId) || socket.activeServerId || 'srv_samaksh';
+
+            if (trimmed.toLowerCase().startsWith('!remember ')) {
+                const note = trimmed.slice(10).trim().slice(0, 120);
+                if (note) {
+                    const fs = require('fs');
+                    const memFile = './ai_memory.json';
+                    const mem = fs.existsSync(memFile) ? JSON.parse(fs.readFileSync(memFile, 'utf8')) : {};
+                    const uKey = String(sender || 'guest').toLowerCase();
+                    mem[uKey] = mem[uKey] || { notes: [], chats: 0 };
+                    mem[uKey].notes = [...(mem[uKey].notes || []).slice(-6), note];
+                    fs.writeFileSync(memFile, JSON.stringify(mem, null, 2));
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🧠 **Yaad rakh liya @${sender}!** *"${note}"* ab meri permanent memory mein save hai.`, _serverId: room });
+                }
+                return;
+            }
+
+            if (trimmed.toLowerCase() === '!memory') {
+                const fs = require('fs');
+                const memFile = './ai_memory.json';
+                const mem = fs.existsSync(memFile) ? JSON.parse(fs.readFileSync(memFile, 'utf8')) : {};
+                const uData = mem[String(sender || 'guest').toLowerCase()];
+                const list = (uData && uData.notes && uData.notes.length) ? uData.notes.join(' | ') : 'Abhi kuch save nahi hai (!remember <baat> likh ke save kar!)';
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `📂 **@${sender} Memory (${uData?.chats || 0} chats):** ${list}`, _serverId: room });
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!draw ')) {
+                const artPrompt = trimmed.slice(6).trim();
+                if (artPrompt) {
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🖌️ **@${sender}** drawing offline vector art...`, _serverId: room });
+                    try {
+                        const svgRes = await httpsReqJson('http://' + '127.0.0.1:8080' + '/v1/chat/completions', 'POST', {}, {
+                            model: 'qwen-coder',
+                            messages: [{ role: 'user', content: 'Write ONLY clean valid <svg xmlns="http://w3.org" viewBox="0 0 300 300" width="300" height="300"> code with dark background and colorful geometric art for: ' + artPrompt }],
+                            max_tokens: 350
+                        }, 45000);
+                        let svgTxt = (svgRes.ok && svgRes.data?.choices?.[0]?.message?.content) || '';
+                        const s1 = svgTxt.indexOf('<svg');
+                        const s2 = svgTxt.lastIndexOf('</svg>');
+                        if (s1 !== -1 && s2 !== -1) {
+                            const cleanSvg = svgTxt.slice(s1, s2 + 6);
+                            const dataUri = 'data:image/svg+xml;base64,' + Buffer.from(cleanSvg).toString('base64');
+                            io.to(room).emit('message', { username: "🔵 SammuVerse", avatar: "🖌️", text: `✨ **Offline AI Vector by @${sender}:** ${artPrompt}`, imageUrl: dataUri, _serverId: room });
+                            return;
+                        }
+                    } catch (e) {}
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `⚠️ Could not draw that right now, try simpler words!`, _serverId: room });
+                }
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!imagine ')) {
+                const rawPrompt = trimmed.slice(9).trim();
+                if (rawPrompt) {
+                    global.__lastImagineAt = global.__lastImagineAt || 0;
+                    const waitSec = Math.ceil((46000 - (Date.now() - global.__lastImagineAt)) / 1000);
+                    if (waitSec > 0) {
+                        io.to(room).emit('message', { username: "🔵 SammuVerse", text: `⏳ **@${sender}** image generator cooling down (**${waitSec}s** left). Tab tak **!draw ${rawPrompt}** try kar (0s cooldown, unlimited)!`, _serverId: room });
+                        return;
+                    }
+                    global.__lastImagineAt = Date.now();
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🎨 **@${sender}** generating HD AI art for: *"${rawPrompt}"*...`, _serverId: room });
+                    const imgHost = ['image', 'pollinations', 'ai'].join('.');
+                    const imgUrl = `https://${imgHost}/prompt/${encodeURIComponent(rawPrompt + ', vibrant digital art, high quality')}?width=512&height=512&nologo=true&seed=${Date.now()}`;
+                    io.to(room).emit('message', {
+                        username: "🔵 SammuVerse",
+                        avatar: "🎨",
+                        text: `🖼️ **AI Art for @${sender}:** ${rawPrompt}`,
+                        imageUrl: imgUrl,
+                        _serverId: room
+                    });
+                }
+                return;
+            }
 
             const m = trimmed.match(/^(?:!ai|!?sammu\s*verse)[\s,]+(.+)/i);
             if (m && m.at(1)) {
