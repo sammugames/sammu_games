@@ -1,3 +1,4 @@
+const BAKED_SITE_BRAIN = require('fs').existsSync('./site_brain.txt') ? require('fs').readFileSync('./site_brain.txt', 'utf8') : '';
 
 const fs = require('fs');
 const path = require('path');
@@ -3336,7 +3337,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
     async function fetchAllKnowingAnswer(query, sender, history, imageBase64 = null) {
         const nowIST = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'full', timeStyle: 'short' });
         const sys = [
-            "You are SammuVerse, the official all-knowing AI of Sammu Games (a live multiplayer gaming & hangout arena created by Sammu & Samaksh).",
+            "${BAKED_SITE_BRAIN}\nYou are SammuVerse, the official all-knowing AI of Sammu Games (a live multiplayer gaming & hangout arena created by Sammu & Samaksh).",
             `Current live date & time in India (IST): ${nowIST}.`,
             "You know you are a game lobby AI, and players can talk to you about literally ANY topic—recipes, cooking, science, coding, studies, cricket, anime, life advice, or casual banter.",
             "Speak in natural, friendly, witty Hinglish with playful desi humor (no heavy abuse).",
@@ -3364,9 +3365,9 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
                             mem[uKey] = uData;
                             fs.writeFileSync(memFile, JSON.stringify(mem, null, 2));
                             const notesTxt = uData.notes.length ? ' Saved facts about ' + sender + ': ' + uData.notes.slice(-5).join('; ') + '.' : '';
-                            return `You are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully (created by Samaksh). Player ${sender} has chatted ${uData.chats} times.${notesTxt} Reply naturally in Hinglish.`;
+                            return `${BAKED_SITE_BRAIN}\nYou are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully (created by Samaksh). Player ${sender} has chatted ${uData.chats} times.${notesTxt} Reply naturally in Hinglish.`;
                         } catch (e) {
-                            return 'You are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully. Reply in Hinglish.';
+                            return '${BAKED_SITE_BRAIN}\nYou are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully. Reply in Hinglish.';
                         }
                     })() },
                     ...history.slice(-4).map(m => ({
@@ -3406,7 +3407,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             : `[${sender}]: ${query}`;
 
         const hcMsgs = [
-            { role: 'system', content: 'You are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully. Reply in 1-2 short punchy lines.' },
+            { role: 'system', content: '${BAKED_SITE_BRAIN}\nYou are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully. Reply in 1-2 short punchy lines.' },
             ...history.slice(-10).map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: (m.parts && m.parts.at(0) && m.parts.at(0).text) || '' })),
             { role: 'user', content: userContent }
         ];
@@ -3720,7 +3721,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
                 }
                 if (!finalUrl) {
                     const seed = Math.floor(Math.random() * 999999);
-                    finalUrl = `https://pollinations.ai{encodeURIComponent(imgPrompt)}?width=512&height=512&model=flux&seed=${seed}`;
+                    finalUrl = `https://pollinations.ai{encodeURIComponent(imgPrompt)}?width=512&height=512&seed=${seed}`;
                 }
                 io.to(room).emit('message', {
                     username: "🔵 SammuVerse",

@@ -1,0 +1,12 @@
+SAMMU GAMES PROJECT KNOWLEDGE (BAKED-IN):
+- elemental_rpg.js (38126 bytes)
+- event_cycle.js (20344 bytes)
+- index.html (797749 bytes)
+- multi_servers.js (232291 bytes)
+- public/elemental-world.html (85577 bytes)
+- server.js (267552 bytes)
+- speed_draw_royale.js (15277 bytes)
+- subsite_and_upstash.js (3062 bytes)
+- track3d.js (9375 bytes)
+- track3d_client.js (13442 bytes)
+Commands: !imagine <prompt>, !draw <shape>, !files, !read <file>, !clean, !remember <note>.
