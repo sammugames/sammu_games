@@ -3698,6 +3698,157 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             }
 
             if (trimmed.toLowerCase().startsWith('!imagine ')) {
+                const imgPrompt = trimmed.slice(9).trim();
+                if (!imgPrompt) return;
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🎨 **@${sender}** generating HD AI art for: *"${imgPrompt}"*...`, _serverId: room });
+                let finalUrl = '';
+                const hcKey = '';
+                if (hcKey) {
+                    try {
+                        const hcRes = await httpsReqJson('https://hackclub.com', 'POST', {
+                            'Authorization': 'Bearer ' + hcKey
+                        }, {
+                            model: 'google/gemini-2.5-flash-image',
+                            messages: [{ role: 'user', content: 'Generate a clean high-detail square digital illustration: ' + imgPrompt }],
+                            modalities: ['image', 'text']
+                        }, 30000);
+                        const imgs = hcRes.ok && hcRes.data?.choices?.[0]?.message?.images;
+                        if (Array.isArray(imgs) && imgs[0]?.image_url?.url) {
+                            finalUrl = imgs[0].image_url.url;
+                        }
+                    } catch (e) {}
+                }
+                if (!finalUrl) {
+                    const seed = Math.floor(Math.random() * 999999);
+                    finalUrl = `https://pollinations.ai{encodeURIComponent(imgPrompt)}?width=512&height=512&model=flux&seed=${seed}`;
+                }
+                io.to(room).emit('message', {
+                    username: "🔵 SammuVerse",
+                    text: `🖼️ **AI Art for @${sender}:** ${imgPrompt}`,
+                    image: finalUrl,
+                    _serverId: room
+                });
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!draw ')) {
+                const drawPrompt = trimmed.slice(6).trim();
+                if (!drawPrompt) return;
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `✏️ **@${sender}** drawing vector art for: *"${drawPrompt}"*...`, _serverId: room });
+                try {
+                    const svgRes = await httpsReqJson('http://127.0.0', 'POST', {}, {
+                        model: 'qwen-coder',
+                        messages: [{
+                            role: 'user',
+                            content: `Output ONLY raw SVG inner shapes (<circle>, <rect>, <polygon>, <path>) inside viewBox="0 0 240 240" for: ${drawPrompt}. Use bright colors. No <svg> wrapper, no markdown.`
+                        }],
+                        temperature: 0.5,
+                        max_tokens: 220
+                    }, 30000);
+                    let inner = (svgRes.ok && svgRes.data?.choices?.[0]?.message?.content || '').replace(/```[a-z]*|```/gi, '').trim();
+                    inner = inner.replace(/<\/?svg[^>]*>/gi, '').trim();
+                    if (!/<(circle|rect|polygon|path|ellipse|line)/i.test(inner)) {
+                        inner = `<circle cx="120" cy="110" r="65" fill="#ffbe0b"/><circle cx="98" cy="95" r="10" fill="#111"/><circle cx="142" cy="95" r="10" fill="#111"/><path d="M90 130 Q120 155 150 130" stroke="#111" stroke-width="7" fill="none"/>`;
+                    }
+                    const fullSvg = `<svg xmlns="http://w3.org" viewBox="0 0 240 240" width="240" height="240" style="background:#0f172a;border-radius:14px">${inner}</svg>`;
+                    const b64 = 'data:image/svg+xml;base64,' + Buffer.from(fullSvg).toString('base64');
+                    io.to(room).emit('message', {
+                        username: "🔵 SammuVerse",
+                        text: `🎨 **Vector Sketch for @${sender}:** ${drawPrompt}`,
+                        image: b64,
+                        _serverId: room
+                    });
+                } catch (e) {
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `⚠️ Sketch error: ${e.message}`, _serverId: room });
+                }
+                return;
+            }
+
+            if (trimmed.toLowerCase() === '!files') {
+                const fs = require('fs');
+                const path = require('path');
+                const listDir = (dir, prefix = '') => {
+                    let out = [];
+                    for (const item of fs.readdirSync(dir)) {
+                        if (['node_modules', '.git', '.env'].includes(item) || item.endsWith('.bak')) continue;
+                        const full = path.join(dir, item);
+                        if (fs.statSync(full).isDirectory()) out.push(...listDir(full, prefix + item + '/'));
+                        else if (/\.(js|html|css|json)$/i.test(item)) out.push(prefix + item);
+                    }
+                    return out;
+                };
+                const files = listDir('.').slice(0, 25).join(', ');
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `📁 **Project Files:** ${files}`, _serverId: room });
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!read ')) {
+                const fs = require('fs');
+                const path = require('path');
+                const targetFile = path.normalize(trimmed.slice(6).trim()).replace(/^(\.\.(\/|\\|$))+/, '');
+                if (!targetFile || targetFile.includes('.env') || !fs.existsSync(targetFile) || fs.statSync(targetFile).isDirectory()) {
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `⚠️ File nahi mili ya restricted hai! **!files** likh ke list dekh.`, _serverId: room });
+                    return;
+                }
+                const snippet = fs.readFileSync(targetFile, 'utf8').slice(0, 1800);
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🔍 **Reading ${targetFile}...**`, _serverId: room });
+                const ans = await fetchAllKnowingAnswer(`Summarize what this file (${targetFile}) does and list any bugs in 4 short lines:\n\n${snippet}`, sender, [], room, null);
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `📄 **${targetFile}:** ${ans}`, _serverId: room });
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!remember ')) {
+                const note = trimmed.slice(10).trim().slice(0, 120);
+                if (note) {
+                    const fs = require('fs');
+                    const memFile = './ai_memory.json';
+                    const mem = fs.existsSync(memFile) ? JSON.parse(fs.readFileSync(memFile, 'utf8')) : {};
+                    const uKey = String(sender || 'guest').toLowerCase();
+                    mem[uKey] = mem[uKey] || { notes: [], chats: 0 };
+                    mem[uKey].notes = [...(mem[uKey].notes || []).slice(-6), note];
+                    fs.writeFileSync(memFile, JSON.stringify(mem, null, 2));
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🧠 **Yaad rakh liya @${sender}!** *"${note}"* ab meri permanent memory mein save hai.`, _serverId: room });
+                }
+                return;
+            }
+
+            if (trimmed.toLowerCase() === '!memory') {
+                const fs = require('fs');
+                const memFile = './ai_memory.json';
+                const mem = fs.existsSync(memFile) ? JSON.parse(fs.readFileSync(memFile, 'utf8')) : {};
+                const uData = mem[String(sender || 'guest').toLowerCase()];
+                const list = (uData && uData.notes && uData.notes.length) ? uData.notes.join(' | ') : 'Abhi kuch save nahi hai (!remember <baat> likh ke save kar!)';
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `📂 **@${sender} Memory (${uData?.chats || 0} chats):** ${list}`, _serverId: room });
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!draw ')) {
+                const artPrompt = trimmed.slice(6).trim();
+                if (artPrompt) {
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🖌️ **@${sender}** drawing offline vector art...`, _serverId: room });
+                    try {
+                        const svgRes = await httpsReqJson('http://' + '127.0.0.1:8080' + '/v1/chat/completions', 'POST', {}, {
+                            model: 'qwen-coder',
+                            messages: [{ role: 'user', content: 'Write ONLY clean valid <svg xmlns="http://w3.org" viewBox="0 0 300 300" width="300" height="300"> code with dark background and colorful geometric art for: ' + artPrompt }],
+                            max_tokens: 240
+                        }, 45000);
+                        let svgTxt = (svgRes.ok && svgRes.data?.choices?.[0]?.message?.content) || '';
+                        const s1 = svgTxt.indexOf('<svg');
+                        if (s1 !== -1) {
+                            let cleanSvg = svgTxt.slice(s1);
+                            const s2 = cleanSvg.lastIndexOf('</svg>');
+                            cleanSvg = s2 !== -1 ? cleanSvg.slice(0, s2 + 6) : (cleanSvg + '</svg>');
+                            const dataUri = 'data:image/svg+xml;base64,' + Buffer.from(cleanSvg).toString('base64');
+                            io.to(room).emit('message', { username: "🔵 SammuVerse", avatar: "🖌️", text: `✨ **Offline AI Vector by @${sender}:** ${artPrompt}`, imageUrl: dataUri, _serverId: room });
+                            return;
+                        }
+                    } catch (e) {}
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `⚠️ Could not draw that right now, try simpler words!`, _serverId: room });
+                }
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!imagine ')) {
                 const rawPrompt = trimmed.slice(9).trim();
                 if (rawPrompt) {
                     global.__lastImagineAt = global.__lastImagineAt || 0;
