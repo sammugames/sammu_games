@@ -3364,9 +3364,9 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
                             mem[uKey] = uData;
                             fs.writeFileSync(memFile, JSON.stringify(mem, null, 2));
                             const notesTxt = uData.notes.length ? ' Saved facts about ' + sender + ': ' + uData.notes.slice(-5).join('; ') + '.' : '';
-                            return `You are SammuVerse, a witty Hinglish gaming AI on Sammu Games (created by Samaksh). Player ${sender} has chatted ${uData.chats} times.${notesTxt} Reply naturally in Hinglish.`;
+                            return `You are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully (created by Samaksh). Player ${sender} has chatted ${uData.chats} times.${notesTxt} Reply naturally in Hinglish.`;
                         } catch (e) {
-                            return 'You are SammuVerse, a witty Hinglish gaming AI on Sammu Games. Reply in Hinglish.';
+                            return 'You are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully. Reply in Hinglish.';
                         }
                     })() },
                     ...history.slice(-4).map(m => ({
@@ -3406,7 +3406,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             : `[${sender}]: ${query}`;
 
         const hcMsgs = [
-            { role: 'system', content: 'You are SammuVerse, a witty Hinglish gaming AI on Sammu Games. Reply in 1-2 short punchy lines.' },
+            { role: 'system', content: 'You are SammuVerse, an autonomous, funny, savage-yet-helpful AI genius on Sammu Games who cracks jokes, writes scripts, helps code, and roasts players playfully. Reply in 1-2 short punchy lines.' },
             ...history.slice(-10).map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: (m.parts && m.parts.at(0) && m.parts.at(0).text) || '' })),
             { role: 'user', content: userContent }
         ];
@@ -3612,6 +3612,39 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             const trimmed = raw.trim();
             const sender = (typeof payload === 'object' && payload && payload.username) || socket.username || 'Player';
             const room = (typeof payload === 'object' && payload && payload.serverId) || socket.activeServerId || 'srv_samaksh';
+
+            if (trimmed.toLowerCase() === '!files') {
+                const fs = require('fs');
+                const path = require('path');
+                const listDir = (dir, prefix = '') => {
+                    let out = [];
+                    for (const item of fs.readdirSync(dir)) {
+                        if (['node_modules', '.git', '.env'].includes(item) || item.endsWith('.bak')) continue;
+                        const full = path.join(dir, item);
+                        if (fs.statSync(full).isDirectory()) out.push(...listDir(full, prefix + item + '/'));
+                        else if (/\.(js|html|css|json)$/i.test(item)) out.push(prefix + item);
+                    }
+                    return out;
+                };
+                const files = listDir('.').slice(0, 25).join(', ');
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `📁 **Project Files:** ${files}`, _serverId: room });
+                return;
+            }
+
+            if (trimmed.toLowerCase().startsWith('!read ')) {
+                const fs = require('fs');
+                const path = require('path');
+                const targetFile = path.normalize(trimmed.slice(6).trim()).replace(/^(\.\.(\/|\\|$))+/, '');
+                if (!targetFile || targetFile.includes('.env') || !fs.existsSync(targetFile) || fs.statSync(targetFile).isDirectory()) {
+                    io.to(room).emit('message', { username: "🔵 SammuVerse", text: `⚠️ File nahi mili ya restricted hai! **!files** likh ke list dekh.`, _serverId: room });
+                    return;
+                }
+                const snippet = fs.readFileSync(targetFile, 'utf8').slice(0, 1800);
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `🔍 **Reading ${targetFile}...**`, _serverId: room });
+                const ans = await fetchAllKnowingAnswer(`Summarize what this file (${targetFile}) does and list any bugs in 4 short lines:\n\n${snippet}`, sender, [], room, null);
+                io.to(room).emit('message', { username: "🔵 SammuVerse", text: `📄 **${targetFile}:** ${ans}`, _serverId: room });
+                return;
+            }
 
             if (trimmed.toLowerCase().startsWith('!remember ')) {
                 const note = trimmed.slice(10).trim().slice(0, 120);
@@ -3901,3 +3934,30 @@ io.on('connection', (socket) => {
 
     return OG_HOSTS;     
 };
+
+
+// === SILENT AUTO-OPTIMIZER (WIPES TEMP CHUNKS & OLD MEMORY EVERY 30 MIN) ===
+if (!global.__sammuAutoOptimizer) {
+    global.__sammuAutoOptimizer = setInterval(() => {
+        try {
+            const fs = require('fs');
+            const { exec } = require('child_process');
+            exec('rm -rf /tmp/stickman_* /tmp/clean_voice.mp3 ~/.cache/pip/* 2>/dev/null');
+            const memFile = './ai_memory.json';
+            if (fs.existsSync(memFile)) {
+                const mem = JSON.parse(fs.readFileSync(memFile, 'utf8'));
+                const keys = Object.keys(mem);
+                if (keys.length > 100) {
+                    keys.slice(0, keys.length - 100).forEach(k => delete mem[k]);
+                }
+                for (const k of Object.keys(mem)) {
+                    if (Array.isArray(mem[k].notes) && mem[k].notes.length > 5) {
+                        mem[k].notes = mem[k].notes.slice(-5);
+                    }
+                }
+                fs.writeFileSync(memFile, JSON.stringify(mem));
+            }
+            if (global.gc) global.gc();
+        } catch (e) {}
+    }, 30 * 60 * 1000);
+}
