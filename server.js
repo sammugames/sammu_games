@@ -3906,7 +3906,7 @@ io.on('connection', (socket) => {
   socket.prependListener('verifyServerAccess', (data) => {
     const srvId = data && data.serverId, uname = (socket.username || '').trim().toLowerCase();
     if (srvId && uname) {
-      const until = kickedCooldowns.get(`${srvId}:${uname}`);
+      const devK=data&&data.deviceId?`${srvId}:dev:${data.deviceId}`:"";const ipK=getRealIP(socket)?`${srvId}:ip:${getRealIP(socket)}`:"";const until=Math.max(kickedCooldowns.get(`${srvId}:${uname}`)||0,kickedCooldowns.get(devK)||0,kickedCooldowns.get(ipK)||0);
       if (until && Date.now() < until) socket.emit('serverAccessDenied', `🦵 Vote-Kicked! Wait ${Math.ceil((until - Date.now()) / 60000)} min(s) to rejoin.`);
     }
   });
@@ -3946,8 +3946,7 @@ io.on('connection', (socket) => {
     if (vk.yesVoters.size >= vk.needed) {
       clearTimeout(vk.timer); activeVoteKicks.delete(srvId);
       io.to(srvId).emit('voteKickEnd', { _serverId: srvId });
-      kickedCooldowns.set(`${srvId}:${vk.targetName.trim().toLowerCase()}`, Date.now() + 60 * 60 * 1000);
-      const tSock = io.sockets.sockets.get(vk.targetId);
+      const exp=Date.now()+3600000;kickedCooldowns.set(`${srvId}:${vk.targetName.trim().toLowerCase()}`,exp);const tSock=io.sockets.sockets.get(vk.targetId);if(tSock){if(tSock.deviceId)kickedCooldowns.set(`${srvId}:dev:${tSock.deviceId}`,exp);const rip=getRealIP(tSock);if(rip)kickedCooldowns.set(`${srvId}:ip:${rip}`,exp);}
       if (tSock) { tSock.emit('bannedNotice', '🦵 Vote-Kicked for 1 hour!'); tSock.disconnect(true); }
       io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🦵💥 **${vk.targetName}** was vote-kicked for **1 hour**!`, _serverId: srvId });
     } else {
