@@ -13560,6 +13560,48 @@ setInterval(renderContestTimer,1000);
 })();
 </script>
 <!-- /SAMMU_CONTEST_UI -->
+<!-- SAMMU_LOCKED_SQUAD -->
+<script>
+(function(){
+  if(window._svLockedSquadInit)return;
+  window._svLockedSquadInit=true;
+  window._svMyAfk=false;
+  function isInLockedSquad(gd){
+    if(window._svMyAfk)return false;
+    const meId=(typeof socket!=="undefined"&&socket.id)||"";
+    const meName=(window.myUsername||localStorage.getItem("sammu_username")||"").toLowerCase().trim();
+    if(!gd||gd.gameState==="lobby")return false;
+    const ids=[gd.captainA&&gd.captainA.id,gd.captainB&&gd.captainB.id,gd.fighterA,gd.fighterB,gd.bombHolder,gd.defuseTurn,...(gd.teamA||[]).map(x=>x.id),...(gd.teamB||[]).map(x=>x.id)].filter(Boolean);
+    const names=[gd.captainA&&gd.captainA.username,gd.captainB&&gd.captainB.username,...(gd.teamA||[]).map(x=>x.username),...(gd.teamB||[]).map(x=>x.username)].filter(Boolean).map(x=>x.toLowerCase().trim());
+    if(ids.length===0&&names.length===0)return true;
+    return (meId&&ids.includes(meId))||(meName&&names.includes(meName));
+  }
+  const wait=setInterval(()=>{
+    if(typeof socket==="undefined")return;
+    clearInterval(wait);
+    socket.on("afkStateSync",afk=>{
+      window._svMyAfk=Boolean(afk);
+      const ac=document.getElementById("arena-container");
+      if(ac&&window._svMyAfk)ac.style.setProperty("display","none","important");
+    });
+    socket.on("syncGame",gd=>{
+      const ac=document.getElementById("arena-container");
+      if(!ac)return;
+      if(!gd||gd.gameState==="lobby"){ac.style.removeProperty("display");return;}
+      if(isInLockedSquad(gd)){ac.style.removeProperty("display");}
+      else{ac.style.setProperty("display","none","important");}
+    });
+    socket.on("pyArcadeSync",d=>{
+      const m=document.getElementById("pyArcadeModal");
+      if(!m||!window._svMyAfk)return;
+      const meName=(window.myUsername||localStorage.getItem("sammu_username")||"").toLowerCase().trim();
+      const targeted=(d.pA&&d.pA.toLowerCase()===meName)||(d.pB&&d.pB.toLowerCase()===meName)||(d.target&&d.target.toLowerCase()===meName)||(d.passer&&d.passer.toLowerCase()===meName);
+      if(!targeted)m.style.display="none";
+    });
+  },300);
+})();
+</script>
+<!-- /SAMMU_LOCKED_SQUAD -->
 </body>
 
 
