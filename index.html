@@ -13472,77 +13472,87 @@ setInterval(()=>{
   }
 })();
 </script>
-<div id="svContestBanner" style="display:none;margin:8px auto;max-width:440px;width:96%;background:linear-gradient(135deg,#311042,#1e1b4b,#0f172a);border:2px solid #facc15;border-radius:16px;padding:10px 12px;color:#fff;text-align:center;box-shadow:0 0 20px rgba(250,204,21,0.35);"><div id="svContestLiveBox"></div><div id="svContestWinnersBox"></div></div><div id="svContestDrawModal" data-disabled="1" style="display:none;position:fixed;inset:0;background:rgba(4,7,18,0.95);z-index:9999999;align-items:center;justify-content:center;padding:12px;"><div style="background:#0f172a;border:2px solid #facc15;border-radius:18px;padding:14px;width:100%;max-width:360px;text-align:center;color:#fff;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="color:#fde047;">🏆 CONTEST ART PAD</b><button onclick="document.getElementById('svContestDrawModal').style.display='none'" style="width:auto!important;background:#ef4444;padding:3px 9px;">✕</button></div><div id="svContestModalTheme" style="font-size:12px;color:#38bdf8;margin-bottom:6px;"></div><canvas id="svContestCvs" width="300" height="260" style="background:#fff;border-radius:12px;touch-action:none;"></canvas><div style="display:flex;gap:5px;justify-content:center;margin:6px 0;"><button onclick="window._ccol='#000'" style="width:26px;height:26px;background:#000;"></button><button onclick="window._ccol='#ef4444'" style="width:26px;height:26px;background:#ef4444;"></button><button onclick="window._ccol='#3b82f6'" style="width:26px;height:26px;background:#3b82f6;"></button><button onclick="window._ccol='#22c55e'" style="width:26px;height:26px;background:#22c55e;"></button><button onclick="window._ccol='#facc15'" style="width:26px;height:26px;background:#facc15;"></button><button onclick="window._ccol='#a855f7'" style="width:26px;height:26px;background:#a855f7;"></button><button onclick="var c=document.getElementById('svContestCvs'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,300,260);" style="width:auto!important;padding:4px 8px;background:#334155;">🗑️</button></div><button onclick="submitContestArt()" style="background:linear-gradient(90deg,#f59e0b,#ec4899);font-weight:900;">🚀 Submit Entry to AI Judge</button></div></div><script>(function(){window._ccol="#000";let d=false,end=0;setInterval(()=>{const t=document.getElementById("svContestClock");if(t&&end>Date.now()){const s=Math.floor((end-Date.now())/1000);t.textContent=Math.floor(s/60)+"m "+(s%60)+"s"}},1000);window.openContestPad=()=>{document.getElementById("svContestDrawModal").style.display="none";const m=document.getElementById("proArtModal");if(m){if(typeof window.openProArtistModal==="function")window.openProArtistModal();else m.style.display="flex";if(!document.getElementById("proContestSubBtn")){const b=document.createElement("button");b.id="proContestSubBtn";b.textContent="🏆 Submit Entry to AI Judge";b.style.cssText="width:100%;margin-top:6px;padding:10px;border:none;border-radius:11px;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;font-weight:900;font-size:13px;cursor:pointer;";b.onclick=()=>{const c=document.getElementById("proArtCanvas");if(c&&typeof socket!=="undefined")socket.emit("contestSubmit",{img:c.toDataURL("image/jpeg",0.8)});m.style.display="none";};m.firstElementChild.appendChild(b);}return;}if(typeof window.openProArtistModal==="function"){window.openProArtistModal();const m=document.getElementById("proArtModal");if(m&&!document.getElementById("proContestSubBtn")){const b=document.createElement("button");b.id="proContestSubBtn";b.textContent="🏆 Submit to Contest";b.style.cssText="width:100%;margin-top:6px;padding:9px;border:none;border-radius:11px;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;font-weight:900;font-size:12px;cursor:pointer;";b.onclick=()=>{const c=document.getElementById("proArtCanvas");if(c&&typeof socket!=="undefined")socket.emit("contestSubmit",{img:c.toDataURL("image/jpeg",0.8)});m.style.display="none";};m.firstElementChild.appendChild(b);}return;}const m=document.getElementById("svContestDrawModal"),c=document.getElementById("svContestCvs"),x=c.getContext("2d");m.style.display="flex";if(!c.dataset.ok){c.dataset.ok=1;x.fillStyle="#fff";x.fillRect(0,0,300,260);const pt=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(300/r.width),y:(t.clientY-r.top)*(260/r.height)}};c.onpointerdown=e=>{d=true;const p=pt(e);x.beginPath();x.moveTo(p.x,p.y)};c.onpointermove=e=>{if(!d)return;const p=pt(e);x.strokeStyle=window._ccol;x.lineWidth=5;x.lineCap="round";x.lineTo(p.x,p.y);x.stroke()};window.onpointerup=()=>d=false}};window.submitContestArt=()=>{const c=document.getElementById("svContestCvs");if(typeof socket!=="undefined")socket.emit("contestSubmit",{img:c.toDataURL("image/jpeg",0.78)});document.getElementById("svContestDrawModal").style.display="none"};const w=setInterval(()=>{if(typeof socket==="undefined")return;clearInterval(w);socket.on("contestSync",st=>{const b=document.getElementById("svContestBanner"),lb=document.getElementById("svContestLiveBox"),wb=document.getElementById("svContestWinnersBox");if(!b)return;const gs=document.getElementById("game-screen");if(gs&&b.parentElement!==gs)gs.insertBefore(b,gs.children[2]);b.style.display=(st.active||(st.winners&&st.winners.length))?"block":"none";if(st.active){end=st.endsAt;document.getElementById("svContestModalTheme").textContent="Theme: "+st.theme;lb.innerHTML="<div style='font-size:12px;font-weight:900;color:#fde047;'>🏆 DAILY 1-HR ART CONTEST LIVE!</div><div style='font-size:13px;font-weight:900;margin:3px 0;'>Theme: "+st.theme+" (<span id='svContestClock'>60m</span>)</div><button onclick='openContestPad()' style='padding:7px 14px;background:linear-gradient(90deg,#f59e0b,#ec4899);font-size:12px;margin-top:4px;'>🎨 Draw & Submit ("+st.count+" Entries)</button>"}else lb.innerHTML="";if(st.winners&&st.winners.length){wb.innerHTML="<div style='font-size:11px;font-weight:900;color:#38bdf8;margin-top:6px;'>👑 TODAY'S TOP 3 CONTEST WINNERS</div><div style='display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;'>"+st.winners.map((x,i)=>"<div style='background:rgba(255,255,255,0.08);border:1px solid #facc15;border-radius:10px;padding:5px;'><div style='font-size:13px;'>"+["🥇","🥈","🥉"][i]+"</div><img src='"+x.img+"' style='width:100%;height:54px;object-fit:cover;border-radius:6px;'><div style='font-size:11px;font-weight:900;color:#fde047;margin-top:2px;'>"+(x.avatar&&x.avatar.startsWith("data:")?"📸":x.avatar)+" "+x.username+"</div><div style='font-size:10px;color:#94a3b8;'>"+x.pts+"/100</div></div>").join("")+"</div>"}else wb.innerHTML=""})},400)})();</script><!-- SAMMU_CONTEST_UI -->
+<div id="svContestBanner" style="display:none;margin:8px auto;max-width:440px;width:96%;background:linear-gradient(135deg,#311042,#1e1b4b,#0f172a);border:2px solid #facc15;border-radius:16px;padding:10px 12px;color:#fff;text-align:center;box-shadow:0 0 20px rgba(250,204,21,0.35);"><div id="svContestLiveBox"></div><div id="svContestWinnersBox"></div></div><div id="svContestDrawModal" data-disabled="1" style="display:none;position:fixed;inset:0;background:rgba(4,7,18,0.95);z-index:9999999;align-items:center;justify-content:center;padding:12px;"><div style="background:#0f172a;border:2px solid #facc15;border-radius:18px;padding:14px;width:100%;max-width:360px;text-align:center;color:#fff;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="color:#fde047;">🏆 CONTEST ART PAD</b><button onclick="document.getElementById('svContestDrawModal').style.display='none'" style="width:auto!important;background:#ef4444;padding:3px 9px;">✕</button></div><div id="svContestModalTheme" style="font-size:12px;color:#38bdf8;margin-bottom:6px;"></div><canvas id="svContestCvs" width="300" height="260" style="background:#fff;border-radius:12px;touch-action:none;"></canvas><div style="display:flex;gap:5px;justify-content:center;margin:6px 0;"><button onclick="window._ccol='#000'" style="width:26px;height:26px;background:#000;"></button><button onclick="window._ccol='#ef4444'" style="width:26px;height:26px;background:#ef4444;"></button><button onclick="window._ccol='#3b82f6'" style="width:26px;height:26px;background:#3b82f6;"></button><button onclick="window._ccol='#22c55e'" style="width:26px;height:26px;background:#22c55e;"></button><button onclick="window._ccol='#facc15'" style="width:26px;height:26px;background:#facc15;"></button><button onclick="window._ccol='#a855f7'" style="width:26px;height:26px;background:#a855f7;"></button><button onclick="var c=document.getElementById('svContestCvs'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,300,260);" style="width:auto!important;padding:4px 8px;background:#334155;">🗑️</button></div><button onclick="submitContestArt()" style="background:linear-gradient(90deg,#f59e0b,#ec4899);font-weight:900;">🚀 Submit Entry to AI Judge</button></div></div><script>(function(){window._ccol="#000";let d=false,end=0;setInterval(()=>{const t=document.getElementById("svContestClock");if(t&&end>Date.now()){const s=Math.floor((end-Date.now())/1000);t.textContent=Math.floor(s/60)+"m "+(s%60)+"s"}},1000);window.openContestPad=()=>{document.getElementById("svContestDrawModal").style.display="none";const m=document.getElementById("proArtModal");if(m){if(typeof window.openProArtistModal==="function")window.openProArtistModal();else m.style.display="flex";if(!document.getElementById("proContestSubBtn")){const b=document.createElement("button");b.id="proContestSubBtn";b.textContent="🏆 Submit Entry to AI Judge";b.style.cssText="width:100%;margin-top:6px;padding:10px;border:none;border-radius:11px;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;font-weight:900;font-size:13px;cursor:pointer;";b.onclick=()=>{const c=document.getElementById("proArtCanvas");if(c&&typeof socket!=="undefined")socket.emit("contestSubmit",{img:c.toDataURL("image/jpeg",0.8)});m.style.display="none";};m.firstElementChild.appendChild(b);}return;}if(typeof window.openProArtistModal==="function"){window.openProArtistModal();const m=document.getElementById("proArtModal");if(m&&!document.getElementById("proContestSubBtn")){const b=document.createElement("button");b.id="proContestSubBtn";b.textContent="🏆 Submit to Contest";b.style.cssText="width:100%;margin-top:6px;padding:9px;border:none;border-radius:11px;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;font-weight:900;font-size:12px;cursor:pointer;";b.onclick=()=>{const c=document.getElementById("proArtCanvas");if(c&&typeof socket!=="undefined")socket.emit("contestSubmit",{img:c.toDataURL("image/jpeg",0.8)});m.style.display="none";};m.firstElementChild.appendChild(b);}return;}const m=document.getElementById("svContestDrawModal"),c=document.getElementById("svContestCvs"),x=c.getContext("2d");m.style.display="flex";if(!c.dataset.ok){c.dataset.ok=1;x.fillStyle="#fff";x.fillRect(0,0,300,260);const pt=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(300/r.width),y:(t.clientY-r.top)*(260/r.height)}};c.onpointerdown=e=>{d=true;const p=pt(e);x.beginPath();x.moveTo(p.x,p.y)};c.onpointermove=e=>{if(!d)return;const p=pt(e);x.strokeStyle=window._ccol;x.lineWidth=5;x.lineCap="round";x.lineTo(p.x,p.y);x.stroke()};window.onpointerup=()=>d=false}};window.submitContestArt=()=>{const c=document.getElementById("svContestCvs");if(typeof socket!=="undefined")socket.emit("contestSubmit",{img:c.toDataURL("image/jpeg",0.78)});document.getElementById("svContestDrawModal").style.display="none"};const w=setInterval(()=>{if(typeof socket==="undefined")return;clearInterval(w);socket.on("contestSync",st=>{const b=document.getElementById("svContestBanner"),lb=document.getElementById("svContestLiveBox"),wb=document.getElementById("svContestWinnersBox");if(!b)return;const gs=document.getElementById("game-screen");if(gs&&b.parentElement!==gs)gs.insertBefore(b,gs.children[2]);b.style.display=(st.active||(st.winners&&st.winners.length))?"block":"none";if(st.active){end=st.endsAt;document.getElementById("svContestModalTheme").textContent="Theme: "+st.theme;lb.innerHTML="<div style='font-size:12px;font-weight:900;color:#fde047;'>🏆 DAILY 1-HR ART CONTEST LIVE!</div><div style='font-size:13px;font-weight:900;margin:3px 0;'>Theme: "+st.theme+" (<span id='svContestClock'>60m</span>)</div><button onclick='openContestPad()' style='padding:7px 14px;background:linear-gradient(90deg,#f59e0b,#ec4899);font-size:12px;margin-top:4px;'>🎨 Draw & Submit ("+st.count+" Entries)</button>"}else lb.innerHTML="";if(st.winners&&st.winners.length){wb.innerHTML="<div style='font-size:11px;font-weight:900;color:#38bdf8;margin-top:6px;'>👑 TODAY'S TOP 3 CONTEST WINNERS</div><div style='display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;'>"+st.winners.map((x,i)=>"<div style='background:rgba(255,255,255,0.08);border:1px solid #facc15;border-radius:10px;padding:5px;'><div style='font-size:13px;'>"+["🥇","🥈","🥉"][i]+"</div><img src='"+x.img+"' style='width:100%;height:54px;object-fit:cover;border-radius:6px;'><div style='font-size:11px;font-weight:900;color:#fde047;margin-top:2px;'>"+(x.avatar&&x.avatar.startsWith("data:")?"📸":x.avatar)+" "+x.username+"</div><div style='font-size:10px;color:#94a3b8;'>"+x.pts+"/100</div></div>").join("")+"</div>"}else wb.innerHTML=""})},400)})();</script>
+<!-- SAMMU_CONTEST_UI -->
 <style>
-#svContestBanner{display:none;position:sticky;top:6px;z-index:9998;margin:8px auto;max-width:460px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#2a1600,#4b2900,#1a0d00);border:2px solid #ffd700;box-shadow:0 0 22px rgba(255,215,0,.45);color:#fff;font-family:inherit;animation:svPulse 2s infinite}
-@keyframes svPulse{0%,100%{box-shadow:0 0 14px rgba(255,215,0,.4)}50%{box-shadow:0 0 26px rgba(255,215,0,.8)}}
-#svContestWinners{display:none;margin:8px auto;max-width:460px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#120b2e,#25114d);border:2px solid #a855f7;color:#fff}
+#svOrigContest{display:none;margin:10px 0 12px;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(46,32,12,.92),rgba(26,20,38,.95));border:2px solid #facc15;box-shadow:0 0 18px rgba(250,204,21,.35);text-align:center}
+#svOrigContest .ctTitle{font-size:13px;font-weight:900;color:#fde047;letter-spacing:.5px;text-transform:uppercase}
+#svOrigContest .ctTheme{font-size:13.5px;font-weight:800;color:#fff;margin:5px 0 10px}
+#svOrigContest .ctBtn{width:100%;padding:11px 14px;border:none;border-radius:999px;background:linear-gradient(90deg,#facc15,#fb923c,#ec4899);color:#111;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 4px 14px rgba(236,72,153,.35)}
+#svOrigWinners{display:none;margin:10px 0 12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#180c36,#2d1259);border:2px solid #facc15;color:#fff}
 .svWinGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.svWinCard{background:rgba(255,255,255,.08);border:1px solid rgba(255,215,0,.4);border-radius:10px;padding:6px;text-align:center;font-size:11px}
+.svWinCard{background:rgba(255,255,255,.08);border:1px solid rgba(250,204,21,.45);border-radius:10px;padding:6px;text-align:center;font-size:11px}
 .svWinCard img{width:100%;height:68px;object-fit:cover;border-radius:6px;margin-top:4px;background:#fff}
 </style>
-<div id="svContestBanner">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-    <div>
-      <div style="font-size:11px;font-weight:800;color:#ffd700;letter-spacing:.6px">🏆 1-HOUR ART CONTEST LIVE</div>
-      <div id="svContestTheme" style="font-size:15px;font-weight:900;margin:2px 0">Theme</div>
-      <div id="svContestMeta" style="font-size:11px;color:#fde68a">⏳ 60m left • 0 entries</div>
-    </div>
-    <button onclick="openContestStudio()" style="background:linear-gradient(135deg,#ffd700,#f59e0b);color:#111;border:none;border-radius:12px;padding:10px 13px;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap">🎨 Draw &amp; Submit</button>
-  </div>
+<div id="svOrigContest">
+  <div class="ctTitle">🏆 DAILY 1-HR ART CONTEST LIVE!</div>
+  <div id="svOrigTheme" class="ctTheme">Theme: Freestyle (59m 59s)</div>
+  <button id="svOrigBtn" class="ctBtn" onclick="openContestStudio()">🎨 Draw &amp; Submit (0 Entries)</button>
 </div>
-<div id="svContestWinners">
+<div id="svOrigWinners">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <span style="font-weight:900;color:#ffd700;font-size:13px">👑 ART CONTEST TOP 3 WINNERS</span>
-    <button onclick="document.getElementById('svContestWinners').style.display='none'" style="background:none;border:none;color:#ccc;font-size:15px;cursor:pointer">✕</button>
+    <span style="font-weight:900;color:#fde047;font-size:13px">👑 ART CONTEST TOP 3 WINNERS</span>
+    <button onclick="document.getElementById('svOrigWinners').style.display='none'" style="background:none;border:none;color:#ccc;font-size:15px;cursor:pointer">✕</button>
   </div>
   <div id="svWinGrid" class="svWinGrid"></div>
 </div>
 <script>
-window._svContestState={active:false,endsAt:0};
+window._svContestState={active:false,endsAt:0,theme:"",count:0};
 function openContestStudio(){
-  const m=document.getElementById("proArtModal");
-  if(m){m.style.display="flex";if(typeof openProArt==="function")openProArt();}
-  else if(typeof toggleModal==="function"){toggleModal("drawModal");}
+  const btn=[...document.querySelectorAll("button")].find(b=>/Pro Draw Pad/i.test(b.textContent));
+  if(btn)btn.click();
+  else if(typeof openProArt==="function")openProArt();
+  else{const m=document.getElementById("proArtModal");if(m)m.style.display="flex";}
 }
-(function hookContest(){
-  if(typeof socket==="undefined"){return setTimeout(hookContest,300);}
-  socket.on("contestSync",function(d){
+function renderContestTimer(){
+  const st=window._svContestState;
+  const box=document.getElementById("svOrigContest");
+  if(!box||!st.active)return;
+  const rem=Math.max(0,Math.floor((st.endsAt-Date.now())/1000));
+  const mm=String(Math.floor(rem/60)).padStart(2,"0");
+  const ss=String(rem%60).padStart(2,"0");
+  document.getElementById("svOrigTheme").textContent="Theme: "+(st.theme||"Freestyle")+" ("+mm+"m "+ss+"s)";
+  document.getElementById("svOrigBtn").textContent="🎨 Draw & Submit ("+(st.count||0)+" Entries)";
+}
+setInterval(renderContestTimer,1000);
+(function initOrigContest(){
+  const teamA=[...document.querySelectorAll("*")].find(el=>el.children.length===0&&el.textContent.trim()==="Team A: 0");
+  const anchor=teamA?teamA.closest("div[style*='grid'],div[class*='team'],div")?.parentElement:null;
+  const box=document.getElementById("svOrigContest");
+  const wBox=document.getElementById("svOrigWinners");
+  if(anchor&&anchor.parentElement&&box){anchor.parentElement.insertBefore(box,anchor);anchor.parentElement.insertBefore(wBox,anchor);}
+  document.querySelectorAll("[id*='contest' i]").forEach(el=>{if(!el.id.startsWith("svOrig")&&el.tagName==="DIV"&&el.textContent.trim()==="")el.style.display="none";});
+  if(typeof socket==="undefined")return setTimeout(initOrigContest,300);
+  function onSync(d){
     if(!d)return;
     window._svContestState=d;
-    const b=document.getElementById("svContestBanner");
-    const wBox=document.getElementById("svContestWinners");
-    if(d.active){
-      b.style.display="block";
-      document.getElementById("svContestTheme").textContent="Theme: "+(d.theme||"Freestyle");
-      const mins=Math.max(1,Math.ceil((d.endsAt-Date.now())/60000));
-      document.getElementById("svContestMeta").textContent="⏳ "+mins+"m left • "+(d.count||0)+" entries";
-    }else{
-      b.style.display="none";
-    }
-    if(!d.active && Array.isArray(d.winners) && d.winners.length){
+    if(d.active){box.style.display="block";renderContestTimer();}
+    else{box.style.display="none";}
+    if(!d.active&&Array.isArray(d.winners)&&d.winners.length){
       wBox.style.display="block";
       const medals=["🥇","🥈","🥉"];
-      document.getElementById("svWinGrid").innerHTML=d.winners.map((w,i)=>`<div class="svWinCard"><div style="font-weight:800;color:#ffd700">${medals[i]||"🏅"} ${w.pts}/100</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.avatar||"🎨"} ${w.username}</div><img src="${w.img}"></div>`).join("");
+      document.getElementById("svWinGrid").innerHTML=d.winners.map((w,i)=>`<div class="svWinCard"><div style="font-weight:800;color:#fde047">${medals[i]||"🏅"} ${w.pts}/100</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.avatar||"🎨"} ${w.username}</div><img src="${w.img}"></div>`).join("");
     }
-  });
+  }
+  socket.on("contestSync",onSync);
+  socket.on("contestUpdate",onSync);
   const obs=new MutationObserver(()=>{
     const m=document.getElementById("proArtModal");
-    if(m && !document.getElementById("svContestSendBtn")){
+    if(m&&!document.getElementById("svContestSendBtn")){
       const bar=m.querySelector("button")?.parentElement;
       if(bar){
-        const btn=document.createElement("button");
-        btn.id="svContestSendBtn";
-        btn.textContent="🏆 Submit to Contest";
-        btn.style.cssText="background:linear-gradient(135deg,#ffd700,#f59e0b);color:#111;font-weight:900;border:none;border-radius:10px;padding:7px 11px;margin-left:6px;cursor:pointer";
-        btn.onclick=function(){
-          if(!window._svContestState.active)return alert("No active contest right now!");
+        const b=document.createElement("button");
+        b.id="svContestSendBtn";
+        b.textContent="🏆 Submit to Contest";
+        b.style.cssText="background:linear-gradient(90deg,#facc15,#ec4899);color:#111;font-weight:900;border:none;border-radius:10px;padding:7px 11px;margin-left:6px;cursor:pointer";
+        b.onclick=function(){
+          if(!window._svContestState.active)return alert("No active contest!");
           const c=document.getElementById("proArtCanvas")||m.querySelector("canvas");
           if(!c)return alert("Canvas not found!");
           socket.emit("contestSubmit",{img:c.toDataURL("image/jpeg",0.75)});
           m.style.display="none";
         };
-        bar.appendChild(btn);
+        bar.appendChild(b);
       }
     }
   });
