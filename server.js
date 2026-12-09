@@ -90,7 +90,7 @@ function createRoomState(srvId) {
       captainA: null, captainB: null, teamA: [], teamB: [],
       fighterA: null, fighterB: null, tttBoard: Array(9).fill(null), tttTurn: null,
       sumoPosition: 50,
-      spinner: { a: { x: 80, y: 130, vx: 0, vy: 0 }, b: { x: 180, y: 130, vx: 0, vy: 0 } },
+      spinner: { a: { x: 105, y: 165, vx: 0, vy: 0 }, b: { x: 225, y: 165, vx: 0, vy: 0 } },
       drawReady: false, mathQ: { question: '', options: [], answer: 0 },
       bombHolder: null, rpsChoices: { a: null, b: null },
       memoryGrid: [], memoryTarget: '', memoryHidden: false,
@@ -1778,7 +1778,7 @@ let gameData = {
     captainA: null, captainB: null, teamA: [], teamB: [],
     fighterA: null, fighterB: null, tttBoard: Array(9).fill(null), tttTurn: null,
     sumoPosition: 50,
-    spinner: { a: { x: 80, y: 130, vx: 0, vy: 0 }, b: { x: 180, y: 130, vx: 0, vy: 0 } },
+    spinner: { a: { x: 105, y: 165, vx: 0, vy: 0 }, b: { x: 225, y: 165, vx: 0, vy: 0 } },
     drawReady: false, mathQ: { question: '', options: [], answer: 0 },
     bombHolder: null, rpsChoices: { a: null, b: null },
     memoryGrid: [], memoryTarget: '', memoryHidden: false,
@@ -1913,7 +1913,7 @@ const TOURNEY_GAME_POOL = [
     }},
     { name: "🌀 Spinner Clash", start: () => {
         clearAllTimers(); spinnerEnded = false; gameData.gameState = 'spinner';
-        gameData.spinner = { a: { x: 80, y: 130, vx: 0, vy: 0 }, b: { x: 180, y: 130, vx: 0, vy: 0 } };
+        gameData.spinner = { a: { x: 105, y: 165, vx: 0, vy: 0 }, b: { x: 225, y: 165, vx: 0, vy: 0 } };
         io.emit('syncGame', gameData); io.emit('spinnerTick', gameData.spinner);
     }},
     { name: "🤠 Quick-Draw", start: () => {
@@ -2795,7 +2795,7 @@ io.on('connection', (socket) => {
         if (socket.id !== hostId) return;
         ensureCaptains(); if (!gameData.captainA) return;
         clearAllTimers(); spinnerEnded = false; gameData.gameState = 'spinner';
-        gameData.spinner = { a: { x: 80, y: 130, vx: 0, vy: 0 }, b: { x: 180, y: 130, vx: 0, vy: 0 } };
+        gameData.spinner = { a: { x: 105, y: 165, vx: 0, vy: 0 }, b: { x: 225, y: 165, vx: 0, vy: 0 } };
         io.emit('syncGame', gameData); io.emit('spinnerTick', gameData.spinner);
         announceMatchup("🌀 Spinner Clash");
     });
@@ -3288,7 +3288,7 @@ io.on('connection', (socket) => {
             fighterB: gameData.captainB ? gameData.captainB.id : null,
             tttBoard: Array(9).fill(null), tttTurn: null,
             sumoPosition: 50,
-            spinner: { a: { x: 80, y: 130, vx: 0, vy: 0 }, b: { x: 180, y: 130, vx: 0, vy: 0 } },
+            spinner: { a: { x: 105, y: 165, vx: 0, vy: 0 }, b: { x: 225, y: 165, vx: 0, vy: 0 } },
             drawReady: false, mathQ: { question: '', options: [], answer: 0 },
             bombHolder: null, rpsChoices: { a: null, b: null },
             memoryGrid: [], memoryTarget: '', memoryHidden: false,
@@ -3337,8 +3337,8 @@ setInterval(() => {
             a.vx -= nx * 11; a.vy -= ny * 11; b.vx += nx * 11; b.vy += ny * 11;
         }
 
-        const distA = Math.hypot(a.x - 130, a.y - 130), distB = Math.hypot(b.x - 130, b.y - 130);
-        if (distA >= 106 || distB >= 106) {
+        const distA = Math.hypot(a.x - 165, a.y - 165), distB = Math.hypot(b.x - 165, b.y - 165);
+        if (distA >= 145 || distB >= 145) {
             spinnerEnded = true; gameData.gameState = 'lobby';
             const capAName = gameData.captainA ? gameData.captainA.username : "Red Spinner";
             const capBName = gameData.captainB ? gameData.captainB.username : "Blue Spinner";

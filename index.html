@@ -955,7 +955,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             <div id="arena-spinner" class="arena-box" style="display:none;">
                 <h3>🌀 Spinner Clash</h3>
-                <canvas id="spinner-canvas" width="260" height="260" style="background:#111827;border-radius:50%;border:3px solid #8b5cf6;"></canvas>
+                <canvas id="spinner-canvas" width="330" height="330" style="max-width:100%;background:#111827;border-radius:50%;border:3px solid #8b5cf6;" style="background:#111827;border-radius:50%;border:3px solid #8b5cf6;"></canvas>
                 <div class="dpad">
                     <div></div><button onclick="socket.emit('spinnerMove','up')">⬆️</button><div></div>
                     <button onclick="socket.emit('spinnerMove','left')">⬅️</button><button onclick="socket.emit('spinnerMove','down')">⬇️</button><button onclick="socket.emit('spinnerMove','right')">➡️</button><button onclick="socket.emit('spinnerMove','boost')" style="background:#f59e0b;font-weight:900;">⚡</button>
@@ -2044,9 +2044,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const c = document.getElementById('spinner-canvas');
             if (!c || !sp) return;
             const ctx = c.getContext('2d');
-            ctx.clearRect(0, 0, 260, 260);
+            ctx.clearRect(0, 0, 330, 330);
             ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.arc(130, 130, 108, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(165, 165, 145, 0, Math.PI * 2); ctx.stroke();
             ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(sp.a.x, sp.a.y, 18, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(sp.b.x, sp.b.y, 18, 0, Math.PI * 2); ctx.fill();
         }
