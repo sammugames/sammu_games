@@ -246,7 +246,9 @@ module.exports = function initElementalRPG(app, io, walletHooks = {}) {
             socket.emit('rpgProfileSync', { prof, stats: st, leveledUp: false });
         });
 
-        socket.on('rpgRenameUser', ({ newName, deviceId }) => {
+        socket.on('rpgRenameUser', (payload) => {
+            const newName = (typeof payload === 'object' && payload !== null) ? payload.newName : payload;
+            const deviceId = (typeof payload === 'object' && payload !== null) ? payload.deviceId : '';
             const p = livePlayers.get(socket.id);
             const devId = String(deviceId || '').trim();
             const clean = String(newName || '').trim().replace(/[^a-zA-Z0-9_ -]/g, '').slice(0, 20);

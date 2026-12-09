@@ -1212,7 +1212,7 @@ module.exports = function initMultiServers(app, io) {
                         socket.emit('initRole', { isHost: true });
                         socket.emit('message', {
                             username: "Sammu's Bot",
-                            text: `👑 Welcome to **${srv.name}**, **${uname}**! Super-Host Admin Panel unlocked!`,
+                            text: `👑 Welcome to ${srv.name}, ${uname}! Super-Host Admin Panel unlocked!`,
                             _serverId: srv.id
                         });
                     }, 500);
@@ -2339,7 +2339,7 @@ module.exports = function initMultiServers(app, io) {
           btn.id = 'btnLaunchMafia';
           btn.removeAttribute('onclick');
           btn.textContent = '26. 🔪 Mafia Party';
-          btn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('chatMessage', '!mafia'); };
+          btn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('chatMessage', '!royale'); };
           targetBtn.parentElement.appendChild(btn);
         }
       }
@@ -2392,7 +2392,7 @@ module.exports = function initMultiServers(app, io) {
         socket.on('chatMessage', (payload) => {
             const txt = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
-            if (typeof txt === 'string' && txt.trim().toLowerCase() === '!mafia' && srvId) {
+            if (typeof txt === 'string' && txt.trim().toLowerCase() === '!royale' && srvId) {
                 syncArenaPlayers(srvId);
                 const arena = getArena(srvId);
                 if (arena.players.length < 3) {
@@ -2574,7 +2574,7 @@ module.exports = function initMultiServers(app, io) {
                 io.to(srvId).emit('message', { username: "Sammu's Bot", text: '⚠️ Need at least **2 players** for a party game!', _serverId: srvId });
                 return;
             }
-            const cmds = count >= 3 ? ['!mafia', '!royale'] : ['!royale'];
+            const cmds = count >= 3 ? ['!royale'] : ['!royale'];
             const pick = cmds.at(Math.floor(Math.random() * cmds.length));
             socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', pick] });
         });
@@ -3503,7 +3503,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             return { text: `⏰ Abhi India mein ${t} IST baj rahe hain`, speak: `Abhi India mein ${t} baj rahe hain, ${sender}` };
         }
         if (low.includes('imposter')) { launchServerWordImposter(srvId); return { text: `🕵️ Starting WORD UNSCRAMBLE`, speak: `Starting WORD UNSCRAMBLE!` }; }
-        if (low.includes('mafia')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!mafia'] }); return { text: `🔪 Starting Mafia Party`, speak: `Starting Mafia Party!` }; }
+        if (low.includes('mafia')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!royale'] }); return { text: `🔪 Starting Mafia Party`, speak: `Starting Mafia Party!` }; }
         if (low.includes('dragon') || low.includes('boss')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!boss'] }); return { text: `🐉 Summoning Dragon Raid`, speak: `Summoning Shadow Dragon Raid!` }; }
         if (low.includes('heist') || low.includes('bank')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!heist'] }); return { text: `🏦 Starting Bank Heist`, speak: `Starting Mega Bank Heist!` }; }
 
@@ -3949,7 +3949,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
 
             const m = trimmed.match(/^(?:!ai|!?sammu\s*verse)[\s,]+(.+)/i);
             if (m && m.at(1)) {
-                const res = await runSammuVerseCore(m.at(1), sender, room, socket);
+                const { askSammuOS } = require("./sammu_brain"); const aiTxt = await askSammuOS(sender, m.at(1)); const res = { text: aiTxt, speak: aiTxt.replace(/<[^>]*>/g,"") };
                 io.to(room).emit('message', { username: "🔵 SammuVerse", text: `**@${sender}:** ${res.text}`, _serverId: room });
                 socket.emit('sammuVerseSpeak', { text: res.speak, subtitle: res.text, _serverId: room });
             }

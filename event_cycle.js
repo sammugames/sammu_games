@@ -267,7 +267,7 @@ function initEventCycle(app, io) {
             if (players.length >= 2) {
                 const pick = players[Math.floor(Math.random() * players.length)];
                 const s = io.sockets.sockets.get(pick.id);
-                const cmds = ['!royale', '!mafia', '!vault'];
+                const cmds = ['!royale', '!vault'];
                 if (s) s.onevent({ type: 2, nsp: '/', data: ['chatMessage', cmds[Math.floor(Math.random() * cmds.length)]] });
             }
             cur.subTimer = setTimeout(triggerRandomMiniGame, 35000);

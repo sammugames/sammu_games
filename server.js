@@ -2802,7 +2802,7 @@ io.on('connection', (socket) => {
 
     socket.on('spinnerMove', (data) => {
         if (gameData.gameState !== 'spinner') return;
-        const force = 4.2;
+        if(data==="boost"){let bp=(gameData.captainA&&socket.id===gameData.captainA.id)?gameData.spinner.a:((gameData.captainB&&socket.id===gameData.captainB.id)?gameData.spinner.b:null);if(bp&&Date.now()>=(bp.cd||0)){bp.cd=Date.now()+2500;const sp=Math.hypot(bp.vx,bp.vy)||1;bp.vx=(bp.vx/sp)*16;bp.vy=(bp.vy/sp)*16;}return;}const force = 6.2;
         let p = null;
         if ((gameData.captainA && socket.id === gameData.captainA.id) || gameData.teamA.some(m => m.id === socket.id)) p = gameData.spinner.a;
         else if ((gameData.captainB && socket.id === gameData.captainB.id) || gameData.teamB.some(m => m.id === socket.id)) p = gameData.spinner.b;

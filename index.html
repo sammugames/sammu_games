@@ -691,7 +691,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-</script><style>[onclick*="meme" i], [id*="meme" i] { display:none !important; }</style></head>
+</script><style>[onclick*="meme" i], [id*="meme" i] { display:none !important; }</style><style id="cleanGamesV2">button[onclick*="launchMemory"],button[onclick*="launchColorTrap"],button[onclick*="launchDice"],button[onclick*="launchTreasure"],button[onclick*="launchSimon"],button[onclick*="launchCards"],button[onclick*="launchDefuse"],button[onclick*="launchGuess"],button[onclick*="launchFruit"],button[onclick*="launchReflex"],#btnLaunchMafia,#reopenMafiaBtn,#mafiaModal{display:none!important}</style></head>
 <body>
     <div id="floating-container"></div>
 
@@ -958,7 +958,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <canvas id="spinner-canvas" width="260" height="260" style="background:#111827;border-radius:50%;border:3px solid #8b5cf6;"></canvas>
                 <div class="dpad">
                     <div></div><button onclick="socket.emit('spinnerMove','up')">⬆️</button><div></div>
-                    <button onclick="socket.emit('spinnerMove','left')">⬅️</button><button onclick="socket.emit('spinnerMove','down')">⬇️</button><button onclick="socket.emit('spinnerMove','right')">➡️</button>
+                    <button onclick="socket.emit('spinnerMove','left')">⬅️</button><button onclick="socket.emit('spinnerMove','down')">⬇️</button><button onclick="socket.emit('spinnerMove','right')">➡️</button><button onclick="socket.emit('spinnerMove','boost')" style="background:#f59e0b;font-weight:900;">⚡</button>
                 </div>
             </div>
 
