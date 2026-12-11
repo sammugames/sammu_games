@@ -38,3 +38,32 @@ Removed the old socket events that exposed arbitrary operating-system shell comm
 5. Review moderation permissions and room isolation, then test the full app on mobile before production rollout.
 
 Never commit credentials, private player records, logs, environment files or database snapshots.
+
+
+## Sammu AI (server-side beta)
+
+The V2 room chat now has a room-scoped Sammu AI bot. Players can mention `@sammu` for Hinglish-friendly chat, or use a natural-language image request such as `@sammu image bana do neon dragon in space`. Generated images are shared in the current room. This is a limited first release: the bot does not execute arbitrary commands or change moderation/account settings.
+
+### Hosting environment variables
+
+Add these to the Node server host's Environment settings (never put secrets in HTML, JavaScript, GitHub commits, or chat):
+
+- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID.
+- `CLOUDFLARE_API_TOKEN` — server-only API token with Workers AI permission.
+- `CF_AI_GATEWAY_ID` — AI Gateway ID; use `default` for the default gateway.
+- `SAMMU_AI_CHAT_MODEL` — optional; defaults to `@cf/meta/llama-3.3-70b-instruct-fp8-fast`.
+
+The image route uses Cloudflare Workers AI `@cf/black-forest-labs/flux-1-schnell`. Chat can use a Cloudflare AI Gateway dynamic route by setting `SAMMU_AI_CHAT_MODEL=dynamic/sammu-chat` and creating a matching dynamic route in the Cloudflare dashboard with provider credentials stored there and fallback nodes configured. Gateway routing, caching, retries and model fallback do not make inference unlimited; provider billing and quotas still apply.
+
+### Built-in safeguards
+
+- AI requests only work after joining a room.
+- Per-connection chat and image cooldowns are enforced server-side.
+- Prompts and generated image payloads are size-limited.
+- API credentials remain on the server.
+- AI instructions keep the bot teen-friendly and prohibit arbitrary shell/code execution, bans, mutes, payments, and account changes.
+- The status endpoint `/api/sammu-ai/status` reports whether server configuration exists without exposing secrets.
+
+### Still planned
+
+The AI currently chats and generates room-shared images. A verified tool registry for interactive quizzes, game creation, profile art, and other site actions is a later phase. Sensitive or destructive actions must require permission checks and explicit confirmation.
