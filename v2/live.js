@@ -157,10 +157,14 @@
   function createCustomRoom() {
     if (!socket?.connected) return alert("Connect to the server first.");
     const name = byId("customName")?.value.trim();
+    const password = byId("customPassword")?.value || "";
     const p = profile();
     if (!name) return alert("Enter a room name.");
     if (p.username.startsWith("Player_")) return alert("Save your username in Profile first.");
-    socket.emit("createCustomServer", { name, owner: p.username, theme: "cyber", deviceId, browserFp });
+    if (password && (password.length < 6 || password.length > 64)) return alert("Password must be 6–64 characters.");
+    socket.emit("createCustomServer", { name, owner: p.username, theme: "cyber", password, deviceId, browserFp });
+    const passwordField = byId("customPassword");
+    if (passwordField) passwordField.value = "";
     const form = byId("customForm");
     if (form) form.classList.add("hide");
     const statusLine = byId("saveStatus");
