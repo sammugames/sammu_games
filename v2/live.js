@@ -116,6 +116,33 @@
       const text = input?.value.trim();
       if (!text) return;
       if (!socket?.connected || !activeServer) return showMessage({ username: "SYSTEM", text: "Join a server before chatting." });
+      const aiPrefix = /^(?:@sammu|!sammu|sammuverse\\s+ai)\\s*/i;
+      if (aiPrefix.test(text)) {
+        const command = text.replace(aiPrefix, "").trim();
+        input.value = "";
+        if (!command || /^help$/i.test(command)) {
+          showMessage({ username: "Sammu AI", text: "🤖 Main Sammu AI hoon! Chat ke liye @sammu ke baad message likho. Image ke liye: @sammu image bana do neon dragon in space. Main room mein generated image share kar sakta hoon." });
+          return;
+        }
+        const wantsImage = /(image|picture|photo|wallpaper|avatar|logo|drawing|artwork)/i.test(command) &&
+          /(generate|create|make|draw|bana|banao|banado|banade|design|dikha)/i.test(command);
+        if (wantsImage) {
+          const prompt = command
+            .replace(/^(?:please\\s+)?(?:(?:generate|create|make|draw|design)\\s+)?(?:an?\\s+)?(?:image|picture|photo|wallpaper|avatar|logo|drawing|artwork)\\s*(?:(?:of|for)\\s+)?/i, "")
+            .replace(/^(?:bana\\s*(?:do|de|do na)?|banado|banao)\\s*/i, "")
+            .replace(/\\s+(?:image|picture|photo)\\s+(?:bana\\s*(?:do|de)|banado|banao)\\s*/i, " ")
+            .trim();
+          if (prompt.length < 4) {
+            socket.emit("sammuAiChat", { text: "The player wants an image but has not described the subject. Ask what image they want." });
+          } else {
+            showMessage({ username: "Sammu AI", text: "🎨 Image request received. Rendering it for this room…" });
+            socket.emit("sammuAiImage", { prompt });
+          }
+        } else {
+          socket.emit("sammuAiChat", { text: command });
+        }
+        return;
+      }
       socket.emit("chatMessage", { text, username: profile().username, avatar: profile().avatar });
       input.value = "";
     };
@@ -273,6 +300,8 @@
       }
     });
     socket.on("message", showMessage);
+    socket.on("sammuAiReply", showMessage);
+    socket.on("sammuAiThinking", (data) => showMessage({ username: "Sammu AI", text: data && data.text ? data.text : "Thinking…" }));
     socket.on("initRole", (role) => {
       isHost = Boolean(role && role.isHost);
       const tools = byId("hostModerationTools");
