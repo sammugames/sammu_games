@@ -70,7 +70,7 @@ $("#customToggle").onclick=()=>$("#customForm").classList.toggle("hide");
 $("#addCustom").onclick=()=>{const n=$("#customName").value.trim();if(!n)return;grid.prepend(makeServer(["🛠️",n,"custom"],true));$("#customName").value="";$("#customForm").classList.add("hide");};
 $("#chatForm").onsubmit=e=>{e.preventDefault();const input=$("#chatInput"),v=input.value.trim();if(!v)return;const m=document.createElement("div");m.className="msg";const b=document.createElement("b");b.textContent=playerName;m.appendChild(b);m.appendChild(document.createTextNode(v));$("#chatBox").appendChild(m);$("#chatBox").scrollTop=$("#chatBox").scrollHeight;input.value="";};
 function move(dir){const d={up:[0,-3],down:[0,3],left:[-3,0],right:[3,0]}[dir];if(!d)return;x=Math.max(8,Math.min(92,x+d[0]));y=Math.max(15,Math.min(82,y+d[1]));$("#worldPlayer").style.left=x+"%";$("#worldPlayer").style.top=y+"%";$("#worldName").style.left=x+"%";$("#worldName").style.top="calc("+y+"% + 34px)";}
-$$("[data-move]").forEach(b=>{b.addEventListener("click",()=>move(b.dataset.move));b.addEventListener("pointerdown",()=>move(b.dataset.move));});
+$$("[data-move]").forEach(b=>{b.addEventListener("click",()=>move(b.dataset.move));});
 window.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA"].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();const map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};if(map[k]){e.preventDefault();move(map[k]);}});
 })();
 </script>
