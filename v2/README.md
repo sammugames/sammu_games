@@ -5,6 +5,8 @@ Open the preview at `/v2/index.html` on a running Sammu Games server.
 ## Implemented
 
 - Responsive Profile, Servers and Game World sections.
+- Cinematic neon landing hero, animated portal lighting, three discovery tiles, responsive CTA buttons, and reduced-motion support.
+- Search/share metadata (description and Open Graph title/description) for clearer link previews.
 - Avatar selection and local profile-picture/GIF preview.
 - Dynamic official/custom server list from the existing Socket.IO server.
 - Existing server access handshake (`verifyServerAccess` → `serverAccessGranted`).
