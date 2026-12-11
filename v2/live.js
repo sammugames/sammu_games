@@ -316,6 +316,11 @@
   window.addEventListener("DOMContentLoaded", () => {
     installChatControls();
     installModeration();
+    const disco = byId("discoToggle");
+    if (disco) disco.onclick = () => {
+      document.body.classList.toggle("disco-active");
+      disco.textContent = document.body.classList.contains("disco-active") ? "🪩 Disco ON" : "🪩 Disco";
+    };
     const create = byId("addCustom");
     if (create) create.onclick = createCustomRoom;
     const leave = byId("leaveRoom");
