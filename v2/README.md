@@ -1,25 +1,36 @@
 # Sammu Games 2.0 — development preview
 
-This directory is an isolated V2 preview. It does not replace the existing root `index.html` or change the current server entry point.
+Open the preview at `/v2/index.html` on a running Sammu Games server.
 
-## Current preview
+## Implemented
 
-- Responsive three-section navigation: Profile, Servers, Game World
-- Avatar picker and local profile-picture/GIF preview
-- Sixteen official server cards and a custom-room preview
-- Local-only chat preview
-- Keyboard and on-screen movement in a small game-world scene
+- Responsive Profile, Servers and Game World sections.
+- Avatar selection and local profile-picture/GIF preview.
+- Dynamic official/custom server list from the existing Socket.IO server.
+- Existing server access handshake (`verifyServerAccess` → `serverAccessGranted`).
+- Room join using the existing `joinRoom` event.
+- Live room chat using `chatMessage`, with incoming `message` events.
+- Photo/GIF sharing through the existing `chatImage` event, with a 1.2 MB client-side file limit.
+- Live room roster through `updatePlayers`.
+- Local keyboard/on-screen movement demo in the game-world preview.
+- Custom-room creation through the existing `createCustomServer` event.
 
-## Important integration boundary
+## Integration boundary
 
-This is currently a frontend prototype. Profile persistence uses this browser's local storage; chat, player counts, custom rooms, movement and leaderboard are not yet connected to Socket.IO or shared server storage. The UI labels these limitations so preview users do not mistake local interactions for live multiplayer features.
+The existing backend is still the source of truth for server membership, chat and player lists. The V2 profile editor currently keeps its chosen profile on the current browser; a production-grade account/profile store and server-side image validation are still needed.
 
-## Next integration stages
+The game-world movement and leaderboard are still local preview elements; no shared world simulation or XP leaderboard has been added yet. Voice chat, Drawpad, Animation Pad, song tools, Disco Mode and the legacy mini-games have not yet been migrated into this V2 UI.
 
-1. Map the existing Socket.IO event contract before connecting the V2 interface.
-2. Add server-side profile validation and safe image upload limits; do not trust client-supplied roles or usernames.
-3. Connect official/custom server discovery, room membership, chat and moderation using server-authoritative checks.
-4. Connect the world state and leaderboard with bounded update rates.
-5. Test on mobile browsers and run a security review before considering a production switch.
+## Security change included on this branch
 
-Never put credentials, private player records, logs, or environment files in this directory.
+Removed the old socket events that exposed arbitrary operating-system shell command execution. Do not reintroduce remote shell access through chat or Socket.IO.
+
+## Next stages
+
+1. Add server-authoritative profile persistence and image processing.
+2. Add custom-server password support without exposing passwords in public server-list payloads.
+3. Migrate Drawpad, Animation Pad, music, voice and legacy mini-games behind feature-by-feature tests.
+4. Implement shared world movement and a server-authoritative leaderboard with rate limits.
+5. Review moderation permissions and room isolation, then test the full app on mobile before production rollout.
+
+Never commit credentials, private player records, logs, environment files or database snapshots.
