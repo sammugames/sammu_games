@@ -40,30 +40,40 @@ Removed the old socket events that exposed arbitrary operating-system shell comm
 Never commit credentials, private player records, logs, environment files or database snapshots.
 
 
-## Sammu AI (server-side beta)
+## Sammu AI (multi-provider server-side beta)
 
-The V2 room chat now has a room-scoped Sammu AI bot. Players can mention `@sammu` for Hinglish-friendly chat, or use a natural-language image request such as `@sammu image bana do neon dragon in space`. Generated images are shared in the current room. This is a limited first release: the bot does not execute arbitrary commands or change moderation/account settings.
+The room-scoped Sammu AI bot supports Hinglish chat and room-shared image generation. Chat tries configured providers in the order listed in `SAMMU_AI_PROVIDER_ORDER`, automatically moving to the next provider when a request fails. Provider keys are read only from server environment variables.
 
-### Hosting environment variables
+### Chat provider environment variables
 
-Add these to the Node server host's Environment settings (never put secrets in HTML, JavaScript, GitHub commits, or chat):
+Configure one or more providers in the Node server host's private Environment settings:
 
-- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID.
-- `CLOUDFLARE_API_TOKEN` — server-only API token with Workers AI permission.
-- `CF_AI_GATEWAY_ID` — AI Gateway ID; use `default` for the default gateway.
-- `SAMMU_AI_CHAT_MODEL` — optional; defaults to `@cf/meta/llama-3.3-70b-instruct-fp8-fast`.
+- Cloudflare: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`; optional `CF_AI_GATEWAY_ID` (default `default`) and `SAMMU_AI_CHAT_MODEL` (default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`).
+- Gemini: `GEMINI_API_KEY` (or `GOOGLE_GEMINI_API_KEY`); optional `SAMMU_GEMINI_MODEL` (default `gemini-2.5-flash`).
+- Hugging Face: `HF_TOKEN` (or `HUGGINGFACE_API_KEY`); optional `SAMMU_HF_MODEL` (default `openai/gpt-oss-20b:fastest`).
+- Hack Club AI: `HACKCLUB_API_KEY` (or `HACKCLUB_AI_API_KEY`); optional `SAMMU_HACKCLUB_MODEL` (default `qwen/qwen3-32b`).
 
-The image route uses Cloudflare Workers AI `@cf/black-forest-labs/flux-1-schnell`. Chat can use a Cloudflare AI Gateway dynamic route by setting `SAMMU_AI_CHAT_MODEL=dynamic/sammu-chat` and creating a matching dynamic route in the Cloudflare dashboard with provider credentials stored there and fallback nodes configured. Gateway routing, caching, retries and model fallback do not make inference unlimited; provider billing and quotas still apply.
+Optional provider order (default: Cloudflare, Gemini, Hugging Face, Hack Club):
+
+```text
+SAMMU_AI_PROVIDER_ORDER=cloudflare,gemini,huggingface,hackclub
+```
+
+Only providers with the required credentials are attempted. The status endpoint `/api/sammu-ai/status` lists configured provider names only; it never returns credentials. A fallback is attempted after provider errors, including quota or temporary availability errors. Provider usage, quotas, and terms remain separate and are not unlimited.
+
+### Image generation
+
+The current image-generation path remains Cloudflare Workers AI FLUX (`@cf/black-forest-labs/flux-1-schnell`) and therefore requires `CLOUDFLARE_ACCOUNT_ID` plus `CLOUDFLARE_API_TOKEN`. Chat fallback does not imply image-generation fallback.
 
 ### Built-in safeguards
 
 - AI requests only work after joining a room.
 - Per-connection chat and image cooldowns are enforced server-side.
 - Prompts and generated image payloads are size-limited.
-- API credentials remain on the server.
+- API credentials remain on the server; never place keys in HTML, frontend JavaScript, GitHub commits, screenshots, or chat.
 - AI instructions keep the bot teen-friendly and prohibit arbitrary shell/code execution, bans, mutes, payments, and account changes.
-- The status endpoint `/api/sammu-ai/status` reports whether server configuration exists without exposing secrets.
+- The status endpoint reports provider names and configuration state without exposing secrets.
 
 ### Still planned
 
-The AI currently chats and generates room-shared images. A verified tool registry for interactive quizzes, game creation, profile art, and other site actions is a later phase. Sensitive or destructive actions must require permission checks and explicit confirmation.
+The AI currently chats and generates room-shared images. A verified allowlisted tool registry for quizzes, game launch, profile art, and other site actions is a later phase. Sensitive or destructive actions must require permission checks and explicit confirmation.
