@@ -7,6 +7,9 @@ app.use((req, res, next) => { res.setHeader('Cache-Control', 'no-store, no-cache
 
 const http = require('http').createServer(app);
 const io = require('socket.io')(http, { maxHttpBufferSize: 5e6 });
+
+// SammuVerse AI endpoints and room-scoped bot events (provider keys stay server-side).
+require("./v2/ai-service")(app, io);
 const path = require('path');
 const fs = require('fs');
 const zlib = require('zlib');
