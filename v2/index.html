@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090b16">
-<title>Sammu Games 2.0 — Preview</title>
+<meta name="description" content="Enter Sammu Games — a neon social gaming universe. Find your people, join community servers and explore the arena.">
+<meta property="og:title" content="Sammu Games — Enter the Universe">
+<meta property="og:description" content="Play together. Make memories. Find your next squad.">
+<title>Sammu Games — Enter the Universe</title>
 <style>
 :root{color-scheme:dark;--bg:#090b16;--panel:#111629;--panel2:#171e35;--line:#27304c;--muted:#9aa6c7;--text:#f4f6ff;--purple:#8b75ff;--cyan:#55d9ed;--pink:#f17bc4;--green:#69e0ad}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#29205b 0,transparent 42%),radial-gradient(ellipse at 95% 10%,#123c51 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -13,12 +16,72 @@ button,input{font:inherit}button{cursor:pointer;color:inherit}.shell{max-width:1
 .page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns: minmax(0,1.2fr) minmax(270px,.8fr);gap:16px}.card{background:linear-gradient(145deg,#151c31ed,#101629f2);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 16px 40px #0002}.card h2{font-size:17px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}.avatar{width:76px;height:76px;border-radius:23px;background:#242c48;border:2px solid #8170ff;display:grid;place-items:center;font-size:40px;overflow:hidden;flex:none}.avatar img{width:100%;height:100%;object-fit:cover}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input[type=text],input[type=url],input[type=password]{width:100%;background:#0b1020;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);outline:none}input:focus{border-color:var(--purple)}.avatar-picks{display:flex;flex-wrap:wrap;gap:8px}.pick{border:1px solid var(--line);background:#0d1427;border-radius:12px;padding:8px 11px;font-size:24px}.pick.selected{border-color:var(--purple);background:#342a67}.btn{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(120deg,#7965ef,#398fae);font-weight:750}.btn.secondary{background:#202943;border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.servers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.server{background:#0d1427;border:1px solid var(--line);border-radius:15px;padding:13px;text-align:left;min-width:0;transition:.15s}.server:hover{border-color:#8272ff;transform:translateY(-2px)}.server .emoji{font-size:23px}.server strong{display:block;font-size:13px;margin:6px 0 2px}.server small{color:var(--muted);font-size:11px}.server .status{float:right;color:var(--green);font-size:10px}.chat-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px}.chat-box{height:340px;overflow:auto;background:#0b1020;border:1px solid var(--line);border-radius:14px;padding:12px}.msg{padding:8px 10px;background:#171f36;border-radius:11px;margin:7px 0;max-width:90%;overflow-wrap:anywhere}.msg b{color:#b6aaff;font-size:12px;display:block}.chat-send{display:flex;gap:8px;margin-top:10px}.chat-send input{flex:1;min-width:0}.roster{background:#0d1427;border:1px solid var(--line);border-radius:14px;padding:12px}.roster h3{font-size:13px;margin:0 0 10px}.roster p{font-size:12px;color:var(--muted)}.notice{border:1px solid #69552a;background:#2b2415;color:#f3d99b;padding:10px 12px;border-radius:12px;font-size:12px;margin:12px 0}.world{position:relative;min-height:430px;overflow:hidden;border-radius:18px;border:1px solid #33416b;background:radial-gradient(circle at 50% 45%,#28396b,#121b37 55%,#0b1020);}.world:before,.world:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff9 1px,transparent 1px);background-size:43px 43px;opacity:.28;pointer-events:none}.world:after{background:linear-gradient(transparent 96%,#6376a8 97%);background-size:100% 34px;transform:perspective(250px) rotateX(55deg) scale(1.8);transform-origin:bottom;opacity:.24}.player{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);font-size:48px;z-index:2;filter:drop-shadow(0 8px 12px #0009);transition:left .09s linear,top .09s linear}.player-name{position:absolute;top:calc(54% + 34px);left:50%;transform:translateX(-50%);z-index:2;font-size:11px;background:#111a33dd;padding:3px 8px;border-radius:99px}.world-hint{position:absolute;top:12px;left:12px;z-index:3;background:#10182ddd;border:1px solid #ffffff22;border-radius:10px;padding:8px 10px;font-size:11px;color:#cbd5ff}.world-bottom{position:absolute;bottom:12px;left:12px;right:12px;z-index:3;display:flex;justify-content:space-between;gap:8px;align-items:end}.leader{background:#10182ddd;border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;font-size:12px}.dpad{display:grid;grid-template-columns:repeat(3,38px);gap:4px}.dpad button{height:36px;border:1px solid #ffffff33;background:#192342dd;border-radius:9px}.footer-note{color:#8190b5;text-align:center;font-size:11px;margin-top:22px}.hide{display:none!important}
 body.disco-active{animation:sammuDiscoHue 4s linear infinite}@keyframes sammuDiscoHue{to{filter:hue-rotate(360deg)}}
 @media(max-width:760px){.shell{padding:13px 12px 92px}.grid{grid-template-columns:1fr}.chat-layout{grid-template-columns:1fr}.roster{display:none}.world{min-height:390px}.top{margin-bottom:14px}.brand h1{font-size:17px}}@media(max-width:390px){.servers{grid-template-columns:1fr}.tab{font-size:12px;padding:10px 5px}}
+
+/* V2 visual upgrade: cinematic landing experience */
+:root{--glow:0 0 38px #8170ff38}
+body{background:radial-gradient(ellipse at 12% 5%,#39247b88 0,transparent 35%),radial-gradient(ellipse at 88% 28%,#075a7280 0,transparent 32%),radial-gradient(ellipse at 50% 100%,#27134d66 0,transparent 42%),#070914}
+.shell{max-width:1320px}
+.top{padding:7px 0 15px}
+.logo{position:relative;isolation:isolate;background:linear-gradient(135deg,#a18bff,#45e2ed);box-shadow:0 0 0 5px #8d76ff12,0 10px 35px #6f61ff66}
+.logo:after{content:"";position:absolute;inset:-5px;border:1px solid #a99cff77;border-radius:18px;animation:logoPulse 3s ease-in-out infinite;z-index:-1}
+@keyframes logoPulse{50%{transform:scale(1.12);opacity:.25}}
+.tabs{backdrop-filter:blur(18px);background:#0c1020c9;position:sticky;top:8px;z-index:10;box-shadow:0 10px 30px #0003}
+.tab{transition:background .2s,color .2s,transform .2s}.tab:hover{color:#fff;transform:translateY(-1px)}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:340px;margin:0 0 18px;padding:clamp(23px,5vw,54px);border:1px solid #8d80ff55;border-radius:28px;background:linear-gradient(110deg,#17152fef 0%,#141c35e8 55%,#102b3ae8 100%);box-shadow:0 24px 80px #0005,var(--glow)}
+.hero:before{content:"";position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 30deg,transparent 0 28%,#8e76ff18 34%,transparent 42% 62%,#4de3ed19 70%,transparent 80%);animation:heroOrbit 22s linear infinite}
+.hero:after{content:"";position:absolute;width:360px;height:360px;right:7%;top:50%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff 0 1%,#b7a7ff 2%,#7b63ff 9%,#343d83 28%,#10172d 60%,transparent 70%);filter:drop-shadow(0 0 45px #7868ff88);opacity:.8;z-index:-1}
+@keyframes heroOrbit{to{transform:rotate(360deg)}}
+.hero-copy{max-width:650px;position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #8c83ff66;border-radius:99px;background:#332c604d;color:#cfc8ff;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#70f0bb;box-shadow:0 0 12px #70f0bb;display:inline-block}
+.hero h2{font-size:clamp(36px,6.3vw,70px);line-height:.99;letter-spacing:-2.8px;margin:20px 0 14px;max-width:660px}
+.hero h2 span{background:linear-gradient(100deg,#b9aaff,#63e4f0 75%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{color:#c1c9e7;max-width:510px;font-size:15px;line-height:1.7;margin:0 0 23px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}.hero-actions .btn{padding:13px 18px;box-shadow:0 8px 25px #7461ed44}
+.hero-actions .btn.secondary{background:#ffffff0b;backdrop-filter:blur(8px)}
+.hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:25px}
+.hero-meta span{font-size:11px;color:#c5cce4;border:1px solid #ffffff20;background:#ffffff09;padding:7px 10px;border-radius:99px}
+.hero-meta b{color:#fff}
+.portal-label{position:absolute;right:9%;top:50%;transform:translateY(90px);font-size:10px;letter-spacing:3px;color:#c8c5ff;text-shadow:0 0 12px #9b88ff}
+.feature-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.feature-tile{position:relative;overflow:hidden;min-height:110px;padding:16px;border:1px solid #ffffff18;border-radius:18px;background:linear-gradient(140deg,#171d35e8,#101629e8);transition:transform .2s,border-color .2s,box-shadow .2s}
+.feature-tile:hover{transform:translateY(-4px);border-color:#8c7dff88;box-shadow:0 14px 35px #0004}
+.feature-tile .tile-icon{font-size:25px}.feature-tile strong{display:block;margin:7px 0 2px;font-size:13px}.feature-tile small{color:var(--muted);font-size:11px}
+.section-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#9e94ff;margin:0 0 8px}
+.card{backdrop-filter:blur(12px);box-shadow:0 18px 48px #0003}
+.server{transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.server:hover{background:#171d37;border-color:#9c8cff;box-shadow:0 8px 25px #7563ff20}
+.btn{transition:transform .18s,filter .18s,box-shadow .18s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.online{box-shadow:0 0 18px #4de2ad16}
+@media(max-width:760px){.hero{min-height:360px;padding:25px 21px;border-radius:22px}.hero:after{width:240px;height:240px;right:-75px;top:73%;opacity:.42}.hero h2{font-size:clamp(38px,12vw,56px);letter-spacing:-1.8px;max-width:440px}.hero p{max-width:95%;font-size:13px}.portal-label{display:none}.feature-strip{grid-template-columns:1fr}.feature-tile{min-height:88px}.tabs{top:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="top"><div class="brand"><div class="logo">✦</div><div><h1>SAMMU GAMES <span style="color:#9d8cff">2.0</span></h1><small>Play together. Make memories.</small></div></div><div class="row"><button class="btn secondary" id="discoToggle" type="button" style="padding:8px 11px">🪩 Disco</button><div class="online">● LIVE LINKING</div></div></header>
 <nav class="tabs" aria-label="Main navigation"><button class="tab active" data-page="profile">👤 Profile</button><button class="tab" data-page="servers">🌐 Servers</button><button class="tab" data-page="world">🪐 Game World</button></nav>
+
+<section class="hero" aria-label="Sammu Games welcome">
+ <div class="hero-copy">
+  <div class="eyebrow"><i></i> YOUR NEXT DIGITAL HANGOUT</div>
+  <h2>ENTER THE<br><span>SAMMU UNIVERSE.</span></h2>
+  <p>Not just another game site. Find your squad, jump into community servers and make your own corner of the universe.</p>
+  <div class="hero-actions">
+   <button class="btn" id="heroExplore" type="button">Explore servers <span aria-hidden="true">↗</span></button>
+   <button class="btn secondary" id="heroWorld" type="button">Enter the world ✦</button>
+  </div>
+  <div class="hero-meta"><span><b>16</b> community arenas</span><span><b>LIVE</b> chat connection</span><span><b>YOU</b> make the vibe</span></div>
+ </div>
+ <div class="portal-label">PORTAL 01 · ONLINE</div>
+</section>
+<div class="feature-strip" aria-label="Explore Sammu Games">
+ <div class="feature-tile"><span class="tile-icon">🌐</span><strong>Find your people</strong><small>Drop into community servers and chat.</small></div>
+ <div class="feature-tile"><span class="tile-icon">🪐</span><strong>Explore the arena</strong><small>Move your avatar through the neon world.</small></div>
+ <div class="feature-tile"><span class="tile-icon">🎨</span><strong>Create your corner</strong><small>Choose your identity and make a room.</small></div>
+</div>
+
 <section class="page active" id="profile">
 <div class="grid">
 <div class="card"><h2>Your identity</h2><p class="sub">One profile and one avatar across the whole Sammu universe.</p><div class="profile-head"><div class="avatar" id="avatarPreview">🦊</div><div><strong id="profileName">Guest Player</strong><div class="sub" style="margin:3px 0 0">Your global player profile</div></div></div>
@@ -60,6 +123,8 @@ paintAvatar();
 function switchPage(name){$$(".page").forEach(p=>p.classList.toggle("active",p.id===name));$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===name));}
 $$(".tab").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 $("#goServers").onclick=()=>switchPage("servers");
+$("#heroExplore").onclick=()=>switchPage("servers");
+$("#heroWorld").onclick=()=>switchPage("world");
 $$(".pick").forEach(b=>b.onclick=()=>{$$(".pick").forEach(p=>p.classList.remove("selected"));b.classList.add("selected");avatar=b.dataset.avatar;avatarData="";$("#avatarFile").value="";paintAvatar();});
 $("#avatarFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>2*1024*1024){alert("Choose an image/GIF under 2 MB for this preview.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{avatarData=String(reader.result);paintAvatar();$$(".pick").forEach(p=>p.classList.remove("selected"));};reader.readAsDataURL(f);});
 $("#saveProfile").onclick=()=>{const n=$("#username").value.trim();if(n)playerName=n.slice(0,18);try{localStorage.setItem("sammu-v2-profile",JSON.stringify({name:playerName,avatar,image:avatarData}));$("#saveStatus").textContent="Saved on this device ✓";}catch(e){$("#saveStatus").textContent="Could not save (image may be too large).";}paintAvatar();};
