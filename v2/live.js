@@ -116,7 +116,7 @@
       const text = input?.value.trim();
       if (!text) return;
       if (!socket?.connected || !activeServer) return showMessage({ username: "SYSTEM", text: "Join a server before chatting." });
-      const aiPrefix = /^(?:@sammu|!sammu|sammuverse\\s+ai)\\s*/i;
+      const aiPrefix = /^(?:@sammu|!sammu|sammuverse\s+ai)\s*/i;
       if (aiPrefix.test(text)) {
         const command = text.replace(aiPrefix, "").trim();
         input.value = "";
@@ -128,9 +128,9 @@
           /(generate|create|make|draw|bana|banao|banado|banade|design|dikha)/i.test(command);
         if (wantsImage) {
           const prompt = command
-            .replace(/^(?:please\\s+)?(?:(?:generate|create|make|draw|design)\\s+)?(?:an?\\s+)?(?:image|picture|photo|wallpaper|avatar|logo|drawing|artwork)\\s*(?:(?:of|for)\\s+)?/i, "")
-            .replace(/^(?:bana\\s*(?:do|de|do na)?|banado|banao)\\s*/i, "")
-            .replace(/\\s+(?:image|picture|photo)\\s+(?:bana\\s*(?:do|de)|banado|banao)\\s*/i, " ")
+            .replace(/^(?:please\s+)?(?:(?:generate|create|make|draw|design)\s+)?(?:an?\s+)?(?:image|picture|photo|wallpaper|avatar|logo|drawing|artwork)\s*(?:(?:of|for)\s+)?/i, "")
+            .replace(/^(?:bana\s*(?:do|de|do na)?|banado|banao)\s*/i, "")
+            .replace(/\s+(?:image|picture|photo)\s+(?:bana\s*(?:do|de)|banado|banao)\s*/i, " ")
             .trim();
           if (prompt.length < 4) {
             socket.emit("sammuAiChat", { text: "The player wants an image but has not described the subject. Ask what image they want." });
