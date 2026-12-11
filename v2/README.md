@@ -15,7 +15,7 @@ Open the preview at `/v2/index.html` on a running Sammu Games server.
 - Public vote-kick controls and host-only mute/ban controls, using existing server moderation checks.
 - Disco Mode toggle and a link back to the classic game/tool page.
 - Local keyboard/on-screen movement demo in the game-world preview.
-- Custom-room creation through the existing `createCustomServer` event.
+- Custom-room creation through the existing `createCustomServer` event, with optional salted-hash passwords and the existing 7-day trial.
 
 ## Integration boundary
 
@@ -30,7 +30,7 @@ Removed the old socket events that exposed arbitrary operating-system shell comm
 ## Next stages
 
 1. Add server-authoritative profile persistence and image processing.
-2. Add custom-server password support without exposing passwords in public server-list payloads.
+2. Add password reset/recovery and rate limits for private custom-server access.
 3. Migrate Drawpad, Animation Pad, music, voice and legacy mini-games behind feature-by-feature tests.
 4. Implement shared world movement and a server-authoritative leaderboard with rate limits.
 5. Review moderation permissions and room isolation, then test the full app on mobile before production rollout.
