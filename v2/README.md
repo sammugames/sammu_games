@@ -12,6 +12,8 @@ Open the preview at `/v2/index.html` on a running Sammu Games server.
 - Live room chat using `chatMessage`, with incoming `message` events.
 - Photo/GIF sharing through the existing `chatImage` event, with a 1.2 MB client-side file limit.
 - Live room roster through `updatePlayers`.
+- Public vote-kick controls and host-only mute/ban controls, using existing server moderation checks.
+- Disco Mode toggle and a link back to the classic game/tool page.
 - Local keyboard/on-screen movement demo in the game-world preview.
 - Custom-room creation through the existing `createCustomServer` event.
 
