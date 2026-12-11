@@ -74,5 +74,7 @@ $$("[data-move]").forEach(b=>{b.addEventListener("click",()=>move(b.dataset.move
 window.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA"].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();const map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};if(map[k]){e.preventDefault();move(map[k]);}});
 })();
 </script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/v2/live.js"></script>
 </body>
 </html>
