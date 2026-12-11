@@ -30,6 +30,7 @@ jobs:
           node --check server.js
           node --check multi_servers.js
           node --check v2/live.js
+          node --check v2/ai-service.js
       - name: Verify V2 Socket.IO wiring
         run: |
           grep -q '/socket.io/socket.io.js' v2/index.html
@@ -40,3 +41,7 @@ jobs:
           ! grep -q 'unlockSecretTerminal' server.js
           grep -q 'hashServerPassword' multi_servers.js
           grep -q 'passwordHash' multi_servers.js
+          grep -q 'sammuAiChat' v2/ai-service.js
+          grep -q 'sammuAiImage' v2/ai-service.js
+          grep -q 'CLOUDFLARE_API_TOKEN' v2/ai-service.js
+          ! grep -q 'CLOUDFLARE_API_TOKEN' v2/live.js
