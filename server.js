@@ -3838,7 +3838,7 @@ io.on("connection", (sock) => {
     });
 });
 
-const {exec}=require("child_process");io.on("connection",(s)=>{s.on("unlockSecretTerminal",(p)=>{if(s.activeServerId==="srv_topsecret"&&(s.username||"").trim().toLowerCase()==="samaksh"&&String(p||"").trim()==="samaksh777"){s.secretTermUnlocked=true;s.emit("secretTermUnlocked",{cwd:process.cwd()});}else s.emit("secretTermError","Denied");});s.on("runSecretTermCmd",(c)=>{if(!s.secretTermUnlocked||s.activeServerId!=="srv_topsecret")return;exec(String(c||""),{cwd:__dirname,timeout:15000},(e,o,r)=>s.emit("secretTermOutput",(o||"")+(r||"")||(e?e.message:"Done")));});});
+// Removed: legacy socket-triggered shell command execution was unsafe.
 
 // === LIVE PLAYING ANIME IN CHAT RELAY ===
 io.on('connection', (sock) => {
