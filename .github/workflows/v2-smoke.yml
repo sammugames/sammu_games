@@ -38,3 +38,5 @@ jobs:
           grep -q 'chatMessage' v2/live.js
           ! grep -q 'runSecretTermCmd' server.js
           ! grep -q 'unlockSecretTerminal' server.js
+          grep -q 'hashServerPassword' multi_servers.js
+          grep -q 'passwordHash' multi_servers.js
