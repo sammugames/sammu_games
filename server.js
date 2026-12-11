@@ -2261,7 +2261,8 @@ io.on('connection', (socket) => {
         const msg = rawText;
         const cleanMsg = msg.trim(), lowerMsg = cleanMsg.toLowerCase();
 
-        const muteUntil = mutedUsers.get(senderName.toLowerCase());
+        const muteKey = `${socket.activeServerId || 'global'}:${senderName.toLowerCase()}`;
+        const muteUntil = mutedUsers.get(muteKey) || mutedUsers.get(senderName.toLowerCase());
         if (muteUntil && Date.now() < muteUntil) {
             const minsLeft = Math.ceil((muteUntil - Date.now()) / 60000);
             socket.emit('message', {
@@ -2270,6 +2271,7 @@ io.on('connection', (socket) => {
             });
             return;
         } else if (muteUntil) {
+            mutedUsers.delete(muteKey);
             mutedUsers.delete(senderName.toLowerCase());
         }
 
@@ -2649,6 +2651,24 @@ io.on('connection', (socket) => {
             targetSocket.disconnect(true);
         }
         io.emit('message', { username: 'SYSTEM', text: `🔨 Host banned **${targetPlayer.username}** from the arena!` });
+    });
+
+    socket.on('mutePlayer', (payload) => {
+        if (socket.id !== hostId) return;
+        const targetId = payload && payload.targetId;
+        const targetPlayer = players.find(p => p.id === targetId);
+        if (!targetPlayer || targetPlayer.id === hostId || isWhitelisted(targetPlayer.username)) return;
+        const minutes = Math.max(0, Math.min(60, Number(payload.minutes) || 0));
+        const key = `${socket.activeServerId || 'global'}:${targetPlayer.username.toLowerCase()}`;
+        if (minutes === 0) {
+            mutedUsers.delete(key);
+            socket.emit('message', { username: 'SYSTEM', text: `🔊 Chat mute removed for ${targetPlayer.username}.` });
+            return;
+        }
+        mutedUsers.set(key, Date.now() + minutes * 60000);
+        const targetSocket = io.sockets.sockets.get(targetId);
+        if (targetSocket) targetSocket.emit('message', { username: 'SYSTEM', text: `🤐 You have been muted by the room host for ${minutes} minute(s).` });
+        socket.emit('message', { username: 'SYSTEM', text: `🤐 ${targetPlayer.username} muted for ${minutes} minute(s).` });
     });
 
     socket.on('awardTeamPoint', (team) => {
