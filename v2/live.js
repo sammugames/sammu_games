@@ -7,6 +7,7 @@
   let socket = null;
   let activeServer = null;
   let currentPlayers = [];
+  let isHost = false;
   let deviceId = localStorage.getItem("sammu-v2-device");
   if (!deviceId) {
     deviceId = (crypto.randomUUID ? crypto.randomUUID() : "dev-" + Date.now() + "-" + Math.random().toString(36).slice(2));
@@ -166,6 +167,76 @@
     if (statusLine) statusLine.textContent = "Custom room request sent…";
   }
 
+  function installModeration() {
+    const roster = document.querySelector(".roster");
+    if (!roster || byId("moderationControls")) return;
+    const panel = document.createElement("div");
+    panel.id = "moderationControls";
+    panel.style.cssText = "border-top:1px solid #27304c;margin-top:12px;padding-top:12px";
+    const heading = document.createElement("h3");
+    heading.textContent = "ROOM MODERATION";
+    const target = document.createElement("select");
+    target.id = "moderationTarget";
+    target.style.cssText = "width:100%;background:#0b1020;color:#f4f6ff;border:1px solid #27304c;border-radius:9px;padding:8px;margin:6px 0";
+    const startVote = document.createElement("button");
+    startVote.className = "btn secondary";
+    startVote.type = "button";
+    startVote.textContent = "Start vote kick";
+    startVote.style.cssText = "width:100%;margin:3px 0";
+    startVote.onclick = () => {
+      if (!target.value) return;
+      if (confirm("Start a room vote to remove this player for one hour?")) socket.emit("startVoteKick", target.value);
+    };
+    const voteYes = document.createElement("button");
+    voteYes.className = "btn secondary";
+    voteYes.type = "button";
+    voteYes.textContent = "Vote YES";
+    voteYes.style.cssText = "width:100%;margin:3px 0;display:none";
+    voteYes.onclick = () => socket.emit("castVoteKick");
+    const hostTools = document.createElement("div");
+    hostTools.id = "hostModerationTools";
+    hostTools.style.display = "none";
+    const mute = document.createElement("button");
+    mute.className = "btn secondary";
+    mute.type = "button";
+    mute.textContent = "Mute 5 minutes";
+    mute.style.cssText = "width:100%;margin:3px 0";
+    mute.onclick = () => { if (target.value) socket.emit("mutePlayer", { targetId: target.value, minutes: 5 }); };
+    const unmute = document.createElement("button");
+    unmute.className = "btn secondary";
+    unmute.type = "button";
+    unmute.textContent = "Unmute";
+    unmute.style.cssText = "width:100%;margin:3px 0";
+    unmute.onclick = () => { if (target.value) socket.emit("mutePlayer", { targetId: target.value, minutes: 0 }); };
+    const ban = document.createElement("button");
+    ban.className = "btn secondary";
+    ban.type = "button";
+    ban.textContent = "Ban from this arena";
+    ban.style.cssText = "width:100%;margin:3px 0;border-color:#854b58;color:#ffb8c2";
+    ban.onclick = () => { if (target.value && confirm("Permanently ban this player from the arena?")) socket.emit("banPlayer", target.value); };
+    hostTools.append(mute, unmute, ban);
+    const note = document.createElement("p");
+    note.id = "moderationStatus";
+    note.style.cssText = "font-size:11px;color:#9aa6c7;margin:7px 0 0";
+    note.textContent = "Host-only tools appear after server role verification.";
+    panel.append(heading, target, startVote, voteYes, hostTools, note);
+    roster.appendChild(panel);
+  }
+
+  function refreshModerationTargets() {
+    const select = byId("moderationTarget");
+    if (!select) return;
+    const previous = select.value;
+    select.replaceChildren();
+    currentPlayers.filter(p => p && p.id && p.id !== socket?.id).forEach(p => {
+      const option = document.createElement("option");
+      option.value = p.id;
+      option.textContent = p.username || "Player";
+      select.appendChild(option);
+    });
+    if ([...select.options].some(o => o.value === previous)) select.value = previous;
+  }
+
   function connect() {
     if (typeof window.io !== "function") {
       status("SOCKET CLIENT MISSING");
@@ -198,6 +269,33 @@
       }
     });
     socket.on("message", showMessage);
+    socket.on("initRole", (role) => {
+      isHost = Boolean(role && role.isHost);
+      const tools = byId("hostModerationTools");
+      if (tools) tools.style.display = isHost ? "block" : "none";
+      const note = byId("moderationStatus");
+      if (note) note.textContent = isHost ? "Host tools enabled for this room." : "Vote kick is available to everyone; host tools are restricted.";
+    });
+    socket.on("roomPlayersKickList", (list) => {
+      if (Array.isArray(list)) {
+        const ids = new Set(list.map(p => p.id));
+        currentPlayers = currentPlayers.filter(p => ids.has(p.id) || p.id === socket.id);
+        list.forEach(p => { if (!currentPlayers.some(x => x.id === p.id)) currentPlayers.push(p); });
+        refreshModerationTargets();
+      }
+    });
+    socket.on("voteKickSync", (data) => {
+      const vote = byId("moderationControls")?.querySelector("#moderationStatus");
+      const button = byId("moderationControls")?.querySelector("button:nth-of-type(2)");
+      if (vote && data) vote.textContent = "Vote kick: " + data.targetName + " — " + data.votes + "/" + data.needed + " votes.";
+      if (button && data && data.targetName !== profile().username) button.style.display = "block";
+    });
+    socket.on("voteKickEnd", () => {
+      const button = byId("moderationControls")?.querySelector("button:nth-of-type(2)");
+      const note = byId("moderationStatus");
+      if (button) button.style.display = "none";
+      if (note) note.textContent = "Vote-kick session ended.";
+    });
     socket.on("updatePlayers", (players) => {
       currentPlayers = Array.isArray(players) ? players : [];
       const roster = byId("rosterName");
@@ -206,6 +304,8 @@
       }
       const subtitle = document.querySelector("#chatCard .sub");
       if (subtitle) subtitle.textContent = currentPlayers.length + " player(s) in this room";
+      refreshModerationTargets();
+      socket.emit("getRoomPlayersForKick");
     });
     socket.on("bannedNotice", (message) => {
       activeServer = null;
@@ -215,6 +315,7 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     installChatControls();
+    installModeration();
     const create = byId("addCustom");
     if (create) create.onclick = createCustomRoom;
     const leave = byId("leaveRoom");
