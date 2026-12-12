@@ -38,7 +38,7 @@ function registerGameChat(io) {
 
         function emitRoster(session) {
             const roster = Array.from(session.members.values());
-            io.to(session.room).emit('gameChatRoster', { sessionId: session.id, players: roster });
+            io.to(session.room).emit('gameChatRoster', { sessionId: session.id, players: roster, hostId: session.hostId });
         }
 
         function leaveSession() {
@@ -48,6 +48,7 @@ function registerGameChat(io) {
             socket.gameChatSessionId = null;
             if (!session) return;
             session.members.delete(socket.id);
+            if (session.hostId === socket.id) session.hostId = session.members.keys().next().value || null;
             socket.leave(session.room);
             emitRoster(session);
             if (session.members.size === 0) sessions.delete(session.id);
@@ -74,6 +75,7 @@ function registerGameChat(io) {
                 sessionId: session.id,
                 gameId: session.gameId,
                 gameTitle: session.gameTitle,
+                isHost: session.hostId === socket.id,
                 history: session.history.slice(-MAX_HISTORY)
             });
             emitRoster(session);
@@ -101,7 +103,8 @@ function registerGameChat(io) {
                 members: new Map(),
                 history: [],
                 lastMessageAt: new Map(),
-                muted: new Set()
+                muted: new Set(),
+                reported: new Set()
             };
             sessions.set(id, session);
             joinSession(session);
@@ -157,6 +160,9 @@ function registerGameChat(io) {
             const reason = cleanText(payload && payload.reason, 40) || 'Inappropriate chat';
             const message = session.history.find(item => item.id === messageId);
             if (!message || message.senderId === socket.id) return;
+            const reportKey = socket.id + ':' + messageId;
+            if (session.reported.has(reportKey) || session.reported.size >= 200) return;
+            session.reported.add(reportKey);
             const report = {
                 gameId: session.gameId,
                 sessionId: session.id,
