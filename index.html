@@ -983,6 +983,55 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
 </style>
 
   <link rel="stylesheet" href="/sammuverse-rebuild.css?v=2">
+<style id="sv-server-gateway-styles">
+/* SAMMUVERSE SERVER GATEWAY — opening experience */
+#login-screen{display:none!important}
+#sv-gateway{position:fixed;inset:0;z-index:10000000;display:grid;grid-template-columns:minmax(260px,.92fr) minmax(430px,1.08fr);gap:clamp(18px,3vw,42px);padding:clamp(18px,3vw,44px);overflow:auto;color:#f8fbff;background:radial-gradient(ellipse at 18% 15%,rgba(45,115,255,.25),transparent 38%),radial-gradient(ellipse at 78% 80%,rgba(168,85,247,.2),transparent 38%),linear-gradient(135deg,#050817,#0b1230 55%,#100b28);font-family:Inter,system-ui,sans-serif}
+#sv-gateway:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background-image:radial-gradient(#b8d8ff 1px,transparent 1px);background-size:44px 44px}
+.sv-gw-left,.sv-gw-right{position:relative;z-index:1;min-width:0}
+.sv-gw-left{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.sv-gw-brand{display:flex;align-items:center;gap:12px;font-weight:1000;letter-spacing:.13em;font-size:clamp(14px,1.3vw,19px)}
+.sv-gw-logo{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#22d3ee,#6366f1 60%,#c084fc);box-shadow:0 0 32px #38bdf855;font-size:27px}
+.sv-gw-eyebrow{margin-top:clamp(24px,5vh,56px);font-size:11px;letter-spacing:.28em;font-weight:900;color:#7eeaff}
+.sv-gw-title{margin:10px 0 0;font-size:clamp(38px,6vw,82px);line-height:.95;font-weight:1000;letter-spacing:-.055em;background:linear-gradient(100deg,#fff,#9deaff 48%,#c4a5ff);color:transparent;background-clip:text}
+.sv-gw-copy{max-width:480px;color:#b7c6e8;line-height:1.65;font-size:clamp(13px,1.15vw,16px);margin-top:18px}
+.sv-gw-mascot{position:relative;display:grid;place-items:center;width:min(100%,390px);height:clamp(170px,30vh,300px);margin:14px 0 12px}
+.sv-gw-planet{position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#a5f3fc,#2563eb 48%,#312e81 75%);box-shadow:0 0 70px #38bdf855, inset -18px -20px 36px #090d2c}
+.sv-gw-dino{position:relative;z-index:1;font-size:clamp(100px,14vw,170px);filter:drop-shadow(0 18px 25px #020617aa);animation:svGwFloat 4s ease-in-out infinite}
+@keyframes svGwFloat{50%{transform:translateY(-12px) rotate(2deg)}}
+.sv-gw-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sv-gw-stat{padding:10px 14px;border:1px solid #8bbcff30;border-radius:14px;background:#ffffff0a;color:#c8d8f8;font-size:11px;font-weight:800}
+.sv-gw-stat b{display:block;color:#fff;font-size:17px;margin-bottom:2px}
+.sv-gw-right{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.sv-gw-panel{border:1px solid #8bbcff45;border-radius:26px;padding:clamp(14px,2vw,24px);background:linear-gradient(145deg,#101a39eF,#10102ceF);box-shadow:0 28px 90px #0008,inset 0 1px #ffffff14;backdrop-filter:blur(18px)}
+.sv-gw-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sv-gw-panel-head h2{font-size:clamp(20px,2vw,27px);margin:0;font-weight:950;letter-spacing:-.03em}
+.sv-gw-panel-head p{margin:6px 0 0;color:#9eafd2;font-size:12px}
+.sv-gw-live{white-space:nowrap;color:#86f7c2;font-size:10px;font-weight:900;letter-spacing:.12em;padding:7px 10px;border:1px solid #4ade8038;border-radius:999px;background:#16a34a12}
+.sv-gw-tabs{display:flex;gap:8px;margin:18px 0 13px}
+.sv-gw-tab{flex:1!important;width:auto!important;padding:10px!important;border:1px solid #7898d83b!important;border-radius:12px!important;background:#ffffff08!important;color:#b9c9e9!important;font-size:12px!important;font-weight:900!important}
+.sv-gw-tab.active{background:linear-gradient(100deg,#0891b2,#6366f1)!important;color:white!important;border-color:#8beaff!important;box-shadow:0 7px 22px #2563eb44!important}
+#sv-gw-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:min(52vh,510px);overflow:auto;padding:2px 4px 4px 2px;scrollbar-width:thin}
+.sv-gw-card{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid #89aaff30;border-radius:16px;background:linear-gradient(145deg,#ffffff0d,#ffffff04);cursor:pointer;transition:transform .18s,border-color .18s,background .18s;text-align:left}
+.sv-gw-card:hover{transform:translateY(-2px);border-color:#67e8f9a8;background:#38bdf81a}
+.sv-gw-card:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.sv-gw-card-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#164e63,#4338ca);font-size:22px}
+.sv-gw-card-main{min-width:0;flex:1}
+.sv-gw-card-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900;color:#f5f8ff}
+.sv-gw-card-meta{display:block;margin-top:5px;color:#9eafd2;font-size:10px}
+.sv-gw-count{flex:0 0 auto;color:#8be9ff;font-size:10px;font-weight:900}
+.sv-gw-empty{grid-column:1/-1;padding:28px 12px;text-align:center;color:#aebbd7;font-size:13px}
+.sv-gw-create{display:none;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff1a}
+.sv-gw-create.show{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sv-gw-create input,.sv-gw-create select{min-width:0;width:100%;padding:11px 12px;border-radius:11px;border:1px solid #7898d84c;background:#080f27;color:#fff;font-size:12px}
+.sv-gw-create button{grid-column:1/-1;background:linear-gradient(100deg,#059669,#0e7490)!important}
+.sv-gw-foot{display:flex;justify-content:space-between;gap:10px;margin-top:13px;color:#8194ba;font-size:10px}
+.sv-gw-loading{color:#9db6e3;text-align:center;padding:24px;grid-column:1/-1}
+@media(max-width:850px){#sv-gateway{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;padding:14px}.sv-gw-mascot{height:180px}.sv-gw-planet{width:140px;height:140px}.sv-gw-dino{font-size:120px}.sv-gw-panel{padding:14px}}
+@media(max-width:640px) and (orientation:portrait){#sv-gateway{grid-template-columns:1fr;gap:10px;padding:14px;align-content:start}.sv-gw-left{min-height:auto}.sv-gw-eyebrow{margin-top:18px}.sv-gw-title{font-size:42px}.sv-gw-copy{margin-top:8px}.sv-gw-mascot{position:absolute;right:8px;top:66px;width:125px;height:115px;margin:0;opacity:.92}.sv-gw-planet{width:94px;height:94px}.sv-gw-dino{font-size:84px}.sv-gw-stats{margin-top:8px}.sv-gw-right{min-height:0}.sv-gw-panel{padding:13px;border-radius:19px}.sv-gw-panel-head h2{font-size:19px}#sv-gw-list{max-height:48vh;gap:7px}.sv-gw-card{padding:9px;gap:7px}.sv-gw-card-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}.sv-gw-card-name{font-size:10px}.sv-gw-card-meta{font-size:9px}.sv-gw-count{font-size:9px}}
+@media(max-height:520px) and (orientation:landscape){#sv-gateway{padding:10px 22px;gap:20px;grid-template-columns:.85fr 1.15fr}.sv-gw-mascot{height:115px;margin:0}.sv-gw-planet{width:110px;height:110px}.sv-gw-dino{font-size:95px}.sv-gw-eyebrow{margin-top:14px}.sv-gw-title{font-size:40px}.sv-gw-copy{margin-top:8px;font-size:11px}.sv-gw-stats{margin-top:5px}.sv-gw-panel{padding:11px}.sv-gw-panel-head h2{font-size:18px}.sv-gw-tabs{margin:9px 0}.sv-gw-tab{padding:7px!important}#sv-gw-list{max-height:calc(100dvh - 180px);gap:6px}.sv-gw-card{padding:7px}.sv-gw-card-icon{width:30px;height:30px;flex-basis:30px;font-size:16px}.sv-gw-foot{margin-top:7px}}
+@media(prefers-reduced-motion:reduce){.sv-gw-dino{animation:none}.sv-gw-card{transition:none}}
+</style>
 </head>
 <body>
     <div id="floating-container"></div>
@@ -13960,6 +14009,85 @@ setInterval(()=>{
   const observer=new MutationObserver(attach);
   observer.observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener('DOMContentLoaded',attach,{once:true});
+})();
+</script>
+
+
+<div id="sv-gateway" aria-label="Sammu Games server selection">
+ <section class="sv-gw-left">
+  <div class="sv-gw-brand"><span class="sv-gw-logo">🦖</span><span>SAMMU GAMES<small style="display:block;color:#9fb3dc;font-size:9px;letter-spacing:.22em;margin-top:3px">PLAY • EXPLORE • CONNECT</small></span></div>
+  <div class="sv-gw-eyebrow">YOUR NEXT ADVENTURE STARTS HERE</div>
+  <div class="sv-gw-title">JOIN THE<br>ADVENTURE.</div>
+  <p class="sv-gw-copy">Pick your world. Meet your people. Every server is its own little universe — your chat, games and crew stay together.</p>
+  <div class="sv-gw-mascot"><div class="sv-gw-planet"></div><div class="sv-gw-dino">🦖</div></div>
+  <div class="sv-gw-stats"><div class="sv-gw-stat"><b>15+</b>OFFICIAL WORLDS</div><div class="sv-gw-stat"><b>20</b>PLAYERS / SERVER</div><div class="sv-gw-stat"><b>LIVE</b>MULTIPLAYER</div></div>
+ </section>
+ <section class="sv-gw-right"><div class="sv-gw-panel">
+  <div class="sv-gw-panel-head"><div><h2>Choose your server</h2><p>Find your squad and jump in.</p></div><span class="sv-gw-live">● LIVE WORLDS</span></div>
+  <div class="sv-gw-tabs"><button id="sv-gw-official" class="sv-gw-tab active" type="button">🌌 Official Worlds</button><button id="sv-gw-custom" class="sv-gw-tab" type="button">✨ Custom Worlds</button></div>
+  <div id="sv-gw-list"><div class="sv-gw-loading">Connecting to the universe…</div></div>
+  <div id="sv-gw-create" class="sv-gw-create"><input id="sv-gw-name" maxlength="24" placeholder="Your server name"><input id="sv-gw-owner" maxlength="20" placeholder="Your exact username"><select id="sv-gw-theme"><option value="cyber">🌌 Cyber</option><option value="diamond">💎 Diamond</option><option value="gold">👑 Royal Gold</option><option value="matrix">🟢 Matrix</option><option value="crimson">🔥 Crimson</option></select><button id="sv-gw-create-btn" type="button">🚀 Create 7-day trial server</button></div>
+  <div class="sv-gw-foot"><span>🔒 Separate rooms • Separate chats</span><span>Max 20 players each</span></div>
+ </div></section>
+</div>
+<script id="sv-server-gateway-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const gateway=$('sv-gateway'),list=$('sv-gw-list');
+ if(!gateway||!list)return;
+ let all=[],tab='official',sock=null,deviceId=localStorage.getItem('sammu_dev_uid');
+ if(!deviceId){deviceId='dev_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('sammu_dev_uid',deviceId);}
+ const fp=[navigator.platform||'',screen.width+'x'+screen.height+'x'+screen.colorDepth,navigator.hardwareConcurrency||'',navigator.language||''].join('~');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const emoji=s=>{const n=(s.name||'').toLowerCase();return n.includes('moon')||n.includes('lunar')?'🌙':n.includes('fire')||n.includes('inferno')?'🔥':n.includes('rose')||n.includes('sakura')?'🌸':n.includes('diamond')?'💎':n.includes('lion')?'🦁':n.includes('poké')?'⚡':n.includes('shadow')?'🕶️':n.includes('royal')||n.includes('crown')?'👑':n.includes('cosmic')||n.includes('nova')?'🪐':'🌌';};
+ function render(){
+  const rows=all.filter(s=>tab==='official'?(s.type==='official'||s.type==='secret'):s.type==='custom');
+  list.innerHTML='';
+  if(!rows.length){list.innerHTML='<div class="sv-gw-empty">'+(tab==='custom'?'No custom worlds yet. Create your own below!':'No worlds available right now.')+'</div>';return;}
+  rows.forEach(s=>{
+   const count=Number(s.count)||0,max=Number(s.max)||20,full=count>=max,expired=!!s.expired;
+   const card=document.createElement('button');card.type='button';card.className='sv-gw-card';card.disabled=full||expired;
+   const badge=expired?'TRIAL ENDED':(s.locked?'🔐 PRIVATE':(s.permanent?'⭐ VIP':(s.type==='custom'&&!s.permanent?'⏳ '+s.daysLeft+'d':'● ONLINE')));
+   card.innerHTML='<span class="sv-gw-card-icon">'+emoji(s)+'</span><span class="sv-gw-card-main"><span class="sv-gw-card-name">'+esc(s.name)+'</span><span class="sv-gw-card-meta">'+esc(s.owner||'Sammu Games')+' · '+esc(badge)+'</span></span><span class="sv-gw-count">'+count+'/'+max+'</span>';
+   card.addEventListener('click',()=>join(s));list.appendChild(card);
+  });
+ }
+ function join(s){
+  if(s.expired){alert('This trial server has expired.');return;}
+  let password='';
+  if(s.locked){password=prompt('Private server password:')||'';if(!password)return;}
+  if(!sock){alert('Connecting… please try again in a moment.');return;}
+  const btns=list.querySelectorAll('button');btns.forEach(b=>b.disabled=true);
+  sock.emit('verifyServerAccess',{serverId:s.id,password,deviceId,browserFp:fp});
+  setTimeout(()=>render(),3500);
+ }
+ function setTab(next){tab=next;$('sv-gw-official').classList.toggle('active',tab==='official');$('sv-gw-custom').classList.toggle('active',tab==='custom');$('sv-gw-create').classList.toggle('show',tab==='custom');render();}
+ $('sv-gw-official').addEventListener('click',()=>setTab('official'));
+ $('sv-gw-custom').addEventListener('click',()=>setTab('custom'));
+ $('sv-gw-create-btn').addEventListener('click',()=>{
+  const name=$('sv-gw-name').value.trim(),owner=$('sv-gw-owner').value.trim(),theme=$('sv-gw-theme').value;
+  if(!name||!owner){alert('Enter server name and username first.');return;}
+  if(sock)sock.emit('createCustomServer',{name,owner,theme,deviceId,browserFp:fp});
+ });
+ function bind(){
+  if(typeof socket==='undefined'||!socket){setTimeout(bind,180);return;}
+  sock=socket;
+  sock.on('serverListUpdate',data=>{all=Array.isArray(data)?data:[];render();});
+  sock.on('serverAccessGranted',srv=>{
+   if(!srv||!srv.id)return;
+   window.selectedServerId=srv.id;
+   gateway.remove();
+   const login=$('login-screen');if(login){login.style.setProperty('display','block','important');}
+   const game=$('game-screen');if(game)game.style.display='none';
+  });
+  sock.on('serverAccessDenied',msg=>{render();alert(msg||'Could not join this server.');});
+  sock.on('connect',()=>sock.emit('requestServerList'));
+  sock.emit('checkOGSignature',{deviceId,browserFp:fp});
+  sock.emit('requestServerList');
+  const pending=new URLSearchParams(location.search).get('ref');
+  if(pending){localStorage.setItem('sammu_pending_ref',pending.trim().toLowerCase());}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
 })();
 </script>
 
