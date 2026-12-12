@@ -392,3 +392,35 @@ body{
 @media(max-width:760px){#sv-dash-center .msg-bubble{max-width:91%!important;padding:10px 12px!important}#music-studio{max-height:70dvh!important;overflow:auto!important}.sv-piano-keys{height:145px!important}.sv-instrument-head{font-size:9px!important}#music-studio>div[style*="repeat(4,1fr)"] button{min-height:56px!important}}
 @media(max-width:900px) and (orientation:landscape){#music-studio{max-height:78dvh!important;overflow:auto!important}.sv-piano-keys{height:112px!important}#music-studio>div[style*="repeat(4,1fr)"] button{min-height:46px!important}}
 @media(prefers-reduced-motion:reduce){#music-studio button,#sv-dash-center .msg-bubble{transition:none!important;animation:none!important}}
+
+
+
+/* === SAMMUVERSE CHAT + MUSIC HUB UPGRADE === */
+.sv-music-hub{position:relative!important;overflow:hidden!important;padding:13px!important;border:1px solid rgba(129,140,248,.38)!important;background:radial-gradient(ellipse at 0 0,rgba(34,211,238,.13),transparent 45%),radial-gradient(ellipse at 100% 0,rgba(217,70,239,.14),transparent 48%),linear-gradient(145deg,rgba(12,20,46,.98),rgba(24,13,48,.98))!important;box-shadow:0 15px 42px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.08)!important}
+.sv-mhub-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sv-mhub-head>div{display:grid;gap:4px;min-width:0}
+.sv-mhub-kicker{font-size:8px;font-weight:950;letter-spacing:.18em;color:#67e8f9}
+.sv-mhub-head strong{font-size:15px;letter-spacing:-.025em;color:#f5f3ff}
+.sv-mhub-head small{font-size:9px;color:#9fb1d4}
+.sv-mhub-live{display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:99px;background:rgba(16,185,129,.1);border:1px solid rgba(52,211,153,.25);font-size:8px;font-weight:950;color:#a7f3d0;letter-spacing:.1em}
+.sv-mhub-live i{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;animation:svMhubPulse 1.4s ease-in-out infinite}
+.sv-mhub-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sv-mhub-actions button{display:grid;justify-items:start;gap:3px;min-width:0;min-height:76px;padding:9px 8px!important;border:1px solid rgba(129,140,248,.24)!important;border-radius:13px!important;background:linear-gradient(145deg,rgba(43,58,105,.58),rgba(22,25,61,.75))!important;color:#f1f5ff!important;text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.07)!important;transition:transform .18s,border-color .18s,box-shadow .18s!important}
+.sv-mhub-actions button:hover,.sv-mhub-actions button.is-activated{transform:translateY(-2px)!important;border-color:rgba(103,232,249,.72)!important;box-shadow:0 7px 22px rgba(56,189,248,.13),inset 0 1px rgba(255,255,255,.1)!important}
+.sv-mhub-actions button>span{font-size:20px;line-height:1.1}
+.sv-mhub-actions button b{font-size:10px;font-weight:950}
+.sv-mhub-actions button small{font-size:8px;color:#91a8d0}
+.sv-mhub-eq{display:flex;align-items:center;justify-content:center;gap:4px;height:24px;margin-top:9px;border-radius:9px;background:rgba(3,9,27,.38);overflow:hidden}
+.sv-mhub-eq i{display:block;width:3px;height:6px;border-radius:9px;background:linear-gradient(180deg,#67e8f9,#a78bfa,#f0abfc);animation:svMhubEq .72s ease-in-out infinite alternate}
+.sv-mhub-eq i:nth-child(3n){animation-duration:1.05s}.sv-mhub-eq i:nth-child(2n){animation-delay:-.38s}.sv-mhub-eq i:nth-child(4n){animation-delay:-.2s}
+@keyframes svMhubEq{from{height:4px;opacity:.55}to{height:20px;opacity:1}}
+@keyframes svMhubPulse{50%{opacity:.4;transform:scale(.72)}}
+.sv-mhub-studio-slot{min-width:0;margin-top:8px}
+.sv-mhub-studio-slot #music-studio{width:100%;max-width:100%;box-sizing:border-box}
+.sv-mhub-studio-slot #music-studio[style*="display: block"]{animation:svMhubReveal .25s ease both}
+@keyframes svMhubReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#sv-mhub-studio-slot .sv-piano-stage{max-width:100%;box-sizing:border-box}
+@media(min-width:901px){#sv-music-hub{margin-top:10px}.sv-mhub-actions button{min-height:72px}}
+@media(max-width:900px) and (orientation:landscape){.sv-music-hub{padding:8px!important}.sv-mhub-head{margin-bottom:7px}.sv-mhub-head strong{font-size:12px}.sv-mhub-actions{gap:4px}.sv-mhub-actions button{min-height:55px;padding:6px!important}.sv-mhub-actions button>span{font-size:16px}.sv-mhub-actions button b{font-size:8px}.sv-mhub-actions button small{font-size:7px}.sv-mhub-eq{height:14px;margin-top:5px}}
+@media(max-width:650px) and (orientation:portrait){.sv-mhub-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.sv-mhub-actions button{min-height:68px}.sv-mhub-head strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.sv-mhub-live i,.sv-mhub-eq i,.sv-mhub-studio-slot #music-studio[style*="display: block"]{animation:none!important}.sv-mhub-actions button{transition:none!important}}
