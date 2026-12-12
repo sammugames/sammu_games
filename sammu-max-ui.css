@@ -23,8 +23,11 @@
 @media(max-width:760px) and (orientation:portrait){#sv3d-overlay{height:100dvh}#sv3d-canvas{height:100dvh}.sv3d-top{top:calc(env(safe-area-inset-top,0px) + 8px)}.sv3d-bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}}
 @media(prefers-reduced-motion:reduce){#sv3d-overlay *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
-/* Chat is deliberately a portrait-shaped surface even on a landscape device. */
-html.sv-chat-portrait-available .sv-game-chat{width:min(440px,calc(100vw - 16px))!important;max-width:440px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;height:min(82dvh,760px)!important}
+
+/* Chat is portrait-only on phones: landscape users can still play the 3D world. */
 @media(max-width:760px) and (orientation:landscape){
- html.sv-chat-portrait-available .sv-game-chat{width:min(390px,calc(100vw - 20px))!important;height:min(88dvh,700px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+ html.sv-chat-portrait-available body #sv-dash-center,
+ html.sv-chat-portrait-available body .sv-game-chat,
+ html.sv-chat-portrait-available body .sv-game-chat-launcher{display:none!important}
+ html.sv-chat-portrait-available body:after{content:"↻ Rotate to portrait to use community chat";position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:10000010;padding:9px 14px;border-radius:999px;background:#071329ed;border:1px solid #67e8f9;color:#e0faff;font:800 11px system-ui;white-space:nowrap;pointer-events:none}
 }
