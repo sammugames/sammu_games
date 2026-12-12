@@ -1,0 +1,33 @@
+/* SAMMU MAX UI + portrait-first 3D world */
+#sv-topbar{border-color:rgba(80,220,255,.38)!important;background:linear-gradient(105deg,rgba(5,18,42,.97),rgba(30,16,66,.94))!important;box-shadow:0 12px 38px rgba(0,0,0,.32),0 0 24px rgba(56,189,248,.08)!important}
+#sv-topbar .sv-top-logo{box-shadow:0 0 25px rgba(56,189,248,.42)!important}
+#sv-mascot-hero{isolation:isolate}
+#sv-mascot-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background-image:linear-gradient(rgba(130,190,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(130,190,255,.22) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,black,transparent)}
+.sv-dash-panel{backdrop-filter:blur(18px)!important}
+#sv-dash-center #chat-area{border-color:rgba(85,230,255,.2)!important;background:linear-gradient(180deg,rgba(3,9,25,.9),rgba(8,13,34,.82))!important}
+#sv-chat-quickbar button,.sv-max-launch{border:1px solid rgba(85,230,255,.3)!important;background:linear-gradient(135deg,rgba(14,165,233,.18),rgba(139,92,246,.2))!important;color:#eaf8ff!important;border-radius:12px!important}
+.sv-max-launch{width:100%;padding:12px 14px;margin:8px 0;font-weight:950;letter-spacing:.04em;cursor:pointer}
+#sv3d-overlay{position:fixed;inset:0;z-index:10000020;display:none;background:radial-gradient(ellipse at 50% 0%,#182b61,#050817 68%);color:#f8fbff;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+#sv3d-overlay.open{display:block}
+#sv3d-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sv3d-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}
+.sv3d-pill{pointer-events:auto;border:1px solid rgba(112,210,255,.35);border-radius:14px;background:rgba(4,10,28,.78);backdrop-filter:blur(14px);padding:9px 12px;font-size:12px;font-weight:900;box-shadow:0 8px 24px #0005}
+.sv3d-close{pointer-events:auto;border:1px solid #6ee7f9;background:#0c2347;color:white;border-radius:12px;padding:10px 13px;font-weight:900}
+.sv3d-bottom{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:3;display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
+.sv3d-help{max-width:230px;padding:10px 12px;border:1px solid #ffffff25;border-radius:14px;background:#071329d9;font-size:11px;line-height:1.45}
+.sv3d-jump{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:2px solid #8beaff;background:linear-gradient(145deg,#0ea5e9,#7c3aed);font-weight:1000;color:white;box-shadow:0 0 28px #38bdf877}
+.sv3d-stick{pointer-events:auto;width:112px;height:112px;border-radius:50%;border:1px solid #8beaff66;background:#071329aa;display:grid;place-items:center;touch-action:none}
+.sv3d-stick:after{content:"";width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#67e8f9,#8b5cf6);box-shadow:0 0 18px #38bdf888}
+.sv3d-toast{position:absolute;top:78px;left:50%;transform:translateX(-50%);z-index:4;padding:9px 14px;border-radius:999px;background:#071329e8;border:1px solid #67e8f9;color:#e0faff;font-size:12px;font-weight:900;white-space:nowrap}
+@media(min-width:850px){.sv3d-bottom{left:24px;right:24px}.sv3d-help{max-width:300px}}
+@media(max-width:760px) and (orientation:portrait){#sv3d-overlay{height:100dvh}#sv3d-canvas{height:100dvh}.sv3d-top{top:calc(env(safe-area-inset-top,0px) + 8px)}.sv3d-bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}}
+@media(prefers-reduced-motion:reduce){#sv3d-overlay *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Chat is portrait-only on phones: landscape users can still play the 3D world. */
+@media(max-width:760px) and (orientation:landscape){
+ html.sv-chat-portrait-available body #sv-dash-center,
+ html.sv-chat-portrait-available body .sv-game-chat,
+ html.sv-chat-portrait-available body .sv-game-chat-launcher{display:none!important}
+ html.sv-chat-portrait-available body:after{content:"↻ Rotate to portrait to use community chat";position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:10000010;padding:9px 14px;border-radius:999px;background:#071329ed;border:1px solid #67e8f9;color:#e0faff;font:800 11px system-ui;white-space:nowrap;pointer-events:none}
+}
