@@ -801,6 +801,8 @@ document.addEventListener("DOMContentLoaded", () => {
  #sv-dash-center .sv-chat-composer label{padding:10px!important}
  #sv-dash-center .sv-chat-composer button{padding:10px 13px!important}
 }
+/* Keep the legacy draft/contest prompt element for game logic, but remove its banner from the interface. */
+#draft-banner{display:none!important;}
 </style>
 
 </head>
@@ -1308,52 +1310,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <script id="sammuverse-dashboard-init">
 (function(){
-  let attempts=0, built=false;
   function buildSammuDashboard(){
-    if(built)return true;
     const game=document.getElementById("game-screen");
-    if(!game)return false;
+    if(!game || document.getElementById("sv-dashboard-grid")) return !!document.getElementById("sv-dashboard-grid");
+    const chat=game.querySelector("#chat-area");
+    const input=game.querySelector("#chat-input");
+    const composer=input && input.parentElement;
+    if(!chat || !composer) return false;
+
     const hero=game.querySelector("#sv-mascot-hero");
-    const theme=game.querySelector(".theme-bar");
     const score=game.querySelector(".score-board");
     const mvp=document.getElementById("mvp-bar");
     const hall=document.getElementById("legendary-hall");
     const teams=game.querySelector(".team-arena");
-    const playerHeading=[...game.querySelectorAll("h3")].find(x=>x.textContent.includes("Lobby Players"));
-    const players=document.getElementById("player-list");
+    const playerHeading=[...game.querySelectorAll("h3")].find(x=>x.textContent.toLowerCase().includes("lobby players"));
+    const players=game.querySelector("#player-list");
     const reactions=game.querySelector(".react-box");
     const host=document.getElementById("host-panel");
     const arena=document.getElementById("arena-container");
-    const chat=document.getElementById("chat-area");
-    const composer=document.getElementById("chat-input")?.parentElement;
-    if(!chat||!composer||!players)return false;
-    if(document.getElementById("sv-dashboard-grid")){built=true;return true;}
-    const grid=document.createElement("div");grid.id="sv-dashboard-grid";
+
+    const grid=document.createElement("div");
+    grid.id="sv-dashboard-grid";
     const left=document.createElement("aside");left.id="sv-dash-left";left.className="sv-dash-panel";
     const center=document.createElement("main");center.id="sv-dash-center";center.className="sv-dash-panel";
     const right=document.createElement("aside");right.id="sv-dash-right";right.className="sv-dash-panel";
     left.innerHTML='<div class="sv-nav-brand"><span class="sv-nav-mark">🦖</span><span>SAMMUVERSE<br><small style="font-size:9px;color:#94a3b8;font-weight:700">PLAYER HUB</small></span></div><div class="sv-nav-links"><button type="button" data-sv-scroll="sv-dash-center">💬 Chat</button><button type="button" data-sv-scroll="sv-dash-left">👥 Players</button><button type="button" data-sv-scroll="sv-dash-right">🏆 Arena</button></div><div class="sv-dash-heading">ONLINE LOBBY</div>';
     center.innerHTML='<div class="sv-chat-topline"><strong>💬 LIVE COMMUNITY CHAT</strong><span>● ROOM CHAT</span></div>';
     right.innerHTML='<div class="sv-dash-heading">⚡ LIVE ARENA</div><div class="sv-live-card"><div class="sv-mini-label">Players in lobby</div><div style="font-size:23px;font-weight:1000;color:#e0e7ff;margin-top:3px"><span id="sv-dash-player-count">0</span><span style="font-size:10px;color:#94a3b8;font-weight:700"> PLAYERS</span></div></div>';
-    const count=document.getElementById("player-count"), mirror=right.querySelector("#sv-dash-player-count");
-    const syncCount=()=>{if(count&&mirror)mirror.textContent=count.textContent||"0"};
-    if(count&&mirror){new MutationObserver(syncCount).observe(count,{childList:true,characterData:true,subtree:true});syncCount();}
-    const anchor=theme||hero||game.firstElementChild;
-    game.insertBefore(grid,anchor?anchor.nextSibling:game.firstChild);
+
+    const anchor=hero || game.firstElementChild;
+    game.insertBefore(grid,anchor ? anchor.nextSibling : game.firstChild);
     grid.append(left,center,right);
     [playerHeading,players,reactions].filter(Boolean).forEach(n=>left.appendChild(n));
     center.appendChild(chat);
     const wrap=document.createElement("div");wrap.className="sv-chat-composer";wrap.appendChild(composer);center.appendChild(wrap);
     [score,mvp,hall,teams,host,arena].filter(Boolean).forEach(n=>{const card=document.createElement("section");card.className="sv-live-card";card.appendChild(n);right.appendChild(card);});
+
+    const count=document.getElementById("player-count"), mirror=right.querySelector("#sv-dash-player-count");
+    const syncCount=()=>{if(count&&mirror)mirror.textContent=count.textContent||"0";};
+    if(count&&mirror){new MutationObserver(syncCount).observe(count,{childList:true,characterData:true,subtree:true});syncCount();}
     left.querySelectorAll("[data-sv-scroll]").forEach(btn=>btn.addEventListener("click",()=>document.getElementById(btn.dataset.svScroll)?.scrollIntoView({behavior:"smooth",block:"start"})));
-    const mini=right.querySelector(".sv-live-card .sv-mini-label");if(mini)mini.textContent="Players currently in this lobby";
-    built=true;return true;
+    return true;
   }
-  function retry(){if(buildSammuDashboard()){observer.disconnect();clearInterval(retryTimer);}}
-  const observer=new MutationObserver(retry);
-  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
-  const retryTimer=setInterval(()=>{attempts++;retry();if(attempts>240){clearInterval(retryTimer);observer.disconnect();}},500);
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",retry,{once:true});else retry();
+  let tries=0;
+  const timer=setInterval(()=>{tries++;if(buildSammuDashboard()||tries>=240)clearInterval(timer);},250);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",buildSammuDashboard,{once:true});
+  else buildSammuDashboard();
+  const observer=new MutationObserver(()=>{if(buildSammuDashboard())observer.disconnect();});
+  observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
