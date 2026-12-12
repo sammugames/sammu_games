@@ -3606,8 +3606,13 @@ function mergeUniqueBank(targetArr, items, transform, maxItems = 250) {
     if (!Array.isArray(items)) return;
     const existing = new Set(targetArr.map(x => typeof x === 'string' ? x.toLowerCase() : JSON.stringify(x)));
     items.forEach(item => {
-        const clean = transform ? transform(item) : item;
+        let clean = transform ? transform(item) : item;
         if (!clean) return;
+        // Keep Sammu Bot's generated chat/game copy punchy and readable.
+        if (typeof clean === 'string') clean = clean.slice(0, 250);
+        else if (clean && typeof clean === 'object' && !Array.isArray(clean)) {
+            clean = Object.fromEntries(Object.entries(clean).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 250) : v]));
+        }
         const key = typeof clean === 'string' ? clean.toLowerCase() : JSON.stringify(clean);
         if (!existing.has(key) && targetArr.length < maxItems) {
             existing.add(key);
@@ -3696,7 +3701,7 @@ async function upgradeMainGameBanks() {
     if (quizBank.length >= 250 && animeQuizBank.length >= 250 && hindiMovieBank.length >= 250 && roastBank.length >= 2000 && shayariBank.length >= 250 && truthBank.length >= 2000 && dareBank.length >= 2000 && riddleBank.length >= 250 && global.EXTRA_SCRAMBLE_WORDS.length >= 250 && global.AI_BLUFF_BANK.length >= 250 && global.AI_IMPOSTER_BANK.length >= 250 && global.AI_MULTI_ANIME_BANK.length >= 250) return;
 
     aiUpgradeRunning = true;
-    const prompt = `Generate fresh, hilarious Gen-Z & Indian gaming lobby party content in STRICT valid JSON only (no markdown, no apostrophes inside strings). Return 4 to 6 fresh unique items for EVERY category below:
+    const prompt = `You are Sammu Games' witty, funny, playful Hinglish gaming-lobby AI. Sound like a clever friendly teammate: quick jokes, light meme energy, warm, never mean or humiliating. Prefer short replies; keep EVERY generated text field under 250 characters (ideally under 140). Use emojis sparingly. Avoid long explanations, repeated catchphrases, personal attacks, adult/sexual content, dangerous dares, and romantic roleplay. Keep dares harmless and doable in text chat. Generate fresh, hilarious Gen-Z & Indian gaming lobby party content in STRICT valid JSON only (no markdown, no apostrophes inside strings). Return 4 to 6 fresh unique items for EVERY category below:
 {
   "quiz": [{"q": "🌍 CATEGORY: question", "a": "lowercase answer"}],
   "animeQuiz": [{"q": "🍥 ANIME: question", "a": "lowercase answer"}],
