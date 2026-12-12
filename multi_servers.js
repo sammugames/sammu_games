@@ -1469,7 +1469,7 @@ module.exports = function initMultiServers(app, io) {
 
       // 2. Auto-Prune Old Chat Messages so mobile browsers never lag or freeze
       function startChatAntiFreeze() {
-        const box = document.getElementById('chatBox') || document.getElementById('messages') || document.querySelector('.chat-messages');
+        const box = document.getElementById('chat-area') || document.getElementById('chatBox') || document.getElementById('messages') || document.querySelector('.chat-messages');
         if (!box || box.dataset.antiFreezeAttached) return;
         box.dataset.antiFreezeAttached = 'true';
 
@@ -1479,7 +1479,7 @@ module.exports = function initMultiServers(app, io) {
 
         const observer = new MutationObserver(() => {
           // Keep only the latest 65 messages in DOM so low-RAM phones stay super fast
-          while (box.children.length > 65) {
+          while (box.children.length > 80) {
             box.removeChild(box.firstElementChild);
           }
           // Lazy-decode incoming images so chat text renders instantly first
@@ -1505,8 +1505,8 @@ module.exports = function initMultiServers(app, io) {
 
         const origEmit = socket.emit.bind(socket);
         socket.emit = function(ev, payload, ...rest) {
-          // Compress chatImage / postArenaMeme if larger than 90KB so it doesn't clog slow internet
-          if ((ev === 'chatImage' || ev === 'postArenaMeme') && payload && typeof payload.image === 'string' && payload.image.length > 95000) {
+          // Legacy meme payloads only. Chat photos now use HTTP uploads and short URLs.
+          if (ev === 'postArenaMeme' && payload && typeof payload.image === 'string' && payload.image.length > 95000) {
             const img = new Image();
             img.onload = () => {
               const c = document.createElement('canvas');
