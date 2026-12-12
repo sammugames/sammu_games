@@ -2198,9 +2198,26 @@ io.on('connection', (socket) => {
     socket.emit('toggleDidiPromo', didiPromoActive);
 
     socket.on('chatImage', (payload) => {
-        if (!payload || !payload.image || typeof payload.image !== 'string') return;
+        if (!payload || typeof payload !== 'object') return;
+        const imageUrl = typeof payload.image === 'string' ? payload.image :
+            (typeof payload.imageUrl === 'string' ? payload.imageUrl : '');
+        if (!imageUrl || !/^(https?:\\/\\/|data:image\\/(?:png|jpe?g|gif|webp);base64,)/i.test(imageUrl)) return;
+
         const { name, avatar } = resolvePlayerIdentity(socket, payload);
-        io.emit('message', { senderId: socket.id, username: name, avatar: avatar, text: payload.caption || '', imageUrl: payload.image });
+        const message = {
+            senderId: socket.id,
+            username: name,
+            avatar,
+            text: typeof payload.caption === 'string' ? payload.caption.slice(0, 500) : '',
+            imageUrl
+        };
+
+        // Keep uploaded images inside the sender's active server.
+        if (socket.activeServerId) {
+            io.to(socket.activeServerId).emit('message', { ...message, _serverId: socket.activeServerId });
+        } else {
+            io.emit('message', message);
+        }
     });
 
     socket.on('makeupCompleted', (data) => {
