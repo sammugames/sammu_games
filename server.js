@@ -2201,7 +2201,7 @@ io.on('connection', (socket) => {
         if (!payload || typeof payload !== 'object') return;
         const imageUrl = typeof payload.image === 'string' ? payload.image :
             (typeof payload.imageUrl === 'string' ? payload.imageUrl : '');
-        if (!imageUrl || !/^(https?:\\/\\/|data:image\\/(?:png|jpe?g|gif|webp);base64,)/i.test(imageUrl)) return;
+        if (!imageUrl || !/^(https?:\/\/|data:image\/(?:png|jpe?g|gif|webp);base64,)/i.test(imageUrl)) return;
 
         const { name, avatar } = resolvePlayerIdentity(socket, payload);
         const message = {
