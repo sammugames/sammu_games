@@ -949,6 +949,39 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(14,165,233,.13),transpare
 }
 @media(prefers-reduced-motion:reduce){#sv-dash-left .sv-nav-links button,#sv-topbar button,#sv-chat-quickbar button{transition:none!important}}
 </style>
+
+<style id="sammuverse-cosmic-upgrade">
+/* SammuVerse visual polish: animated cosmic ambience, stronger panels and chat media */
+:root{--sv-cyan:#67e8f9;--sv-violet:#a78bfa;--sv-pink:#f0abfc}
+body{background-image:radial-gradient(ellipse at 14% 8%,rgba(14,165,233,.19),transparent 34%),radial-gradient(ellipse at 86% 18%,rgba(168,85,247,.18),transparent 38%),radial-gradient(ellipse at 50% 100%,rgba(236,72,153,.08),transparent 42%),linear-gradient(145deg,#050816,#080d20 55%,#100923)!important;background-size:140% 140%;animation:svCosmicDrift 24s ease-in-out infinite alternate}
+@keyframes svCosmicDrift{0%{background-position:0% 0%,100% 0%,50% 100%,0 0}100%{background-position:12% 10%,88% 18%,45% 88%,100% 100%}}
+#sv-topbar{position:relative;overflow:hidden;border-color:rgba(103,232,249,.34)!important;background:linear-gradient(105deg,rgba(5,19,48,.97),rgba(38,19,83,.92),rgba(8,42,66,.92))!important;box-shadow:0 12px 38px rgba(0,0,0,.34),0 0 26px rgba(99,102,241,.12)!important}
+#sv-topbar:after{content:"";position:absolute;inset:-100% -30%;pointer-events:none;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.075) 49%,transparent 56%);transform:translateX(-35%);animation:svTopShimmer 9s ease-in-out infinite}
+@keyframes svTopShimmer{0%,35%{transform:translateX(-38%)}75%,100%{transform:translateX(38%)}}
+.sv-dash-panel{position:relative;overflow:hidden;border-color:rgba(103,232,249,.23)!important;background:linear-gradient(155deg,rgba(14,24,55,.94),rgba(8,14,34,.96))!important;box-shadow:0 16px 40px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.055)!important}
+.sv-dash-panel:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 100% 0%,rgba(129,140,248,.09),transparent 42%)}
+#sv-dash-center #chat-area{background:radial-gradient(ellipse at 50% 0%,rgba(30,58,138,.18),transparent 58%),rgba(2,6,23,.92)!important;border-color:rgba(103,232,249,.25)!important;scrollbar-color:#6366f1 rgba(255,255,255,.04)}
+#sv-dash-center .sv-chat-composer{display:flex;align-items:center;gap:7px;border-color:rgba(103,232,249,.28)!important;background:linear-gradient(120deg,rgba(7,18,43,.96),rgba(25,17,58,.94))!important;box-shadow:0 8px 25px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06)!important}
+#sv-dash-center .sv-chat-composer input[type=text]{height:44px;border-radius:13px!important;border-color:rgba(129,140,248,.24)!important}
+#sv-dash-center .sv-chat-composer label{transition:transform .16s ease,filter .16s ease}
+#sv-dash-center .sv-chat-composer label:active{transform:scale(.94);filter:brightness(1.25)}
+#sv-dash-center .chat-shared-img{display:block!important;width:auto!important;max-width:min(100%,680px)!important;max-height:54dvh!important;height:auto!important;object-fit:contain!important;border-radius:15px!important;border:1px solid rgba(103,232,249,.36)!important;box-shadow:0 10px 30px rgba(0,0,0,.32),0 0 22px rgba(56,189,248,.09)!important;background:#020617!important}
+#sv-dash-center .msg-bubble{backdrop-filter:blur(8px)}
+#sv-chat-quickbar button{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+#sv-chat-quickbar button:hover{transform:translateY(-2px);border-color:rgba(103,232,249,.55);box-shadow:0 6px 18px rgba(56,189,248,.12)}
+#sv-dash-right .sv-live-card{border-color:rgba(103,232,249,.18)!important;background:linear-gradient(145deg,rgba(20,30,65,.72),rgba(10,16,38,.72))!important}
+#sv-disco-toggle{width:auto!important;white-space:nowrap;padding:8px 12px!important;border:1px solid rgba(244,114,182,.42)!important;border-radius:999px!important;background:linear-gradient(120deg,rgba(190,24,93,.2),rgba(124,58,237,.24))!important;color:#fce7f3!important;font-size:11px!important;font-weight:900!important}
+#sv-disco-toggle[aria-pressed=true]{background:linear-gradient(120deg,#db2777,#7c3aed,#0891b2)!important;box-shadow:0 0 18px rgba(236,72,153,.42)!important}
+@keyframes svDiscoHue{to{filter:hue-rotate(360deg)}}
+@keyframes svDiscoBackground{0%,100%{background-color:rgba(14,165,233,.06)}33%{background-color:rgba(217,70,239,.09)}66%{background-color:rgba(34,197,94,.07)}}
+html.sv-disco-mode #sv-topbar,html.sv-disco-mode .sv-dash-panel{animation:svDiscoHue 7s linear infinite}
+html.sv-disco-mode #sv-mascot-hero{animation:svDiscoBackground 2.4s steps(1,end) infinite,svDiscoHue 9s linear infinite}
+html.sv-disco-mode #sv-dash-center #chat-area{box-shadow:inset 0 0 34px rgba(168,85,247,.13),0 0 18px rgba(56,189,248,.1)!important}
+html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
+@media(max-width:760px){#sv-topbar{gap:8px;padding:9px!important}#sv-topbar .sv-top-links{order:3;width:100%;justify-content:center}#sv-disco-toggle{padding:7px 9px!important}#sv-dash-center .sv-chat-composer{flex-wrap:nowrap!important}#sv-dash-center .chat-shared-img{max-height:48dvh!important}}
+@media(prefers-reduced-motion:reduce){body,#sv-topbar:after,html.sv-disco-mode #sv-topbar,html.sv-disco-mode .sv-dash-panel,html.sv-disco-mode #sv-mascot-hero{animation:none!important}}
+</style>
+
 </head>
 <body>
     <div id="floating-container"></div>
@@ -13904,6 +13937,31 @@ setInterval(()=>{
 })();
 </script>
 <!-- /SAMMU_LOCKED_SQUAD -->
+
+<script id="sammuverse-disco-controls">
+(function(){
+  if(window._svDiscoControlInstalled)return;
+  window._svDiscoControlInstalled=true;
+  function attach(){
+    const top=document.getElementById('sv-topbar');
+    if(!top||document.getElementById('sv-disco-toggle'))return;
+    const button=document.createElement('button');
+    button.type='button';button.id='sv-disco-toggle';button.setAttribute('aria-pressed','false');
+    button.textContent='✨ DISCO OFF';button.title='Toggle animated disco ambience';
+    button.addEventListener('click',function(){
+      const active=document.documentElement.classList.toggle('sv-disco-mode');
+      button.setAttribute('aria-pressed',String(active));
+      button.textContent=active?'🪩 DISCO ON':'✨ DISCO OFF';
+    });
+    top.appendChild(button);
+  }
+  attach();
+  const observer=new MutationObserver(attach);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',attach,{once:true});
+})();
+</script>
+
 </body>
 
 
