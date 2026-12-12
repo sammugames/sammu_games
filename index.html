@@ -14215,7 +14215,7 @@ setInterval(()=>{
         if(studio&&studio.style.display==='none'&&typeof window.toggleMusicStudio==='function')window.toggleMusicStudio();
         var target=null;
         if(action==='piano')target=studio&&studio.querySelector('.sv-piano-stage');
-        else if(studio){target=Array.from(studio.querySelectorAll('div')).find(function(el){return el.children.length===0&&/DRUMS/i.test(el.textContent||'')})||Array.from(studio.querySelectorAll('button')).find(function(el){return /drum|kick|snare|hi.?hat/i.test(el.textContent||'' )});}
+        else target=studio&&studio.querySelector('.sv-drum-stage');
         if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
         else if(studio)studio.scrollIntoView({behavior:'smooth',block:'nearest'});
       }
