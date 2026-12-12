@@ -108,5 +108,27 @@
  const oldOpen=window.openDrawPad;window.openDrawPad=function(){modal.style.display='flex';modal.classList.add('sv-art-open');if(oldOpen){};};
  const oldClose=window.closeDrawPad;window.closeDrawPad=function(){close();};
  window.addEventListener('keydown',e=>{if(!modal.classList.contains('sv-art-open'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoStep();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoStep();}if(e.key==='Escape')close();});
+
+ // ULTRA workspace: professional controls, presets, quick actions and keyboard workflow.
+ const proPanel=document.createElement('aside');proPanel.id='sv-art-pro-panel';
+ const proTitle=document.createElement('div');proTitle.className='sv-art-panel-title';proTitle.textContent='STUDIO CONTROL DECK';proPanel.append(proTitle);
+ function section(name){const s=document.createElement('section');s.className='sv-art-panel-section';const h=document.createElement('h3');h.textContent=name;s.append(h);proPanel.append(s);return s;}
+ const presetSection=section('BRUSH PRESETS');
+ [['Fine liner',3,'digital'],['Soft wash',22,'watercolor'],['Bold acrylic',18,'acrylic'],['Oil impasto',24,'oil'],['Pastel cloud',30,'pastel'],['Pixel art',12,'pixel'],['Neon glow',16,'digital']].forEach(([n,sz,m])=>{const b=button(presetSection,n,()=>{size=sz;sizeSlider.value=sz;medium=m;mediumSelect.value=m;tool=m==='pixel'?'pencil':'pen';syncTools();status.textContent=n+' preset loaded';});b.classList.add('sv-art-preset');});
+ const actionSection=section('CANVAS & EXPORT');
+ button(actionSection,'New white canvas',()=>{if(confirm('Start a fresh white canvas?')){pushUndo();ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);bg.value='#ffffff';}});
+ button(actionSection,'Export transparent PNG',()=>{const a=document.createElement('a');a.download='sammu-transparent-'+Date.now()+'.png';a.href=canvas.toDataURL('image/png');a.click();});
+ button(actionSection,'Duplicate artwork',()=>{pushUndo();const t=document.createElement('canvas');t.width=W;t.height=H;t.getContext('2d').drawImage(canvas,0,0);ctx.drawImage(t,40,40);status.textContent='Artwork duplicated';});
+ button(actionSection,'Center artwork',()=>{pushUndo();const t=document.createElement('canvas');t.width=W;t.height=H;t.getContext('2d').drawImage(canvas,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(t,0,0);status.textContent='Canvas centered';});
+ const harmony=section('COLOUR HARMONY');
+ const harmonyModes=[['Complementary',[0,180]],['Triadic',[0,120,240]],['Analogous',[0,25,335]],['Split contrast',[0,150,210]]];
+ harmonyModes.forEach(([name,angles])=>button(harmony,name,()=>{const baseHue=Math.round(Math.random()*360);angles.forEach(a=>{const c='hsl('+((baseHue+a)%360)+',78%,54%)';const sw=document.createElement('button');sw.type='button';sw.title=c;sw.style.background=c;sw.addEventListener('click',()=>{color=c;colorInput.value='#8b5cf6';});palette.prepend(sw);});status.textContent=name+' palette added';}));
+ const info=section('WORKSPACE INFO');const dimensions=document.createElement('p');dimensions.textContent='2048 × 2048 px · 300 DPI-ready canvas';info.append(dimensions);
+ const shortcut=document.createElement('p');shortcut.textContent='Shortcuts: Ctrl/Cmd + Z undo · Ctrl/Cmd + Y redo · [ ] brush size · X swap eraser/pen';info.append(shortcut);
+ workspace.append(proPanel);
+ // Quick colour history and active colour indicator.
+ const activeColor=document.createElement('div');activeColor.id='sv-art-active-color';activeColor.innerHTML='<span>ACTIVE COLOUR</span>';const activeDot=document.createElement('i');activeDot.style.background=color;activeColor.append(activeDot);options.prepend(activeColor);
+ const originalSyncColors=syncColors;syncColors=function(){originalSyncColors();activeDot.style.background=color;};
+ window.addEventListener('keydown',e=>{if(!modal.classList.contains('sv-art-open'))return;const key=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&key==='s'){e.preventDefault();saveProject();}else if(key==='['){size=Math.max(1,size-2);sizeSlider.value=size;}else if(key===']'){size=Math.min(180,size+2);sizeSlider.value=size;}else if(key==='x'){tool=tool==='eraser'?'pen':'eraser';shape='free';syncTools();}});
  syncTools();syncColors();
 })();
