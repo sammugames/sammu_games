@@ -34,6 +34,32 @@
  button(options,'⬇ Export PNG',savePNG);
  button(options,'📤 Send to chat',sendChat);
  button(options,'🧹 Clear',clearAll);
+ button(options,'－ Zoom',()=>setZoom(zoom-.1));button(options,'＋ Zoom',()=>setZoom(zoom+.1));button(options,'Fit canvas',()=>setZoom(1));
+ button(options,'↔ Flip canvas',()=>transformCanvas('flip'));button(options,'⤾ Rotate 90°',()=>transformCanvas('rotate'));
+ button(options,'💾 Save project',saveProject);button(options,'📂 Open project',openProject);
+ let zoom=1;
+ function setZoom(v){zoom=Math.max(.5,Math.min(2.5,v));canvas.style.zoom=String(zoom);status.textContent='Canvas zoom '+Math.round(zoom*100)+'% · Artwork remains 2048 × 2048';}
+ function transformCanvas(mode){
+  pushUndo();const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const t=tmp.getContext('2d');
+  if(mode==='flip'){t.translate(W,0);t.scale(-1,1);t.drawImage(canvas,0,0);}
+  else{t.translate(W/2,H/2);t.rotate(Math.PI/2);t.drawImage(canvas,-W/2,-H/2,W,H);}
+  ctx.clearRect(0,0,W,H);ctx.drawImage(tmp,0,0);status.textContent=mode==='flip'?'Canvas flipped horizontally':'Canvas rotated 90°';
+ }
+ function saveProject(){
+  const project={format:'sammu-art-project',version:1,width:W,height:H,background:bg.value,artwork:canvas.toDataURL('image/png')};
+  const blob=new Blob([JSON.stringify(project)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='sammu-art-project-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ function openProject(){
+  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
+  input.onchange=()=>{const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();
+   reader.onload=()=>{try{const p=JSON.parse(reader.result);if(p.format!=='sammu-art-project'||typeof p.artwork!=='string')throw new Error('Invalid project');const im=new Image();
+    im.onload=()=>{pushUndo();ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0,W,H);if(/^#[0-9a-f]{6}$/i.test(p.background||''))bg.value=p.background;status.textContent='Project opened · '+(p.width||W)+' × '+(p.height||H);};
+    im.onerror=()=>status.textContent='Could not open artwork image.';im.src=p.artwork;
+   }catch(e){status.textContent='Invalid Sammu project file.';}};
+   reader.readAsText(file);
+  };input.click();
+ }
  function syncTools(){Object.entries(toolButtons).forEach(([k,b])=>b.classList.toggle('active',k===tool));}
  function syncColors(){[...palette.children].forEach((b,i)=>b.style.outline=colors[i]===color?'2px solid #fff':'none');}
  function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,pressure:e.pressure>0?e.pressure:0.5};}
