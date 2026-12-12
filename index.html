@@ -202,7 +202,7 @@
         }
         .gif-preview-card:active { transform: scale(0.95); border-color: #a855f7; }
         .pfp-img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; border: 1px solid #a5b4fc; }
-        .chat-shared-img { max-width: 210px; max-height: 210px; border-radius: 12px; display: block; margin-top: 4px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); }
+        .chat-shared-img { display:block; width:auto; max-width:min(100%,560px); max-height:440px; height:auto; object-fit:contain; border-radius:14px; margin-top:8px; cursor:zoom-in; border:1px solid rgba(129,140,248,.35); background:rgba(2,6,23,.7); }
         #img-preview-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
         #img-preview-modal img { max-width: 95%; max-height: 85vh; border-radius: 16px; }
         #draw-modal { display: none; position: fixed; inset: 0; background: rgba(10,10,16,0.96); z-index: 9998; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
@@ -1786,27 +1786,53 @@ body{padding:10px 10px 24px!important;background:radial-gradient(ellipse at 18% 
             const tag = document.getElementById('jam-live-tag');
             if (tag) tag.textContent = `• ${data.player}: ${data.label}`;
         });
-        function handleChatPhoto(event) {
-            const file = event.target.files[0];
+        async function handleChatPhoto(event) {
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const maxW = 1100;
-                    const scale = Math.min(1, maxW / img.width);
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.80);
-                    socket.emit('chatImage', { image: compressed, caption: '', username: myUsername, avatar: myAvatar });
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
+            const picker = event.target;
+            const label = picker.previousElementSibling;
+            const oldLabel = label ? label.textContent : '';
+            if (label) { label.textContent = '⏳'; label.style.pointerEvents = 'none'; }
+            picker.disabled = true;
+            try {
+                if (!file.type.startsWith('image/')) throw new Error('Please select an image file.');
+                const source = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(new Error('Could not read that photo.'));
+                    reader.readAsDataURL(file);
+                });
+                const image = await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () => reject(new Error('That image could not be opened.'));
+                    img.src = source;
+                });
+                const maxSide = 1600;
+                const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(image.width * scale));
+                canvas.height = Math.max(1, Math.round(image.height * scale));
+                const ctx = canvas.getContext('2d', { alpha: false });
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+                const compressed = canvas.toDataURL('image/jpeg', 0.84);
+                const response = await fetch('/api/chat-image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: compressed })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.ok || !result.url) throw new Error(result.error || 'Photo upload failed.');
+                socket.emit('chatImage', { imageUrl: result.url, caption: '', username: myUsername, avatar: myAvatar });
+            } catch (err) {
+                alert('📷 ' + (err && err.message ? err.message : 'Photo could not be sent.'));
+            } finally {
+                picker.value = '';
+                picker.disabled = false;
+                if (label) { label.textContent = oldLabel || '📷'; label.style.pointerEvents = ''; }
+            }
         }
 
         function openImagePreview(src) {
