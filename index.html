@@ -1502,16 +1502,7 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
             </div>
 
             <div style="font-size:0.7rem;color:#9ca3af;margin-bottom:3px;font-weight:700;">🎹 PIANO</div>
-            <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px;">
-                <button ontouchstart="triggerNote('piano',261.63,'🎹 C')" onclick="triggerNote('piano',261.63,'🎹 C')" style="background:#f8fafc;color:#0f172a;padding:15px 2px;border-radius:8px;font-size:0.72rem;">C</button>
-                <button ontouchstart="triggerNote('piano',293.66,'🎹 D')" onclick="triggerNote('piano',293.66,'🎹 D')" style="background:#f8fafc;color:#0f172a;padding:15px 2px;border-radius:8px;font-size:0.72rem;">D</button>
-                <button ontouchstart="triggerNote('piano',329.63,'🎹 E')" onclick="triggerNote('piano',329.63,'🎹 E')" style="background:#f8fafc;color:#0f172a;padding:15px 2px;border-radius:8px;font-size:0.72rem;">E</button>
-                <button ontouchstart="triggerNote('piano',349.23,'🎹 F')" onclick="triggerNote('piano',349.23,'🎹 F')" style="background:#f8fafc;color:#0f172a;padding:15px 2px;border-radius:8px;font-size:0.72rem;">F</button>
-                <button ontouchstart="triggerNote('piano',392.00,'🎹 G')" onclick="triggerNote('piano',392.00,'🎹 G')" style="background:#f8fafc;color:#0f172a;padding:15px 2px;border-radius:8px;font-size:0.72rem;">G</button>
-                <button ontouchstart="triggerNote('piano',440.00,'🎹 A')" onclick="triggerNote('piano',440.00,'🎹 A')" style="background:#f8fafc;color:#0f172a;padding:15px 2px;border-radius:8px;font-size:0.72rem;">A</button>
-                <button ontouchstart="triggerNote('piano',493.88,'🎹 B')" onclick="triggerNote('piano',493.88,'🎹 B')" style="background:#f8fafc;color:#0f172a;padding:15px 2px;border-radius:8px;font-size:0.72rem;">B</button>
-                <button ontouchstart="triggerNote('piano',523.25,'🎹 C5')" onclick="triggerNote('piano',523.25,'🎹 C5')" style="background:#e2e8f0;color:#0f172a;padding:15px 2px;border-radius:8px;font-size:0.72rem;">C5</button>
-            </div>
+            <div class="sv-piano-mount" aria-label="Piano keyboard loading"></div>
 
             <div style="font-size:0.7rem;color:#fca5a5;margin-bottom:3px;font-weight:700;">🎸 ELECTRIC GUITAR (Strings & Power Chords)</div>
             <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:4px;">
@@ -1529,19 +1520,14 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
                 <button ontouchstart="triggerNote('chord',164.81,'💥 E5 Chord')" onclick="triggerNote('chord',164.81,'💥 E5 Chord')" style="background:linear-gradient(135deg,#e11d48,#881337);padding:8px 2px;border-radius:8px;font-size:0.72rem;">💥 E5</button>
             </div>
 
-            <div style="font-size:0.7rem;color:#93c5fd;margin-bottom:3px;font-weight:700;">🔊 SYNTH BASS & 🥁 DRUMS</div>
+            <div style="font-size:0.7rem;color:#93c5fd;margin-bottom:3px;font-weight:700;">🔊 SYNTH BASS</div>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px;">
                 <button ontouchstart="triggerNote('bass',65.41,'🔊 Bass C')" onclick="triggerNote('bass',65.41,'🔊 Bass C')" style="background:#1e3a8a;padding:8px 2px;border-radius:8px;font-size:0.72rem;">🔊 C2</button>
                 <button ontouchstart="triggerNote('bass',87.31,'🔊 Bass F')" onclick="triggerNote('bass',87.31,'🔊 Bass F')" style="background:#1d4ed8;padding:8px 2px;border-radius:8px;font-size:0.72rem;">🔊 F2</button>
                 <button ontouchstart="triggerNote('bass',98.00,'🔊 Bass G')" onclick="triggerNote('bass',98.00,'🔊 Bass G')" style="background:#2563eb;padding:8px 2px;border-radius:8px;font-size:0.72rem;">🔊 G2</button>
                 <button ontouchstart="triggerNote('bass',110.00,'🔊 Bass A')" onclick="triggerNote('bass',110.00,'🔊 Bass A')" style="background:#3b82f6;padding:8px 2px;border-radius:8px;font-size:0.72rem;">🔊 A2</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
-                <button ontouchstart="triggerNote('kick',110,'🥁 Kick')" onclick="triggerNote('kick',110,'🥁 Kick')" style="background:#ef4444;padding:9px 4px;font-size:0.75rem;">🥁 Kick</button>
-                <button ontouchstart="triggerNote('snare',220,'👏 Snare')" onclick="triggerNote('snare',220,'👏 Snare')" style="background:#f59e0b;color:#000;padding:9px 4px;font-size:0.75rem;">👏 Snare</button>
-                <button ontouchstart="triggerNote('hihat',800,'🔔 Hat')" onclick="triggerNote('hihat',800,'🔔 Hat')" style="background:#10b981;padding:9px 4px;font-size:0.75rem;">🔔 Hat</button>
-                <button ontouchstart="triggerNote('tom',165,'🪘 Tom')" onclick="triggerNote('tom',165,'🪘 Tom')" style="background:#8b5cf6;padding:9px 4px;font-size:0.75rem;">🪘 Tom</button>
-            </div>
+            <div class="sv-drum-mount" aria-label="Drum pads loading"></div>
         </div>
 
         <div id="chat-area"></div>
@@ -14093,26 +14079,39 @@ setInterval(()=>{
 </script>
 
 
-<script id="sv-big-piano-upgrade">
+<script id="sv-visual-instruments">
 (function(){
-  if(window._svBigPianoUpgrade)return;window._svBigPianoUpgrade=true;
+  if(window._svVisualInstruments)return;window._svVisualInstruments=true;
   function mount(){
-    var studio=document.getElementById('music-studio');if(!studio||studio.dataset.bigPianoReady)return;
-    var label=Array.from(studio.querySelectorAll('div')).find(function(el){return el.children.length===0&&/🎹\s*PIANO/i.test(el.textContent||'');});
-    if(!label)return;
-    var old=label.nextElementSibling;if(!old)return;
-    var wrap=document.createElement('section');wrap.className='sv-piano-stage';
-    wrap.innerHTML='<div class="sv-instrument-head"><span>🎹 GRAND PIANO · 2 OCTAVES</span><small>Tap / click keys · shared live</small></div><div class="sv-piano-keys" role="group" aria-label="Two octave piano keyboard"></div>';
-    var keys=wrap.querySelector('.sv-piano-keys');
-    var white=[['C4',261.63],['D4',293.66],['E4',329.63],['F4',349.23],['G4',392],['A4',440],['B4',493.88],['C5',523.25],['D5',587.33],['E5',659.25],['F5',698.46],['G5',783.99],['A5',880],['B5',987.77],['C6',1046.5]];
-    white.forEach(function(n){var b=document.createElement('button');b.type='button';b.className='sv-piano-white';b.textContent=n[0];b.dataset.freq=n[1];b.dataset.label='🎹 '+n[0];b.setAttribute('aria-label','Play '+n[0]);keys.appendChild(b);});
-    var blacks=[['C#4',277.18,1],['D#4',311.13,2],['F#4',369.99,4],['G#4',415.3,5],['A#4',466.16,6],['C#5',554.37,8],['D#5',622.25,9],['F#5',739.99,11],['G#5',830.61,12],['A#5',932.33,13]];
-    blacks.forEach(function(n){var b=document.createElement('button');b.type='button';b.className='sv-piano-black';b.textContent=n[0];b.dataset.freq=n[1];b.dataset.label='🎹 '+n[0];b.style.left='calc('+(n[2]/15*100)+'% - 2.1%)';b.setAttribute('aria-label','Play '+n[0]);keys.appendChild(b);});
-    keys.addEventListener('pointerdown',function(e){var b=e.target.closest('button[data-freq]');if(!b)return;e.preventDefault();if(typeof window.triggerNote==='function')window.triggerNote('piano',Number(b.dataset.freq),b.dataset.label);b.classList.add('is-hit');setTimeout(function(){b.classList.remove('is-hit');},110);});
-    old.replaceWith(wrap);studio.dataset.bigPianoReady='1';
+    var studio=document.getElementById('music-studio');
+    if(!studio)return false;
+    var pianoHost=studio.querySelector('.sv-piano-mount');
+    var drumHost=studio.querySelector('.sv-drum-mount');
+    if(!pianoHost||!drumHost)return false;
+    if(!pianoHost.dataset.ready){
+      var piano=document.createElement('section');piano.className='sv-piano-stage';
+      piano.innerHTML='<div class="sv-instrument-head"><span>🎹 GRAND PIANO · 2 OCTAVES</span><small>Tap keys · shared live</small></div><div class="sv-piano-keys" role="group" aria-label="Two octave piano keyboard"></div><div class="sv-instrument-foot"><span>15 WHITE KEYS</span><span>10 SHARP KEYS</span><span> C4 — C6 </span></div>';
+      var keys=piano.querySelector('.sv-piano-keys');
+      var white=[['C4',261.63],['D4',293.66],['E4',329.63],['F4',349.23],['G4',392],['A4',440],['B4',493.88],['C5',523.25],['D5',587.33],['E5',659.25],['F5',698.46],['G5',783.99],['A5',880],['B5',987.77],['C6',1046.5]];
+      white.forEach(function(n){var b=document.createElement('button');b.type='button';b.className='sv-piano-white';b.textContent=n[0];b.dataset.freq=n[1];b.dataset.label='🎹 '+n[0];b.setAttribute('aria-label','Play '+n[0]);keys.appendChild(b);});
+      var blacks=[['C#4',277.18,1],['D#4',311.13,2],['F#4',369.99,4],['G#4',415.3,5],['A#4',466.16,6],['C#5',554.37,8],['D#5',622.25,9],['F#5',739.99,11],['G#5',830.61,12],['A#5',932.33,13]];
+      blacks.forEach(function(n){var b=document.createElement('button');b.type='button';b.className='sv-piano-black';b.textContent=n[0];b.dataset.freq=n[1];b.dataset.label='🎹 '+n[0];b.style.left='calc('+(n[2]/15*100)+'% - 2.1%)';b.setAttribute('aria-label','Play '+n[0]);keys.appendChild(b);});
+      keys.addEventListener('pointerdown',function(e){var b=e.target.closest('button[data-freq]');if(!b)return;e.preventDefault();if(typeof window.triggerNote==='function')window.triggerNote('piano',Number(b.dataset.freq),b.dataset.label);b.classList.add('is-hit');clearTimeout(b._hitTimer);b._hitTimer=setTimeout(function(){b.classList.remove('is-hit');},150);});
+      pianoHost.replaceWith(piano);pianoHost.dataset.ready='1';
+    }
+    if(!drumHost.dataset.ready){
+      var drums=document.createElement('section');drums.className='sv-drum-stage';
+      drums.innerHTML='<div class="sv-instrument-head"><span>🥁 NEON DRUM MACHINE</span><small>Tap pads to play · synced in this server</small></div><div class="sv-drum-topline"><span class="sv-drum-live"><i></i> LIVE KIT</span><span class="sv-drum-hint">TOUCH / CLICK</span></div><div class="sv-drum-pads" role="group" aria-label="Four interactive drum pads"></div><div class="sv-instrument-foot"><span>KICK</span><span>SNARE</span><span>HI-HAT</span><span>TOM</span></div>';
+      var pads=drums.querySelector('.sv-drum-pads');
+      var kit=[{type:'kick',freq:110,label:'🥁 Kick',name:'KICK',icon:'◉',tone:'kick'},{type:'snare',freq:220,label:'👏 Snare',name:'SNARE',icon:'✳',tone:'snare'},{type:'hihat',freq:800,label:'🔔 Hi-Hat',name:'HI-HAT',icon:'〰',tone:'hat'},{type:'tom',freq:165,label:'🪘 Tom',name:'TOM',icon:'◈',tone:'tom'}];
+      kit.forEach(function(n){var b=document.createElement('button');b.type='button';b.className='sv-drum-pad sv-drum-'+n.tone;b.dataset.type=n.type;b.dataset.freq=n.freq;b.dataset.label=n.label;b.innerHTML='<span class="sv-drum-pad-icon">'+n.icon+'</span><b>'+n.name+'</b><small>PAD 0'+(kit.indexOf(n)+1)+'</small>';b.setAttribute('aria-label','Play '+n.name);pads.appendChild(b);});
+      pads.addEventListener('pointerdown',function(e){var b=e.target.closest('button[data-type]');if(!b)return;e.preventDefault();if(typeof window.triggerNote==='function')window.triggerNote(b.dataset.type,Number(b.dataset.freq),b.dataset.label);b.classList.add('is-hit');clearTimeout(b._hitTimer);b._hitTimer=setTimeout(function(){b.classList.remove('is-hit');},170);});
+      drumHost.replaceWith(drums);drumHost.dataset.ready='1';
+    }
+    return true;
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
-  var tries=0;var retry=setInterval(function(){mount();if((document.getElementById('music-studio')||{}).dataset?.bigPianoReady||++tries>30)clearInterval(retry);},250);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+  var tries=0,retry=setInterval(function(){if(mount()||++tries>40)clearInterval(retry);},250);
 })();
 </script>
 
@@ -14330,6 +14329,36 @@ setInterval(()=>{
 }
 </style>
 
+<style id="sv-visual-instruments-css">
+/* Visual instrument deck */
+#music-studio{background:radial-gradient(ellipse at 0 0,rgba(34,211,238,.12),transparent 44%),radial-gradient(ellipse at 100% 100%,rgba(168,85,247,.14),transparent 48%),linear-gradient(145deg,#080f25,#100d2b)!important;border:1px solid rgba(103,232,249,.28)!important;border-radius:22px!important;padding:14px!important;box-shadow:0 18px 48px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.08)!important}
+.sv-piano-stage,.sv-drum-stage{position:relative;margin:10px 0 16px;padding:13px;border:1px solid rgba(125,211,252,.25);border-radius:18px;background:linear-gradient(145deg,rgba(13,26,54,.98),rgba(20,13,46,.98));box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07);overflow:hidden}
+.sv-piano-stage:before,.sv-drum-stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 0,rgba(34,211,238,.12),transparent 38%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.12),transparent 40%)}
+.sv-instrument-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;color:#eaf7ff;font-size:11px;font-weight:1000;letter-spacing:.09em}
+.sv-instrument-head small{color:#9db4d8;font-size:9px;font-weight:700;letter-spacing:0;text-align:right}
+.sv-piano-keys{height:clamp(142px,25vw,205px)!important;border:1px solid #475569;border-radius:11px!important;box-shadow:0 8px 20px #02061788;background:#030817!important;touch-action:pan-y}
+.sv-piano-white{font-size:clamp(7px,1vw,11px)!important;letter-spacing:-.04em}
+.sv-piano-black{font-size:clamp(6px,.75vw,9px)!important}
+.sv-instrument-foot{position:relative;display:flex;justify-content:space-between;gap:5px;margin-top:9px;color:#8ea6cf;font-size:8px;font-weight:900;letter-spacing:.12em}
+.sv-drum-topline{position:relative;display:flex;align-items:center;justify-content:space-between;margin:-2px 0 10px}
+.sv-drum-live{display:flex;align-items:center;gap:6px;color:#a7f3d0;font-size:8px;font-weight:1000;letter-spacing:.14em}
+.sv-drum-live i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+.sv-drum-hint{color:#8198c0;font-size:8px;font-weight:900;letter-spacing:.13em}
+.sv-drum-pads{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.sv-drum-pad{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0!important;min-height:112px;padding:12px 5px!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:17px!important;color:#fff!important;overflow:hidden;touch-action:manipulation;box-shadow:inset 0 1px rgba(255,255,255,.2),0 9px 18px rgba(0,0,0,.28)!important;transition:transform .1s,filter .1s,box-shadow .1s!important}
+.sv-drum-pad:before{content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.18);border-radius:12px;pointer-events:none}
+.sv-drum-pad-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);font-size:23px;font-weight:1000;box-shadow:inset 0 1px rgba(255,255,255,.22),0 0 18px rgba(255,255,255,.1)}
+.sv-drum-pad b{font-size:10px;font-weight:1000;letter-spacing:.1em}
+.sv-drum-pad small{font-size:7px;font-weight:900;letter-spacing:.15em;opacity:.72}
+.sv-drum-kick{background:radial-gradient(circle at 50% 0,#fb7185,#9f1239 75%)!important}
+.sv-drum-snare{background:radial-gradient(circle at 50% 0,#fbbf24,#92400e 75%)!important;color:#fff!important}
+.sv-drum-hat{background:radial-gradient(circle at 50% 0,#5eead4,#065f46 75%)!important}
+.sv-drum-tom{background:radial-gradient(circle at 50% 0,#c4b5fd,#5b21b6 75%)!important}
+.sv-drum-pad.is-hit{transform:translateY(3px) scale(.96)!important;filter:brightness(1.35)!important;box-shadow:0 0 0 3px rgba(103,232,249,.24),0 0 28px rgba(103,232,249,.3),inset 0 3px 12px rgba(0,0,0,.28)!important}
+.sv-drum-pad.is-hit .sv-drum-pad-icon{transform:scale(1.12);box-shadow:0 0 22px rgba(255,255,255,.38)}
+@media(max-width:600px){.sv-instrument-head{align-items:flex-start;flex-direction:column;gap:4px}.sv-instrument-head small{text-align:left}.sv-drum-pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sv-drum-pad{min-height:98px}.sv-piano-stage,.sv-drum-stage{padding:10px}.sv-piano-keys{height:132px!important}}
+@media(prefers-reduced-motion:reduce){.sv-drum-pad,.sv-drum-pad-icon{transition:none!important}}
+</style>
 </body>
 
 
