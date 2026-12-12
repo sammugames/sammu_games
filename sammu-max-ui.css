@@ -22,3 +22,9 @@
 @media(min-width:850px){.sv3d-bottom{left:24px;right:24px}.sv3d-help{max-width:300px}}
 @media(max-width:760px) and (orientation:portrait){#sv3d-overlay{height:100dvh}#sv3d-canvas{height:100dvh}.sv3d-top{top:calc(env(safe-area-inset-top,0px) + 8px)}.sv3d-bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}}
 @media(prefers-reduced-motion:reduce){#sv3d-overlay *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Chat is deliberately a portrait-shaped surface even on a landscape device. */
+html.sv-chat-portrait-available .sv-game-chat{width:min(440px,calc(100vw - 16px))!important;max-width:440px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;height:min(82dvh,760px)!important}
+@media(max-width:760px) and (orientation:landscape){
+ html.sv-chat-portrait-available .sv-game-chat{width:min(390px,calc(100vw - 20px))!important;height:min(88dvh,700px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+}
