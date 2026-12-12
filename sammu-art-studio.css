@@ -35,3 +35,13 @@
  #draw-canvas{width:min(58vh,calc(100vw - 300px))!important}
  #sv-art-toolbar,#sv-art-options,#sv-art-colors{grid-column:2;justify-content:flex-start}
 }
+
+/* Studio X+ canvas navigation and project workflow */
+#sv-art-stage{overflow:auto;max-height:72dvh;width:100%;overscroll-behavior:contain;scrollbar-color:#64748b #111827}
+#draw-canvas{transform-origin:top left!important}
+#sv-art-options button{white-space:nowrap}
+#sv-art-status{position:sticky;bottom:0;padding:6px 10px;border-radius:10px;background:#0b1020dd}
+@media(max-width:760px){
+ #sv-art-stage{max-height:68dvh}
+ #sv-art-options{justify-content:flex-start}
+}
