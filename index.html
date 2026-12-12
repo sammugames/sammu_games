@@ -1051,8 +1051,8 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
 @keyframes svRotatePhone{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(90deg) scale(1.04)}65%{transform:rotate(90deg) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){#sv-rotate-gate .sv-rotate-orbit{animation:none}}
 </style>
-  <link rel="stylesheet" href="/sammu-max-ui.css?v=1">
-  <link rel="stylesheet" href="/sammu-art-studio.css?v=1">
+  <link rel="stylesheet" href="/sammu-max-ui.css?v=2">
+  <link rel="stylesheet" href="/sammu-art-studio.css?v=2">
 </head>
 <body>
     <div id="floating-container"></div>
@@ -1061,51 +1061,13 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
         <img id="img-preview-full" src="" alt="Preview">
     </div>
 
-    <div id="draw-modal">
-        <div style="width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="color:#a5b4fc;">🎨 Sammu Art Studio (20 Colors)</strong>
-            <button style="width:auto;padding:6px 12px;background:#ef4444;" onclick="closeDrawPad()">✕ Close</button>
+    <div id="draw-modal" aria-label="Sammu Art Studio X+" role="dialog" aria-modal="true">
+        <div class="sv-art-header" style="width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center;margin:0 auto 8px;">
+            <strong style="color:#c4b5fd;">🎨 SAMMU ART STUDIO X+</strong>
+            <span style="color:#a5b4fc;font-size:12px;">2048 × 2048 · Pro Creative Workspace</span>
+            <button type="button" style="width:auto;padding:8px 13px;background:#ef4444;" onclick="closeDrawPad()">✕ Close</button>
         </div>
-        <canvas id="draw-canvas" width="340" height="340"></canvas>
-        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px;max-width:360px;width:100%;">
-            <button class="chirp-btn" style="background:#000000;border:2px solid #fff;" onclick="setBrushColor('#000000')">⚫</button>
-            <button class="chirp-btn" style="background:#4b5563;" onclick="setBrushColor('#4b5563')">🔘</button>
-            <button class="chirp-btn" style="background:#9ca3af;" onclick="setBrushColor('#9ca3af')">⚪</button>
-            <button class="chirp-btn" style="background:#7f1d1d;" onclick="setBrushColor('#7f1d1d')">🟥</button>
-            <button class="chirp-btn" style="background:#ef4444;" onclick="setBrushColor('#ef4444')">🔴</button>
-            <button class="chirp-btn" style="background:#f97316;" onclick="setBrushColor('#f97316')">🟠</button>
-            <button class="chirp-btn" style="background:#f59e0b;" onclick="setBrushColor('#f59e0b')">🟧</button>
-
-            <button class="chirp-btn" style="background:#eab308;" onclick="setBrushColor('#eab308')">🟡</button>
-            <button class="chirp-btn" style="background:#84cc16;" onclick="setBrushColor('#84cc16')">🍏</button>
-            <button class="chirp-btn" style="background:#10b981;" onclick="setBrushColor('#10b981')">🟢</button>
-            <button class="chirp-btn" style="background:#065f46;" onclick="setBrushColor('#065f46')">🌲</button>
-            <button class="chirp-btn" style="background:#06b6d4;" onclick="setBrushColor('#06b6d4')">🩵</button>
-            <button class="chirp-btn" style="background:#3b82f6;" onclick="setBrushColor('#3b82f6')">🔵</button>
-            <button class="chirp-btn" style="background:#1e3a8a;" onclick="setBrushColor('#1e3a8a')">🟦</button>
-
-            <button class="chirp-btn" style="background:#6366f1;" onclick="setBrushColor('#6366f1')">🪻</button>
-            <button class="chirp-btn" style="background:#a855f7;" onclick="setBrushColor('#a855f7')">🟣</button>
-            <button class="chirp-btn" style="background:#ec4899;" onclick="setBrushColor('#ec4899')">🩷</button>
-            <button class="chirp-btn" style="background:#fda4af;" onclick="setBrushColor('#fda4af')">🌸</button>
-            <button class="chirp-btn" style="background:#fcd34d;" onclick="setBrushColor('#fcd34d')">🧈</button>
-            <button class="chirp-btn" style="background:#92400e;" onclick="setBrushColor('#92400e')">🟤</button>
-            <button class="chirp-btn" style="background:#ffffff;color:#000;" onclick="setBrushColor('#ffffff')">🧽</button>
-        </div>
-        <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;justify-content:center;max-width:360px;">
-            <button id="tool-brush-btn" class="chirp-btn" style="background:#6366f1;" onclick="setDrawTool('brush')">🖌️ Brush</button>
-            <button id="tool-bucket-btn" class="chirp-btn" style="background:#f59e0b;" onclick="setDrawTool('bucket')">🪣 Bucket</button>
-            <button class="chirp-btn" style="background:#f59e0b;color:#000;" onclick="undoDraw()">↩️ Undo</button>
-            <button class="chirp-btn" style="background:#10b981;color:#000;" onclick="redoDraw()">↪️ Redo</button>
-            <button class="chirp-btn" onclick="setBrushSize(3)">• Thin</button>
-            <button class="chirp-btn" onclick="setBrushSize(8)">● Med</button>
-            <button class="chirp-btn" onclick="setBrushSize(16)">⬤ Thick</button>
-            <button class="chirp-btn" onclick="clearDrawCanvas()">🗑️ Clear</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px;width:100%;max-width:340px;">
-            <button style="background:#10b981;" onclick="saveDrawingToPhone()">💾 Save PNG</button>
-            <button style="background:#6366f1;" onclick="sendDrawingToChat()">📤 Post to Chat</button>
-        </div>
+        <canvas id="draw-canvas" width="2048" height="2048" aria-label="Drawing canvas"></canvas>
     </div>
 
     <div id="login-screen" class="page-card">
@@ -14433,8 +14395,8 @@ setInterval(()=>{
  html.sv-chat-portrait-available .sv-game-chat-form button{min-width:44px!important;min-height:42px!important}
 }
 </style>
-  <script defer src="/sammu-3d-world.js?v=1"></script>
-  <script defer src="/sammu-art-studio.js?v=1"></script>
+  <script defer src="/sammu-3d-world.js?v=2"></script>
+  <script defer src="/sammu-art-studio.js?v=2"></script>
 </body>
 
 
