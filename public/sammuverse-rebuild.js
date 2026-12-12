@@ -4,7 +4,7 @@
  if(window.__sammuVerseRebuildBoot)return;window.__sammuVerseRebuildBoot=true;
  const $=(q,root=document)=>root.querySelector(q);
  function build(){
-  const game=$('#game-screen');if(!game||$('#sv-rebuild-grid'))return;
+  const game=$('#game-screen');if(!game)return false;if($('#sv-rebuild-grid'))return true;
   const hero=$('#sv-mascot-hero'),chat=$('#chat-area'),input=$('#chat-input'),composer=input&&input.parentElement;
   const players=$('#player-list'),reactions=$('.react-box'),arena=$('#arena-container');
   if(!chat||!composer||!arena)return;
