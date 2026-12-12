@@ -14420,6 +14420,17 @@ setInterval(()=>{
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wait,{once:true});else wait();
 })();
 </script>
+<style id="sv-portrait-game-chat-upgrade">
+/* Portrait remains a full chat mode, including while a 3D game prefers landscape. */
+@media(max-width:760px) and (orientation:portrait){
+ html.sv-chat-portrait-available,html.sv-chat-portrait-available body{overflow:hidden!important}
+ html.sv-chat-portrait-available .sv-game-chat{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;right:8px!important;left:8px!important;width:auto!important;height:min(76dvh,680px)!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px)!important;min-height:280px!important}
+ html.sv-chat-portrait-available .sv-game-chat-launcher{top:auto!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important}
+ html.sv-chat-portrait-available .sv-game-chat-messages{min-height:0!important;overscroll-behavior:contain!important}
+ html.sv-chat-portrait-available .sv-game-chat-form input{min-height:42px!important;font-size:16px!important}
+ html.sv-chat-portrait-available .sv-game-chat-form button{min-width:44px!important;min-height:42px!important}
+}
+</style>
 </body>
 
 
