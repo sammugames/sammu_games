@@ -13154,13 +13154,18 @@ document.addEventListener('click', function(e) {
     document.getElementById("avForgeModal").style.display="none";
   };
 
-  // Universal Tap-to-View Avatar Zoom (works for all avatars in chat + preview)
+  // Avatar zoom is intentionally limited to avatar thumbnails.
+  // Chat attachment images must use openImagePreview(), never the avatar modal.
   document.addEventListener("click",(e)=>{
     const img=e.target&&e.target.tagName==="IMG"?e.target:null;
     if(!img||img.id==="avZoomImg"||!img.src)return;
-    if(img.id==="myCustomAvPreview"||img.closest("#chatMessages,#chatBox,#messages,.msg,.chat-msg,[id*='chat' i]")){
+    if(img.classList.contains("chat-shared-img") || img.closest("#img-preview-modal")) return;
+    const avatarImg = img.id==="myCustomAvPreview" ||
+      !!img.closest(".msg-sender-title,.player-avatar,.avatar-thumb,[data-avatar]");
+    if(avatarImg){
       e.preventDefault(); e.stopPropagation();
       const m=document.getElementById("avZoomModal"),zi=document.getElementById("avZoomImg"),zt=document.getElementById("avZoomTitle");
+      if(!m||!zi||!zt)return;
       zi.src=img.src;
       const w=img.closest("div");
       zt.textContent=img.id==="myCustomAvPreview"?"🔥 Your Custom Avatar":((w&&w.querySelector("b,strong,span")?.textContent)||"✨ Player Avatar");
