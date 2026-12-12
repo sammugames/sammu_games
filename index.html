@@ -1035,6 +1035,21 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
 /* Gateway is the only first-screen experience; retire the old coaster browser. */
 #srvBrowserOverlay,#r3dCanvas,#r3dTopBar,#r3dBottomDock{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #sv-gateway{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;visibility:visible!important;opacity:1!important}
+
+/* LANDSCAPE-FIRST MOBILE EXPERIENCE */
+#sv-rotate-gate{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ html,body{overflow:hidden!important}
+ #sv-rotate-gate{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,24px);padding:24px;text-align:center;color:#f8fbff;background:radial-gradient(ellipse at 50% 20%,rgba(56,189,248,.2),transparent 45%),radial-gradient(ellipse at 80% 85%,rgba(168,85,247,.22),transparent 42%),linear-gradient(145deg,#050817,#0b1230 58%,#160b2b);font-family:Inter,system-ui,sans-serif}
+ #sv-rotate-gate .sv-rotate-orbit{width:clamp(104px,25vw,150px);height:clamp(104px,25vw,150px);display:grid;place-items:center;border:2px solid rgba(103,232,249,.55);border-radius:30px;background:linear-gradient(145deg,rgba(34,211,238,.15),rgba(139,92,246,.2));box-shadow:0 0 55px rgba(56,189,248,.2),inset 0 1px rgba(255,255,255,.12);font-size:clamp(52px,13vw,78px);animation:svRotatePhone 2.8s ease-in-out infinite}
+ #sv-rotate-gate h1{margin:0;font-size:clamp(25px,7vw,38px);font-weight:1000;letter-spacing:-.04em;background:linear-gradient(90deg,#fff,#8be9ff,#c4b5fd);color:transparent;background-clip:text}
+ #sv-rotate-gate p{max-width:360px;margin:0;color:#b8c8e8;font-size:14px;line-height:1.6}
+ #sv-rotate-gate .sv-rotate-tip{padding:9px 14px;border:1px solid rgba(103,232,249,.25);border-radius:999px;background:rgba(255,255,255,.06);color:#9eeeff;font-size:11px;font-weight:900;letter-spacing:.08em}
+ #sv-rotate-gate button{min-height:48px;padding:12px 20px;border:1px solid #8beaff;border-radius:14px;background:linear-gradient(100deg,#0891b2,#6366f1 60%,#c026d3);color:#fff;font-weight:950;font-size:14px;box-shadow:0 10px 28px rgba(56,189,248,.2)}
+ #sv-rotate-gate small{color:#8194ba;font-size:10px;max-width:320px;line-height:1.5}
+}
+@keyframes svRotatePhone{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(90deg) scale(1.04)}65%{transform:rotate(90deg) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#sv-rotate-gate .sv-rotate-orbit{animation:none}}
 </style>
 </head>
 <body>
@@ -13946,6 +13961,34 @@ setInterval(()=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
 })();
 </script>
+
+<script id="sv-landscape-first">
+(function(){
+  if(document.getElementById('sv-rotate-gate'))return;
+  const gate=document.createElement('section');
+  gate.id='sv-rotate-gate';
+  gate.setAttribute('role','dialog');
+  gate.setAttribute('aria-label','Rotate your phone to landscape');
+  gate.innerHTML='<div class="sv-rotate-orbit" aria-hidden="true">📱</div><div class="sv-rotate-tip">🦖 SAMMUVERSE • LANDSCAPE MODE</div><h1>Rotate to Explore</h1><p>Sammu Games is designed for a wide-screen adventure. Turn your phone sideways to enter the universe.</p><button type="button" id="sv-rotate-try">↻ Try Landscape Mode</button><small id="sv-rotate-status">If your browser allows it, tap once to enter fullscreen and lock landscape. Otherwise, rotate your phone manually.</small>';
+  document.body.appendChild(gate);
+  const status=gate.querySelector('#sv-rotate-status');
+  gate.querySelector('#sv-rotate-try').addEventListener('click',async function(){
+    try{
+      if(!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+      status.textContent='Landscape mode requested. If the screen does not rotate, turn your phone sideways.';
+    }catch(e){
+      status.textContent='Your browser did not allow automatic rotation. Please turn your phone sideways manually.';
+    }
+  });
+  function sync(){const portrait=window.matchMedia('(max-width:760px) and (orientation:portrait)').matches;gate.style.display=portrait?'flex':'none';}
+  window.addEventListener('resize',sync,{passive:true});
+  window.addEventListener('orientationchange',sync,{passive:true});
+  if(window.matchMedia){const mq=window.matchMedia('(max-width:760px) and (orientation:portrait)');if(mq.addEventListener)mq.addEventListener('change',sync);else if(mq.addListener)mq.addListener(sync);}
+  sync();
+})();
+</script>
+
 
 
 <script id="sv-chat-tools-init">
