@@ -142,3 +142,58 @@ body{
  .sv-chat-composer{margin-top:6px!important;padding:5px!important}
 }
 @media(prefers-reduced-motion:reduce){#game-screen *,#sv-topbar *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* === VISIBLE PASS: SammuVerse cockpit polish === */
+#game-screen.page-card{isolation:isolate;position:relative}
+#game-screen.page-card:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;background:linear-gradient(135deg,rgba(56,189,248,.055),transparent 34%,rgba(168,85,247,.055))}
+#sv-topbar{backdrop-filter:blur(22px) saturate(1.35)!important;border-color:rgba(103,232,249,.34)!important}
+.sv-top-logo{position:relative;overflow:hidden}
+.sv-top-logo:after{content:"";position:absolute;inset:-60%;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.4) 50%,transparent 58%);transform:translateX(-60%);animation:svLogoSweep 5s ease-in-out infinite}
+@keyframes svLogoSweep{0%,55%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
+#sv-mascot-hero{box-shadow:0 18px 46px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12)!important}
+#sv-mascot-hero:before{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,#38bdf8,#a78bfa,#f472b6,transparent);opacity:.8}
+.sv-dash-panel{backdrop-filter:blur(14px) saturate(1.15)!important;transition:border-color .2s ease,box-shadow .2s ease!important}
+.sv-dash-panel:hover{border-color:rgba(103,232,249,.32)!important;box-shadow:0 16px 36px rgba(0,0,0,.24),0 0 22px rgba(56,189,248,.055)!important}
+#sv-dash-center{position:relative}
+.sv-chat-topline{position:sticky;top:0;z-index:4;background:linear-gradient(180deg,rgba(12,20,44,.98),rgba(12,20,44,.88))!important;padding:5px 2px 12px!important}
+#chat-area{background:radial-gradient(ellipse at 50% 0%,rgba(45,75,145,.12),transparent 55%),rgba(2,7,22,.82)!important;border-color:rgba(103,232,249,.2)!important}
+#chat-area .msg-bubble{max-width:min(88%,620px)!important;border-radius:16px!important;box-shadow:0 7px 20px rgba(0,0,0,.18)!important}
+#chat-area .msg-container-outgoing .msg-bubble{background:linear-gradient(135deg,#5268e8,#7648c8)!important}
+#chat-area .msg-container-incoming .msg-bubble{background:linear-gradient(145deg,rgba(31,48,82,.96),rgba(20,29,54,.96))!important;border:1px solid rgba(125,160,255,.16)!important}
+#chat-area .chat-shared-img{display:block!important;width:auto!important;max-width:min(100%,520px)!important;max-height:52vh!important;height:auto!important;object-fit:contain!important;margin:9px 0 2px!important;border-radius:14px!important;background:#050a18!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important}
+#chat-area .bubble-container{max-width:100%!important}
+.sv-chat-composer{box-shadow:0 12px 28px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.07)!important}
+.sv-chat-composer #chat-input{height:46px!important;border-radius:13px!important;padding-inline:14px!important}
+.sv-chat-composer button{min-height:44px!important;border-radius:13px!important}
+#sv-chat-quickbar button{border-radius:999px!important}
+#sv-chat-quickbar button:hover{border-color:rgba(103,232,249,.55)!important;transform:translateY(-1px)!important}
+#sv-dash-right .sv-live-card{border-color:rgba(103,232,249,.17)!important;background:linear-gradient(145deg,rgba(17,31,62,.76),rgba(8,15,34,.76))!important}
+#sv-dash-right #arena-container{scrollbar-gutter:stable}
+#sv-dash-left .player-card{transition:transform .16s ease,border-color .16s ease!important}
+#sv-dash-left .player-card:hover{transform:translateX(2px)!important;border-color:rgba(103,232,249,.4)!important}
+#game-screen :focus-visible{outline:2px solid #67e8f9!important;outline-offset:3px!important}
+@media(max-width:760px){
+ body{padding:6px!important}
+ #game-screen.page-card{padding:9px!important;border-radius:16px!important}
+ #sv-mascot-hero{min-height:118px!important}
+ .sv-hero-title{font-size:clamp(23px,7vw,34px)!important}
+ .sv-hero-sub{max-width:34ch!important;line-height:1.35!important}
+ #sv-dash-center{padding:9px!important}
+ #chat-area{height:52dvh!important;min-height:230px!important;max-height:560px!important;padding:10px!important}
+ #chat-area .chat-shared-img{max-width:100%!important;max-height:44dvh!important}
+ #sv-dash-left,#sv-dash-right{padding:10px!important}
+}
+@media(max-width:900px) and (orientation:landscape){
+ #sv-mascot-hero{min-height:72px!important;max-height:100px!important;padding:7px 14px!important}
+ #sv-dino-mascot{width:90px!important;height:75px!important}
+ .sv-hero-title{font-size:24px!important}
+ #sv-dashboard-grid{grid-template-columns:minmax(125px,.72fr) minmax(240px,1.7fr) minmax(135px,.78fr)!important;gap:7px!important}
+ #sv-dash-panel{padding:7px!important}
+ #sv-dash-right{display:block!important;grid-column:auto!important}
+ #sv-dash-center{min-height:0!important}
+ #chat-area{height:calc(100dvh - 165px)!important;min-height:120px!important;max-height:none!important}
+ #chat-area .chat-shared-img{max-height:34dvh!important}
+ .sv-chat-topline{margin-bottom:5px!important;padding-bottom:6px!important}
+}
+@media(prefers-reduced-motion:reduce){.sv-top-logo:after{animation:none!important}.sv-dash-panel,#sv-dash-left .player-card{transition:none!important}}
