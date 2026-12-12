@@ -1,7 +1,7 @@
 /* SammuVerse rebuild shell + chat-first engagement */
 (function(){
  'use strict';
- if(window.__sammuVerseRebuildV2)return;window.__sammuVerseRebuildV2=true;
+ if(window.__sammuVerseRebuildV3)return;window.__sammuVerseRebuildV3=true;
  const $=(s,r=document)=>r.querySelector(s);
  function sendCommand(cmd){
    const input=$('#chat-input');
@@ -15,6 +15,8 @@
   const game=$('#game-screen'),hero=$('#sv-mascot-hero'),chat=$('#chat-area'),input=$('#chat-input'),players=$('#player-list'),arena=$('#arena-container');
   if(!game||!hero||!chat||!input||!players||!arena||game.dataset.svBuilt==='yes')return false;
   game.dataset.svBuilt='yes';
+  // Keep one canonical chat stream and one composer in the new layout.
+  document.querySelectorAll('#chat-area').forEach((node,i)=>{if(i>0)node.remove();});
   const oldHead=$('h1',game),theme=$('.theme-bar',game),score=$('.score-board',game),mvp=$('#mvp-bar'),hall=$('#legendary-hall'),teams=$('.team-arena',game),host=$('#host-panel'),react=$('.react-box',game);
   const composer=input.parentElement;
   const playerTitle=[...game.querySelectorAll('h3')].find(n=>n.textContent.includes('Lobby Players'));
@@ -30,10 +32,18 @@
   right.innerHTML='<h2>🚀 Explore SammuVerse</h2><div class="sv-section-kicker">CHAT CHALLENGES</div><div class="sv-game-grid"><button class="sv-game-tile" data-cmd="!movie"><span>🎬</span>Movie Guess</button><button class="sv-game-tile" data-cmd="!anime"><span>🍥</span>Anime Quiz</button><button class="sv-game-tile" data-cmd="!quiz"><span>🧠</span>Brain Battle</button><button class="sv-game-tile" data-cmd="!word"><span>🔗</span>Word Chain</button><button class="sv-game-tile" data-cmd="!riddle"><span>🗝️</span>Riddle Room</button><button class="sv-game-tile" data-cmd="!unscramble"><span>🔤</span>Word Rush</button></div><div class="sv-section-kicker">SAMMU ARENA</div><div class="sv-arena-cta"><div style="font-size:30px">🏆</div><strong>Live Multiplayer Arena</strong><div style="font-size:10px;color:#fef3c7;margin-top:4px">Team up • Compete • Win</div></div><div class="sv-section-kicker">LIVE STATS</div><div class="sv-stat-grid"><div class="sv-stat"><b id="sv-stat-players">0</b><small>PLAYERS</small></div><div class="sv-stat"><b>∞</b><small>CHAT FUN</small></div><div class="sv-stat"><b>⚡</b><small>LIVE</small></div></div>';
   game.insertBefore(grid,hero.nextSibling);grid.append(left,center,right);
   left.append(playerTitle||document.createElement('div'));left.append(players);if(react)left.append(react);
-  center.append(chat);
-  const composerWrap=document.createElement('div');composerWrap.className='sv-composer-wrap';composerWrap.append(composer);center.append(composerWrap);
+  const chatStage=document.createElement('div');chatStage.className='sv-chat-stage';
+  chatStage.append(chat);
+  const composerWrap=document.createElement('div');composerWrap.className='sv-composer-wrap';composerWrap.append(composer);
+  chatStage.append(composerWrap);center.append(chatStage);
+  // Remove any stale duplicate chat shells left by earlier UI injections.
+  document.querySelectorAll('.sv-old-chat-clone,[data-sv-chat-duplicate="true"]').forEach(n=>n.remove());
   const rightNodes=[oldHead,theme,score,mvp,hall,teams,host,arena].filter(Boolean);
   rightNodes.forEach(node=>{const card=document.createElement('section');card.className='sv-rebuild-card';card.append(node);right.append(card);});
+  const rotate=document.createElement('div');rotate.className='sv-rotate-screen';rotate.innerHTML='<div class="sv-rotate-card"><div class="sv-rotate-icon">📱↻</div><div class="sv-rotate-title">SammuVerse is built for landscape</div><p>Rotate your phone sideways for the full gaming universe.</p><button type="button" id="sv-rotate-continue">I rotated — enter universe</button><small>Tip: turn on Auto-rotate in your phone settings.</small></div>';document.body.append(rotate);
+  const enter=()=>{rotate.classList.add('is-dismissed');try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}catch(_){}};
+  $('#sv-rotate-continue',rotate).addEventListener('click',enter);
+  const updateOrientation=()=>{rotate.classList.toggle('is-portrait',window.matchMedia('(orientation: portrait)').matches);rotate.classList.toggle('is-landscape',window.matchMedia('(orientation: landscape)').matches);};window.addEventListener('orientationchange',updateOrientation);window.addEventListener('resize',updateOrientation);updateOrientation();
   const name=$('#username-input')?.value?.trim();if(name)$('#sv-profile-name').textContent=name;
   const avatar=$('.avatar-opt.selected', $('#login-screen')||document);if(avatar)$('#sv-profile-avatar').textContent=avatar.textContent.trim();
   const count=$('#player-count'),mirror=$('#sv-stat-players');
