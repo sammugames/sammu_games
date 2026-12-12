@@ -1,0 +1,37 @@
+
+/* SAMMU ART STUDIO X — responsive professional drawing workspace */
+#draw-modal{align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)!important;overflow:auto!important;background:radial-gradient(ellipse at 12% 0%,#1c2855 0%,#090d1c 52%,#050711 100%)!important;backdrop-filter:blur(20px)}
+#draw-modal.sv-art-open{display:flex!important}
+#draw-modal>div:first-child{max-width:1200px!important;width:100%!important;margin:0 auto!important;flex-shrink:0}
+#draw-modal>div:first-child strong{font-size:clamp(16px,2.2vw,24px)!important;letter-spacing:.02em;text-shadow:0 0 22px #8b5cf677}
+#draw-canvas{width:min( min(76vw, calc(100dvh - 250px)), 760px)!important;height:auto!important;max-width:100%!important;max-height:none!important;aspect-ratio:1/1!important;display:block!important;flex:0 0 auto!important;touch-action:none!important;cursor:crosshair!important;border:1px solid #a5b4fc!important;border-radius:14px!important;box-shadow:0 18px 70px #0009,0 0 0 5px #8b5cf51a,0 0 35px #38bdf822!important}
+#sv-art-workspace{width:100%;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;flex:1 0 auto}
+#sv-art-toolbar,#sv-art-options,#sv-art-colors{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;padding:10px;border:1px solid #ffffff17;border-radius:16px;background:linear-gradient(145deg,#111b35eF,#111329eF);box-shadow:0 12px 34px #0004}
+#sv-art-toolbar button,#sv-art-options button,#sv-art-colors button{min-height:38px;padding:8px 12px;border:1px solid #8b9acb44;border-radius:11px;background:#202b49;color:#f7f8ff;font-size:12px;font-weight:850;cursor:pointer}
+#sv-art-toolbar button.active{background:linear-gradient(120deg,#0ea5e9,#7c3aed);border-color:#a5f3fc;box-shadow:0 0 18px #38bdf855}
+#sv-art-toolbar button:active,#sv-art-options button:active{transform:scale(.96)}
+#sv-art-options label{display:flex;align-items:center;gap:7px;color:#dbeafe;font-size:11px;font-weight:800}
+#sv-art-options input[type=range]{width:110px;accent-color:#67e8f9}
+#sv-art-options input[type=color]{width:38px;height:34px;padding:2px;border:1px solid #8b9acb66;border-radius:9px;background:#111827}
+#sv-art-colors button{width:27px;min-width:27px;height:27px;min-height:27px;padding:0;border-radius:50%;border:2px solid #ffffff66}
+#sv-art-stage{position:relative;display:grid;place-items:center;max-width:100%;flex:0 0 auto}
+#sv-art-grid{position:absolute;inset:0;pointer-events:none;border-radius:14px;background-image:linear-gradient(#64748b22 1px,transparent 1px),linear-gradient(90deg,#64748b22 1px,transparent 1px);background-size:32px 32px;display:none}
+#sv-art-status{color:#a5b4fc;font-size:11px;font-weight:800;text-align:center}
+#draw-modal>div:nth-of-type(2),#draw-modal>div:nth-of-type(3){display:none!important}
+#draw-modal>div:last-child{max-width:760px!important;margin:0 auto!important;flex-shrink:0}
+@media(max-width:760px){
+ #draw-modal{padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 10px)!important;gap:8px!important}
+ #draw-canvas{width:min(94vw,calc(100dvh - 300px))!important}
+ #sv-art-toolbar,#sv-art-options,#sv-art-colors{padding:7px;gap:5px;border-radius:13px}
+ #sv-art-toolbar button,#sv-art-options button{min-height:35px;padding:7px 9px;font-size:11px}
+ #sv-art-options input[type=range]{width:78px}
+ #sv-art-workspace{gap:7px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #draw-modal{flex-direction:row!important;flex-wrap:wrap;align-content:flex-start;justify-content:center!important}
+ #draw-modal>div:first-child{width:100%!important}
+ #sv-art-workspace{width:min(100%,calc(100vw - 20px));display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);align-items:start}
+ #sv-art-stage{grid-column:1;grid-row:1 / span 3}
+ #draw-canvas{width:min(58vh,calc(100vw - 300px))!important}
+ #sv-art-toolbar,#sv-art-options,#sv-art-colors{grid-column:2;justify-content:flex-start}
+}
