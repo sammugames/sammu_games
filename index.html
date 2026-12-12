@@ -14035,6 +14035,74 @@ setInterval(()=>{
   var tries=0;var retry=setInterval(function(){mount();if((document.getElementById('music-studio')||{}).dataset?.bigPianoReady||++tries>30)clearInterval(retry);},250);
 })();
 </script>
+
+<script id="sv-control-center-upgrade">
+(function(){
+ if(window._svControlCenterReady)return;window._svControlCenterReady=true;
+ function mount(){
+  const top=document.getElementById('sv-topbar'),grid=document.getElementById('sv-dashboard-grid');
+  if(!top||!grid||top.querySelector('.sv-top-tools'))return false;
+  const tools=document.createElement('div');tools.className='sv-top-tools';
+  tools.innerHTML='<button type="button" class="sv-tool-btn" data-sv-tool="palette" aria-label="Open quick menu">⌘ Quick Menu</button><button type="button" class="sv-tool-btn" data-sv-tool="focus" aria-label="Toggle chat focus">◫ Focus</button><button type="button" class="sv-tool-btn sv-tool-icon" data-sv-tool="fullscreen" aria-label="Toggle fullscreen">⛶</button>';
+  top.appendChild(tools);
+  const modal=document.createElement('div');modal.id='sv-command-center';modal.hidden=true;modal.innerHTML='<div class="sv-command-backdrop" data-sv-close></div><section class="sv-command-card" role="dialog" aria-modal="true" aria-label="SammuVerse quick menu"><div class="sv-command-kicker">SAMMUVERSE CONTROL CENTER</div><h2>Where to next?</h2><input id="sv-command-search" type="search" placeholder="Search actions… (chat, players, arena)" autocomplete="off"><div id="sv-command-list"><button data-sv-action="chat"><span>💬</span><b>Open community chat</b><small>Jump to live conversation</small><kbd>1</kbd></button><button data-sv-action="players"><span>👥</span><b>View players</b><small>See who is in this lobby</small><kbd>2</kbd></button><button data-sv-action="arena"><span>🏆</span><b>Open game arena</b><small>Scores and live activities</small><kbd>3</kbd></button><button data-sv-action="focus"><span>◫</span><b>Focus chat</b><small>Give chat the whole dashboard</small><kbd>F</kbd></button><button data-sv-action="disco"><span>🪩</span><b>Toggle Disco mode</b><small>Colorful dashboard atmosphere</small><kbd>D</kbd></button><button data-sv-action="fullscreen"><span>⛶</span><b>Toggle fullscreen</b><small>Expand the game view</small><kbd>G</kbd></button></div><footer><span>ESC close</span><span>CTRL + SHIFT + P open</span></footer></section>';
+  document.body.appendChild(modal);
+  const search=modal.querySelector('#sv-command-search'),list=modal.querySelector('#sv-command-list');
+  function open(){modal.hidden=false;search.value='';filter();setTimeout(()=>search.focus(),30)}
+  function close(){modal.hidden=true}
+  function filter(){const q=search.value.trim().toLowerCase();list.querySelectorAll('button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))}
+  function toast(msg){let t=document.getElementById('sv-action-toast');if(!t){t=document.createElement('div');t.id='sv-action-toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900)}
+  function go(id){const target=document.getElementById(id);if(target){target.scrollIntoView({behavior:'smooth',block:'nearest'});target.classList.remove('sv-nav-arrive');void target.offsetWidth;target.classList.add('sv-nav-arrive')} }
+  function focus(){grid.classList.toggle('sv-chat-focus');const active=grid.classList.contains('sv-chat-focus');tools.querySelector('[data-sv-tool=focus]').setAttribute('aria-pressed',String(active));toast(active?'Chat focus enabled':'Full dashboard restored')}
+  async function fullscreen(){try{if(!document.fullscreenElement)await (document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen());else await document.exitFullscreen();}catch(e){toast('Fullscreen is not available in this browser')}}
+  function run(action){close();if(action==='chat'){go('sv-dash-center');const input=document.getElementById('chat-input');if(input)setTimeout(()=>input.focus(),250)}else if(action==='players')go('sv-dash-left');else if(action==='arena')go('sv-dash-right');else if(action==='focus')focus();else if(action==='disco'){document.documentElement.classList.toggle('sv-disco-mode');toast(document.documentElement.classList.contains('sv-disco-mode')?'Disco mode on 🪩':'Disco mode off')}else if(action==='fullscreen')fullscreen()}
+  tools.addEventListener('click',e=>{const b=e.target.closest('[data-sv-tool]');if(!b)return;const a=b.dataset.svTool;if(a==='palette')open();if(a==='focus')focus();if(a==='fullscreen')fullscreen()});
+  modal.addEventListener('click',e=>{if(e.target.closest('[data-sv-close]'))close();const b=e.target.closest('[data-sv-action]');if(b)run(b.dataset.svAction)});
+  search.addEventListener('input',filter);
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='p'){e.preventDefault();open();return}if(e.key==='Escape'&&!modal.hidden){close();return}if(!modal.hidden&&['1','2','3','f','d','g'].includes(e.key.toLowerCase())&&document.activeElement!==search){const map={'1':'chat','2':'players','3':'arena','f':'focus','d':'disco','g':'fullscreen'};run(map[e.key.toLowerCase()])}});
+  top.querySelectorAll('[data-sv-go]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.svGo);if(t){t.classList.remove('sv-nav-arrive');void t.offsetWidth;t.classList.add('sv-nav-arrive')}}));
+  return true;
+ }
+ let count=0;const timer=setInterval(()=>{if(mount()||++count>240)clearInterval(timer)},250);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+</script>
+<style id="sv-control-center-styles">
+#sv-topbar{position:relative!important}
+.sv-top-tools{display:flex;align-items:center;gap:7px;margin-left:auto}
+.sv-tool-btn{min-height:34px;padding:7px 11px;border-radius:11px;border:1px solid rgba(129,140,248,.32);background:linear-gradient(135deg,rgba(56,189,248,.13),rgba(139,92,246,.2));color:#eaf2ff;font:800 10px/1 system-ui;white-space:nowrap;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+.sv-tool-btn:hover{transform:translateY(-2px);border-color:#67e8f9;box-shadow:0 6px 20px #6366f133}
+.sv-tool-btn[aria-pressed=true]{background:linear-gradient(120deg,#0e7490,#6d28d9);border-color:#a5f3fc}
+.sv-tool-icon{font-size:17px;padding:5px 10px}
+#sv-command-center[hidden]{display:none!important}
+#sv-command-center{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px}
+.sv-command-backdrop{position:absolute;inset:0;background:rgba(2,6,23,.78);backdrop-filter:blur(12px)}
+.sv-command-card{position:relative;width:min(560px,100%);max-height:min(690px,88dvh);overflow:auto;padding:clamp(18px,4vw,28px);border:1px solid rgba(129,140,248,.42);border-radius:24px;background:radial-gradient(ellipse at 0 0,#1e3a8a55,transparent 48%),linear-gradient(145deg,#0b1228,#17102e);box-shadow:0 30px 100px #020617bb;color:#f8fafc}
+.sv-command-kicker{font-size:9px;letter-spacing:.19em;font-weight:950;color:#67e8f9}
+.sv-command-card h2{margin:8px 0 16px;font-size:clamp(22px,5vw,30px);letter-spacing:-.04em}
+#sv-command-search{width:100%;height:46px;padding:0 14px;border-radius:13px;border:1px solid #818cf855;background:#050b1c;color:white;font:600 14px system-ui;outline:none}
+#sv-command-search:focus{border-color:#67e8f9;box-shadow:0 0 0 3px #22d3ee22}
+#sv-command-list{display:grid;gap:7px;margin-top:13px}
+#sv-command-list button{display:grid;grid-template-columns:34px 1fr auto;grid-template-rows:auto auto;align-items:center;gap:2px 10px;padding:11px;border-radius:14px;border:1px solid #818cf822;background:#ffffff08;color:#eef2ff;text-align:left;cursor:pointer}
+#sv-command-list button:hover{background:#6366f133;border-color:#818cf877}
+#sv-command-list button[hidden]{display:none}
+#sv-command-list button>span{grid-row:1/3;font-size:20px;text-align:center}
+#sv-command-list button b{font-size:12px}
+#sv-command-list button small{font-size:10px;color:#94a3b8}
+#sv-command-list kbd{grid-column:3;grid-row:1/3;padding:3px 7px;border-radius:6px;background:#ffffff12;color:#a5b4fc;font:700 10px monospace}
+.sv-command-card footer{display:flex;justify-content:space-between;gap:8px;margin-top:15px;color:#64748b;font:700 9px system-ui}
+#sv-action-toast{position:fixed;z-index:2147483001;left:50%;bottom:22px;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:11px 16px;border-radius:999px;border:1px solid #818cf866;background:#101a35;color:#e0f2fe;font:800 11px system-ui;box-shadow:0 12px 35px #02061788;transition:opacity .18s,transform .18s}
+#sv-action-toast.show{opacity:1;transform:translate(-50%,0)}
+#sv-dashboard-grid.sv-chat-focus{grid-template-columns:minmax(0,1fr)!important}
+#sv-dashboard-grid.sv-chat-focus #sv-dash-left,#sv-dashboard-grid.sv-chat-focus #sv-dash-right{display:none!important}
+#sv-dashboard-grid.sv-chat-focus #sv-dash-center{width:100%;max-width:1100px;margin-inline:auto;min-height:70dvh}
+.sv-nav-arrive{animation:svNavArrive .65s ease}
+@keyframes svNavArrive{0%{box-shadow:0 0 0 0 #67e8f988}55%{box-shadow:0 0 0 5px #67e8f933}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:760px){#sv-topbar{flex-wrap:wrap!important}.sv-top-tools{order:4;width:100%;justify-content:center;margin:0}.sv-tool-btn{min-height:32px}.sv-command-card{border-radius:19px}}
+@media(max-width:900px) and (orientation:landscape){.sv-top-tools{gap:4px}.sv-tool-btn{min-height:28px;padding:5px 8px;font-size:9px}#sv-command-center{padding:8px}.sv-command-card{max-height:94dvh;padding:14px}.sv-command-card h2{margin:5px 0 10px}#sv-command-list{gap:4px;margin-top:8px}#sv-command-list button{padding:7px}}
+@media(prefers-reduced-motion:reduce){.sv-tool-btn,#sv-action-toast,.sv-nav-arrive{animation:none!important;transition:none!important}}
+</style>
+
 </body>
 
 
