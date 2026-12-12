@@ -13884,28 +13884,65 @@ setInterval(()=>{
 </script>
 
 
-<div id="sv-gateway" aria-label="Sammu Games server selection">
- <section class="sv-gw-left">
-  <div class="sv-gw-brand"><span class="sv-gw-logo">🦖</span><span>SAMMU GAMES<small style="display:block;color:#9fb3dc;font-size:9px;letter-spacing:.22em;margin-top:3px">PLAY • EXPLORE • CONNECT</small></span></div>
-  <div class="sv-gw-eyebrow">YOUR NEXT ADVENTURE STARTS HERE</div>
-  <div class="sv-gw-title">JOIN THE<br>ADVENTURE.</div>
-  <p class="sv-gw-copy">Pick your world. Meet your people. Every server is its own little universe — your chat, games and crew stay together.</p>
-  <div class="sv-gw-mascot"><div class="sv-gw-planet"></div><div class="sv-gw-dino">🦖</div></div>
-  <div class="sv-gw-stats"><div class="sv-gw-stat"><b>15+</b>OFFICIAL WORLDS</div><div class="sv-gw-stat"><b>20</b>PLAYERS / SERVER</div><div class="sv-gw-stat"><b>LIVE</b>MULTIPLAYER</div></div>
- </section>
- <section class="sv-gw-right"><div class="sv-gw-panel">
-  <div class="sv-gw-panel-head"><div><h2>Choose your server</h2><p>Find your squad and jump in.</p></div><span class="sv-gw-live">● LIVE WORLDS</span></div>
-  <div class="sv-gw-tabs"><button id="sv-gw-official" class="sv-gw-tab active" type="button">🌌 Official Worlds</button><button id="sv-gw-custom" class="sv-gw-tab" type="button">✨ Custom Worlds</button></div>
-  <div id="sv-gw-list"><div class="sv-gw-loading">Connecting to the universe…</div></div>
-  <div id="sv-gw-create" class="sv-gw-create"><input id="sv-gw-name" maxlength="24" placeholder="Your server name"><input id="sv-gw-owner" maxlength="20" placeholder="Your exact username"><select id="sv-gw-theme"><option value="cyber">🌌 Cyber</option><option value="diamond">💎 Diamond</option><option value="gold">👑 Royal Gold</option><option value="matrix">🟢 Matrix</option><option value="crimson">🔥 Crimson</option></select><button id="sv-gw-create-btn" type="button">🚀 Create 7-day trial server</button></div>
-  <div class="sv-gw-foot"><span>🔒 Separate rooms • Separate chats</span><span>Max 20 players each</span></div>
- </div></section>
+<div id="sv-gateway" aria-label="SammuVerse home">
+ <header class="sv-home-top">
+  <div class="sv-home-brand"><span class="sv-home-logo">🦖</span><span><b>SAMMUVERSE</b><small>⭐ PLAY • EXPLORE • CONNECT ⭐</small></span></div>
+  <div class="sv-home-status"><span>🟢 LIVE MULTIPLAYER</span><i></i><span>🎮 GAMES + COMMUNITY</span><i></i><span>⚡ LIVE NOW</span></div>
+  <button class="sv-home-settings" type="button" aria-label="Settings" title="Settings">⚙</button>
+ </header>
+ <main class="sv-home-main">
+  <section class="sv-home-hero">
+   <div class="sv-home-dino sv-home-dino-left" aria-hidden="true">🦖</div>
+   <div class="sv-home-planet" aria-hidden="true">🪐</div>
+   <div class="sv-home-hero-copy">
+    <div class="sv-home-kicker">YOUR UNIVERSE. YOUR CREW. YOUR ADVENTURE.</div>
+    <h1>WELCOME TO<br><span>SAMMUVERSE</span></h1>
+    <p>Play together. Create together. Explore a universe built for your squad.</p>
+    <div class="sv-home-hero-tags"><span>🌌 MULTIPLAYER WORLDS</span><span>🎵 LIVE MUSIC</span><span>🎨 CREATIVE TOOLS</span></div>
+   </div>
+   <div class="sv-home-phone" aria-hidden="true"><span>↻</span><small>LANDSCAPE<br>ADVENTURE</small></div>
+   <div class="sv-home-dino sv-home-dino-right" aria-hidden="true">🦕</div>
+  </section>
+  <section class="sv-home-feature-grid" aria-label="SammuVerse features">
+   <button type="button" class="sv-home-feature feature-games" data-sv-feature="games"><span>🎮</span><b>Play Games</b><small>Join your world</small><em>›</em></button>
+   <button type="button" class="sv-home-feature feature-music" data-sv-feature="music"><span>🎵</span><b>Music Hub</b><small>Songs • Jam</small><em>›</em></button>
+   <button type="button" class="sv-home-feature feature-draw" data-sv-feature="draw"><span>🎨</span><b>ProDrawPad</b><small>Draw • Create</small><em>›</em></button>
+   <button type="button" class="sv-home-feature feature-disco" data-sv-feature="disco"><span>🪩</span><b>Disco Mode</b><small>Dance • Party</small><em>›</em></button>
+   <button type="button" class="sv-home-feature feature-piano" data-sv-feature="piano"><span>🎹</span><b>Piano</b><small>Play music</small><em>›</em></button>
+   <button type="button" class="sv-home-feature feature-drums" data-sv-feature="drums"><span>🥁</span><b>Drums</b><small>Beat it</small><em>›</em></button>
+  </section>
+ </main>
+ <footer class="sv-home-footer">
+  <button class="sv-home-join" id="sv-open-worlds" type="button"><span>🚀</span><span><b>JOIN THE ADVENTURE!</b><small>Pick your world. Meet new friends. Play together!</small></span><strong>➜</strong></button>
+  <div class="sv-home-domains"><small>POWERED BY</small><a href="https://dino.icu" target="_blank" rel="noopener">🌐 .dino.icu 👑</a><a href="https://is-a.dev" target="_blank" rel="noopener">〈/〉 .is-a.dev 👑</a></div>
+  <div class="sv-home-social"><b>CONNECT WITH US</b><span>💬</span><span>▶️</span><span>🐙</span><span>𝕏</span></div>
+ </footer>
+ <div class="sv-worlds-backdrop" id="sv-worlds-backdrop" aria-hidden="true">
+  <section class="sv-gw-right sv-worlds-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-worlds-title">
+   <button class="sv-worlds-close" id="sv-worlds-close" type="button" aria-label="Close server selector">×</button>
+   <div class="sv-gw-panel">
+    <div class="sv-gw-panel-head"><div><h2 id="sv-worlds-title">Choose your world</h2><p>Pick a server and meet your squad.</p></div><span class="sv-gw-live">● LIVE WORLDS</span></div>
+    <div class="sv-gw-tabs"><button id="sv-gw-official" class="sv-gw-tab active" type="button">🌌 Official Worlds</button><button id="sv-gw-custom" class="sv-gw-tab" type="button">✨ Custom Worlds</button></div>
+    <div id="sv-gw-list"><div class="sv-gw-loading">Connecting to the universe…</div></div>
+    <div id="sv-gw-create" class="sv-gw-create"><input id="sv-gw-name" maxlength="24" placeholder="Your server name"><input id="sv-gw-owner" maxlength="20" placeholder="Your exact username"><select id="sv-gw-theme"><option value="cyber">🌌 Cyber</option><option value="diamond">💎 Diamond</option><option value="gold">👑 Royal Gold</option><option value="matrix">🟢 Matrix</option><option value="crimson">🔥 Crimson</option></select><button id="sv-gw-create-btn" type="button">🚀 Create 7-day trial server</button></div>
+    <div class="sv-gw-foot"><span>🔒 Separate rooms • Separate chats</span><span>Max 20 players each</span></div>
+   </div>
+  </section>
+ </div>
 </div>
 <script id="sv-server-gateway-script">
 (function(){
  const $=id=>document.getElementById(id);
  const gateway=$('sv-gateway'),list=$('sv-gw-list');
  if(!gateway||!list)return;
+ const backdrop=$('sv-worlds-backdrop');
+ function openWorlds(){if(backdrop){backdrop.classList.add('is-open');backdrop.setAttribute('aria-hidden','false');}}
+ function closeWorlds(){if(backdrop){backdrop.classList.remove('is-open');backdrop.setAttribute('aria-hidden','true');}}
+ $('sv-open-worlds').addEventListener('click',openWorlds);
+ $('sv-worlds-close').addEventListener('click',closeWorlds);
+ backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeWorlds();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWorlds();});
+ document.querySelectorAll('[data-sv-feature]').forEach(btn=>btn.addEventListener('click',()=>{openWorlds();const title=$('sv-worlds-title');if(title)title.textContent='Join a world to unlock '+btn.querySelector('b').textContent;}));
  let all=[],tab='official',sock=null,deviceId=localStorage.getItem('sammu_dev_uid');
  if(!deviceId){deviceId='dev_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('sammu_dev_uid',deviceId);}
  const fp=[navigator.platform||'',screen.width+'x'+screen.height+'x'+screen.colorDepth,navigator.hardwareConcurrency||'',navigator.language||''].join('~');
