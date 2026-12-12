@@ -19,7 +19,7 @@
  const status=document.createElement('div');status.id='sv-art-status';status.textContent='2048 × 2048 px · Stylus & touch ready';workspace.append(status);
  function button(parent,label,fn,active=false){const b=document.createElement('button');b.type='button';b.textContent=label;if(active)b.classList.add('active');b.addEventListener('click',fn);parent.append(b);return b;}
  const toolButtons={};
- [['pen','✒️ Pen'],['pencil','✏️ Pencil'],['marker','🖍️ Marker'],['neon','✨ Neon'],['eraser','🧽 Eraser'],['line','／ Line'],['rect','▱ Rectangle'],['ellipse','◯ Circle'],['text','T Text'],['eyedropper','💧 Pick']].forEach(([id,label])=>{toolButtons[id]=button(toolbar,label,()=>{tool=id;shape=['line','rect','ellipse'].includes(id)?id:'free';syncTools();});});
+ [['pen','✒️ Pen'],['pencil','✏️ Pencil'],['marker','🖍️ Marker'],['neon','✨ Neon'],['eraser','🧽 Eraser'],['line','／ Line'],['rect','▱ Rectangle'],['ellipse','◯ Circle'],['text','T Text'],['eyedropper','💧 Pick'],['stamp','✨ Stamp']].forEach(([id,label])=>{toolButtons[id]=button(toolbar,label,()=>{tool=id;shape=['line','rect','ellipse'].includes(id)?id:'free';syncTools();});});
  button(toolbar,'↶ Undo',undoStep);button(toolbar,'↷ Redo',redoStep);button(toolbar,'↔ Mirror',()=>{symmetry=!symmetry;status.textContent='Mirror drawing '+(symmetry?'ON':'OFF');});button(toolbar,'▦ Grid',()=>{grid=!grid;gridLayer.style.display=grid?'block':'none';});
  const colorInput=document.createElement('input');colorInput.type='color';colorInput.value=color;colorInput.title='Custom colour';colorInput.addEventListener('input',()=>{color=colorInput.value;syncColors();});const colorLabel=document.createElement('label');colorLabel.textContent='Colour';colorLabel.append(colorInput);options.append(colorLabel);
  function slider(label,min,max,value,step,cb){const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.value=value;i.step=step;i.addEventListener('input',()=>cb(+i.value));l.append(i);options.append(l);return i;}
@@ -30,7 +30,7 @@
  colors.forEach(c=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.title=c;b.addEventListener('click',()=>{color=c;colorInput.value=c;syncColors();});palette.append(b);});
  button(options,'↕ Symmetry',()=>{symmetry=!symmetry;});
  button(options,'＋ Import image',importImage);
- button(options,'Aa Add text',addText);
+ button(options,'Aa Add text',addText);button(options,'🌈 Gradient paper',gradientPaper);button(options,'✨ Sticker',stampAtCenter);
  button(options,'⬇ Export PNG',savePNG);
  button(options,'📤 Send to chat',sendChat);
  button(options,'🧹 Clear',clearAll);
@@ -38,7 +38,7 @@
  function syncColors(){[...palette.children].forEach((b,i)=>b.style.outline=colors[i]===color?'2px solid #fff':'none');}
  function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,pressure:e.pressure>0?e.pressure:0.5};}
  function pushUndo(){try{undo.push(canvas.toDataURL('image/png'));if(undo.length>maxHistory)undo.shift();redo=[];}catch(e){status.textContent='History unavailable for this artwork size.';}}
- function restore(data){const im=new Image();im.onload=()=>{ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0,W,H);};im.src=data;}
+ function restore(data){const im=new Image();im.onload=()=>{ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0,W,H);};im.src=data;}\n function restorePixels(data){ctx.putImageData(data,0,0);}
  function undoStep(){if(!undo.length)return;redo.push(canvas.toDataURL('image/png'));restore(undo.pop());}
  function redoStep(){if(!redo.length)return;undo.push(canvas.toDataURL('image/png'));restore(redo.pop());}
  function drawSegment(a,b){const pressure=b.pressure||.5;ctx.save();ctx.globalAlpha=opacity*(tool==='pencil'?.62:tool==='marker'?.28:1);ctx.strokeStyle=tool==='eraser'?'#ffffff':color;ctx.fillStyle=color;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=tool==='pencil'?Math.max(1,size*.55*pressure):tool==='marker'?size*2.2:tool==='neon'?size*1.4:size*pressure;
@@ -49,13 +49,13 @@
  function drawShape(a,b){ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=color;ctx.lineWidth=size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();if(shape==='line'){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}else if(shape==='rect'){ctx.rect(a.x,a.y,b.x-a.x,b.y-a.y);}else{ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,Math.PI*2);}ctx.stroke();ctx.restore();}
  function onDown(e){if(!modal.classList.contains('sv-art-open')&&getComputedStyle(modal).display==='none')return;if(e.button!==undefined&&e.button!==0)return;e.preventDefault();e.stopImmediatePropagation();canvas.setPointerCapture?.(e.pointerId);const p=point(e);
   if(tool==='eyedropper'){const d=ctx.getImageData(Math.floor(p.x),Math.floor(p.y),1,1).data;color='#'+[d[0],d[1],d[2]].map(x=>x.toString(16).padStart(2,'0')).join('');colorInput.value=color;syncColors();tool='pen';syncTools();return;}
-  pushUndo();if(tool==='text'){const t=prompt('Enter your text:');if(t){ctx.save();ctx.globalAlpha=opacity;ctx.fillStyle=color;ctx.font='bold '+(size*5)+'px system-ui';ctx.fillText(t,p.x,p.y);ctx.restore();}return;}
-  drawing=true;start=p;last=p;base=shape!=='free'?canvas.toDataURL('image/png'):null;if(shape==='free')drawSegment(p,{...p,pressure:p.pressure});}
- function onMove(e){if(!drawing)return;e.preventDefault();e.stopImmediatePropagation();const p=point(e);if(shape==='free')drawSegment(last,p);else{restore(base);drawShape(start,p);}last=p;}
+  pushUndo();if(tool==='text'||tool==='stamp'){const t=prompt(tool==='stamp'?'Enter an emoji or symbol to stamp:':'Enter your text:');if(t){ctx.save();ctx.globalAlpha=opacity;ctx.fillStyle=color;ctx.font=(tool==='stamp'?'':'bold ')+(size*5)+'px system-ui';ctx.fillText(t,p.x,p.y);ctx.restore();}return;}
+  drawing=true;start=p;last=p;base=shape!=='free'?ctx.getImageData(0,0,W,H):null;if(shape==='free')drawSegment(p,{...p,pressure:p.pressure});}
+ function onMove(e){if(!drawing)return;e.preventDefault();e.stopImmediatePropagation();const p=point(e);if(shape==='free')drawSegment(last,p);else{restorePixels(base);drawShape(start,p);}last=p;}
  function onUp(e){if(!drawing)return;e.preventDefault();e.stopImmediatePropagation();if(shape!=='free'&&last)drawShape(start,last);drawing=false;start=last=base=null;}
  canvas.addEventListener('pointerdown',onDown,true);canvas.addEventListener('pointermove',onMove,true);canvas.addEventListener('pointerup',onUp,true);canvas.addEventListener('pointercancel',onUp,true);
  function importImage(){const input=document.createElement('input');input.type='file';input.accept='image/*';input.onchange=()=>{const file=input.files&&input.files[0];if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{pushUndo();const scale=Math.min(W/im.width,H/im.height);ctx.drawImage(im,(W-im.width*scale)/2,(H-im.height*scale)/2,im.width*scale,im.height*scale);URL.revokeObjectURL(url);};im.src=url;};input.click();}
- function addText(){const t=prompt('Text to add:');if(!t)return;const x=prompt('Font size (e.g. 64):','96');pushUndo();ctx.save();ctx.fillStyle=color;ctx.globalAlpha=opacity;ctx.font='bold '+Math.max(12,Math.min(300,Number(x)||96))+'px system-ui';ctx.fillText(t,160,260);ctx.restore();}
+ function addText(){const t=prompt('Text to add:');if(!t)return;const x=prompt('Font size (e.g. 64):','96');pushUndo();ctx.save();ctx.fillStyle=color;ctx.globalAlpha=opacity;ctx.font='bold '+Math.max(12,Math.min(300,Number(x)||96))+'px system-ui';ctx.fillText(t,160,260);ctx.restore();}\n function gradientPaper(){const second=prompt('Second gradient colour (hex, e.g. #a5b4fc):','#a5b4fc');if(!second||!/^#[0-9a-f]{6}$/i.test(second))return;pushUndo();const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,bg.value);g.addColorStop(1,second);ctx.save();ctx.globalCompositeOperation='destination-over';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();}\n function stampAtCenter(){const t=prompt('Sticker emoji or symbol:','⭐');if(!t)return;pushUndo();ctx.save();ctx.font='240px system-ui';ctx.textAlign='center';ctx.fillText(t,W/2,H/2);ctx.restore();}
  function savePNG(){const a=document.createElement('a');a.download='sammu-art-'+Date.now()+'.png';a.href=canvas.toDataURL('image/png');a.click();}
  function sendChat(){if(typeof window.sendDrawingToChat==='function'){window.sendDrawingToChat();return;}const data=canvas.toDataURL('image/jpeg',.82);if(typeof socket!=='undefined'&&socket.emit){socket.emit('chatImage',{image:data,caption:'🎨 Artwork by '+(window.myUsername||'Sammu artist'),username:window.myUsername||'Artist',avatar:window.myAvatar||''});close();}else status.textContent='Chat is not connected yet.';}
  function clearAll(){if(!confirm('Clear the whole artwork?'))return;pushUndo();ctx.fillStyle=bg.value;ctx.fillRect(0,0,W,H);}
