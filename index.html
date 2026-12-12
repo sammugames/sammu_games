@@ -873,6 +873,16 @@ body{padding:10px 10px 24px!important;background:radial-gradient(ellipse at 18% 
 @media(prefers-reduced-motion:reduce){#sv-topbar *,#sv-dash-center .chat-shared-img{transition:none!important}}
 </style>
 
+<style id="sammuverse-final-visual-refresh">
+#game-screen.page-card{width:calc(100% - 16px)!important;max-width:1560px!important;margin:8px auto 24px!important;padding:clamp(12px,2vw,26px)!important;background:radial-gradient(ellipse at 50% -10%,rgba(56,189,248,.15),transparent 48%),linear-gradient(150deg,#080d20 0%,#101632 55%,#090e20 100%)!important;border:1px solid rgba(125,211,252,.32)!important;border-radius:24px!important;box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.06)!important}
+#sv-topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:12px 15px!important;margin-bottom:14px!important;border:1px solid rgba(56,189,248,.32)!important;border-radius:18px!important;background:linear-gradient(110deg,rgba(14,165,233,.16),rgba(99,102,241,.15),rgba(168,85,247,.14))!important;box-shadow:0 10px 32px rgba(0,0,0,.22)!important}
+#sv-dashboard-grid{grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax(200px,260px)!important;gap:14px!important}
+.sv-dash-panel{border-color:rgba(125,211,252,.22)!important;background:linear-gradient(155deg,rgba(17,28,62,.96),rgba(10,17,39,.96))!important;box-shadow:0 14px 34px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045)!important}
+#sv-dash-center{min-height:620px!important}
+#sv-dash-center #chat-area{height:clamp(380px,58vh,660px)!important;min-height:380px!important;max-height:660px!important;border:1px solid rgba(56,189,248,.24)!important;border-radius:17px!important;background:rgba(3,8,24,.88)!important}
+#sv-dash-center .chat-shared-img{width:auto!important;max-width:min(100%,560px)!important;max-height:460px!important;object-fit:contain!important}
+@media(max-width:760px){#sv-dashboard-grid{grid-template-columns:minmax(0,1fr)!important}#sv-dash-center{grid-row:1!important;min-height:0!important}#sv-dash-center #chat-area{height:52dvh!important;min-height:320px!important;max-height:560px!important}#sv-dash-left{grid-row:2!important}#sv-dash-right{grid-row:3!important}#sv-topbar{flex-wrap:wrap!important}}
+</style>
 </head>
 <body>
     <div id="floating-container"></div>
@@ -2100,6 +2110,8 @@ body{padding:10px 10px 24px!important;background:radial-gradient(ellipse at 18% 
 
             wrap.appendChild(bubble);
             chat.appendChild(wrap);
+            // Keep live chat lightweight on low-memory phones.
+            while (chat.children.length > 80) chat.removeChild(chat.firstElementChild);
             chat.scrollTop = chat.scrollHeight;
             playSFX('pop');
         });
