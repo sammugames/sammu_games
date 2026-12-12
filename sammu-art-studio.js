@@ -105,7 +105,8 @@
  function sendChat(){if(typeof window.sendDrawingToChat==='function'){window.sendDrawingToChat();return;}const data=canvas.toDataURL('image/jpeg',.82);if(typeof socket!=='undefined'&&socket.emit){socket.emit('chatImage',{image:data,caption:'🎨 Artwork by '+(window.myUsername||'Sammu artist'),username:window.myUsername||'Artist',avatar:window.myAvatar||''});close();}else status.textContent='Chat is not connected yet.';}
  function clearAll(){if(!confirm('Clear the whole artwork?'))return;pushUndo();ctx.fillStyle=bg.value;ctx.fillRect(0,0,W,H);}
  function close(){modal.style.display='none';modal.classList.remove('sv-art-open');}
- const oldOpen=window.openDrawPad;window.openDrawPad=function(){modal.style.display='flex';modal.classList.add('sv-art-open');if(oldOpen){};};
+ window.SammuArtStudioOpen=function(){modal.style.display='flex';modal.classList.add('sv-art-open');document.documentElement.classList.add('sv-art-studio-active');status.textContent='SAMMU ART STUDIO ULTRA · READY';};
+ window.openDrawPad=window.SammuArtStudioOpen;
  const oldClose=window.closeDrawPad;window.closeDrawPad=function(){close();};
  window.addEventListener('keydown',e=>{if(!modal.classList.contains('sv-art-open'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoStep();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoStep();}if(e.key==='Escape')close();});
 
