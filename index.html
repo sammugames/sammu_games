@@ -1005,8 +1005,6 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
         </div>
 
-        <div id="draft-banner" style="display:none;background:rgba(250,204,21,0.18);border:1px solid #facc15;color:#fde047;padding:8px;border-radius:12px;text-align:center;font-weight:700;margin-bottom:8px;"></div>
-
         <h3>👥 Lobby Players (<span id="player-count">0</span>)</h3>
         <div id="player-list"></div>
 
@@ -1315,13 +1313,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if(built)return true;
     const game=document.getElementById("game-screen");
     if(!game)return false;
-    const title=game.querySelector("h1");
+    const hero=game.querySelector("#sv-mascot-hero");
     const theme=game.querySelector(".theme-bar");
     const score=game.querySelector(".score-board");
     const mvp=document.getElementById("mvp-bar");
     const hall=document.getElementById("legendary-hall");
     const teams=game.querySelector(".team-arena");
-    const draft=document.getElementById("draft-banner");
     const playerHeading=[...game.querySelectorAll("h3")].find(x=>x.textContent.includes("Lobby Players"));
     const players=document.getElementById("player-list");
     const reactions=game.querySelector(".react-box");
@@ -1329,7 +1326,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const arena=document.getElementById("arena-container");
     const chat=document.getElementById("chat-area");
     const composer=document.getElementById("chat-input")?.parentElement;
-    if(!title||!chat||!composer||!players)return false;
+    if(!chat||!composer||!players)return false;
     if(document.getElementById("sv-dashboard-grid")){built=true;return true;}
     const grid=document.createElement("div");grid.id="sv-dashboard-grid";
     const left=document.createElement("aside");left.id="sv-dash-left";left.className="sv-dash-panel";
@@ -1341,12 +1338,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const count=document.getElementById("player-count"), mirror=right.querySelector("#sv-dash-player-count");
     const syncCount=()=>{if(count&&mirror)mirror.textContent=count.textContent||"0"};
     if(count&&mirror){new MutationObserver(syncCount).observe(count,{childList:true,characterData:true,subtree:true});syncCount();}
-    game.insertBefore(grid,theme?theme.nextSibling:title.nextSibling);
+    const anchor=theme||hero||game.firstElementChild;
+    game.insertBefore(grid,anchor?anchor.nextSibling:game.firstChild);
     grid.append(left,center,right);
     [playerHeading,players,reactions].filter(Boolean).forEach(n=>left.appendChild(n));
     center.appendChild(chat);
     const wrap=document.createElement("div");wrap.className="sv-chat-composer";wrap.appendChild(composer);center.appendChild(wrap);
-    [score,mvp,hall,teams,draft,host,arena].filter(Boolean).forEach(n=>{const card=document.createElement("section");card.className="sv-live-card";card.appendChild(n);right.appendChild(card);});
+    [score,mvp,hall,teams,host,arena].filter(Boolean).forEach(n=>{const card=document.createElement("section");card.className="sv-live-card";card.appendChild(n);right.appendChild(card);});
     left.querySelectorAll("[data-sv-scroll]").forEach(btn=>btn.addEventListener("click",()=>document.getElementById(btn.dataset.svScroll)?.scrollIntoView({behavior:"smooth",block:"start"})));
     const mini=right.querySelector(".sv-live-card .sv-mini-label");if(mini)mini.textContent="Players currently in this lobby";
     built=true;return true;
