@@ -2225,7 +2225,10 @@ io.on('connection', (socket) => {
         if (!payload || typeof payload !== 'object') return;
         const imageUrl = typeof payload.image === 'string' ? payload.image :
             (typeof payload.imageUrl === 'string' ? payload.imageUrl : '');
-        if (!imageUrl || !/^(https?:\/\/|data:image\/(?:png|jpe?g|gif|webp);base64,)/i.test(imageUrl)) return;
+        const isRemoteImage = /^https?:\/\//i.test(imageUrl);
+        const isInlineImage = /^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(imageUrl);
+        const isUploadedChatImage = /^\/chat_uploads\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(imageUrl);
+        if (!isRemoteImage && !isInlineImage && !isUploadedChatImage) return;
 
         const { name, avatar } = resolvePlayerIdentity(socket, payload);
         const message = {
