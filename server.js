@@ -272,7 +272,7 @@ io.use((socket, next) => {
 
 
 require('./multi_servers')(app, io);
-require('./event_cycle')(app, io);
+// Event Cycle removed in the SammuVerse rebuild; core arena games remain active.
 require('./daily_contest')(app, io);
 require('./elemental_rpg')(app, io, { setCoins: (u, c) => { try { if (typeof playerWallet !== 'undefined') playerWallet.set(u.toLowerCase(), c); } catch(e){} } });
 const MAKEUP_STUDIO_WIDGET = `
