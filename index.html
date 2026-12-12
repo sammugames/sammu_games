@@ -14362,7 +14362,7 @@ setInterval(()=>{
 <script id="sv-game-chat-client">
 (function(){
   if(window.SammuGameChat)return;
-  var socketRef=null,sessionId=null,root=null,list=null,input=null,roster=null,unread=0,mutedUsers=new Set();
+  var socketRef=null,sessionId=null,root=null,list=null,input=null,roster=null,unread=0,isHost=false,mutedUsers=new Set();
   function getSocket(){try{return typeof socket!=='undefined'?socket:null;}catch(e){return null;}}
   function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
   function ensureUI(){
@@ -14384,7 +14384,7 @@ setInterval(()=>{
     minimize.addEventListener('click',function(){root.classList.add('is-minimized');launcher.hidden=false;});
     form.addEventListener('submit',function(e){e.preventDefault();var text=input.value.trim();if(!text||!sessionId)return;var s=getSocket();if(s)s.emit('gameChatSend',{text:text});input.value='';});
     leave.addEventListener('click',function(){var s=getSocket();if(s)s.emit('gameChatLeave');sessionId=null;root.classList.remove('is-active');launcher.hidden=true;});
-    list.addEventListener('click',function(e){var b=e.target.closest('[data-report]');if(!b)return;var s=getSocket();if(s)s.emit('gameChatReport',{messageId:b.dataset.report,reason:'Inappropriate chat'});b.disabled=true;b.textContent='Reported';});
+    list.addEventListener('click',function(e){var mute=e.target.closest('[data-mute]');if(mute){var sock=getSocket();if(sock)sock.emit('gameChatMute',{playerId:mute.dataset.mute});mute.disabled=true;mute.textContent='Muted';return;}var b=e.target.closest('[data-report]');if(!b)return;var sock=getSocket();if(sock)sock.emit('gameChatReport',{messageId:b.dataset.report,reason:'Inappropriate chat'});b.disabled=true;b.textContent='Reported';});
     return root;
   }
   function updateUnread(){var launcher=document.getElementById('sv-game-chat-launcher');if(launcher)launcher.textContent=unread?'💬 '+Math.min(unread,99):'💬';}
@@ -14397,7 +14397,7 @@ setInterval(()=>{
     var time=el('time','',new Date(m.timestamp||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));meta.append(time);
     var text=el('p','',m.text||'');
     body.append(meta,text);row.append(avatar,body);
-    if(m.senderId&&m.senderId!==((getSocket()||{}).id)){var report=el('button','sv-game-chat-report','⋯');report.type='button';report.dataset.report=m.id;report.title='Report this message';row.append(report);}
+    if(m.senderId&&m.senderId!==((getSocket()||{}).id)){var action=el('button','sv-game-chat-report',isHost?'Mute':'⋯');action.type='button';if(isHost){action.dataset.mute=m.senderId;action.title='Mute player in this match';}else{action.dataset.report=m.id;action.title='Report this message';}row.append(action);}
     list.appendChild(row);while(list.children.length>40)list.firstChild.remove();
     list.scrollTop=list.scrollHeight;
     if(root&&root.classList.contains('is-minimized')){unread++;updateUnread();}
@@ -14410,17 +14410,18 @@ setInterval(()=>{
   function show(title){ensureUI();root.classList.add('is-active');root.classList.remove('is-minimized');var sub=root.querySelector('.sv-game-chat-subtitle');if(sub)sub.textContent=title||'Match lobby';var launcher=document.getElementById('sv-game-chat-launcher');if(launcher)launcher.hidden=true;}
   function bind(){
     var s=getSocket();if(!s||socketRef===s)return false;socketRef=s;
-    s.on('gameChatJoined',function(data){sessionId=data.sessionId;show(data.gameTitle);list.replaceChildren();(data.history||[]).forEach(appendMessage);});
+    s.on('gameChatJoined',function(data){sessionId=data.sessionId;isHost=Boolean(data.isHost);show(data.gameTitle);list.replaceChildren();(data.history||[]).forEach(appendMessage);});
     s.on('gameChatSessionCreated',function(data){if(data&&data.sessionId)sessionId=data.sessionId;});
     s.on('gameChatMessage',appendMessage);
-    s.on('gameChatRoster',function(data){if(data&&data.sessionId===sessionId)setRoster(data.players);});
+    s.on('gameChatRoster',function(data){if(data&&data.sessionId===sessionId){isHost=data.hostId===s.id;setRoster(data.players);}});
     s.on('gameChatError',function(data){ensureUI();var note=el('div','sv-game-chat-notice',data&&data.message||'Chat unavailable');root.insertBefore(note,list);setTimeout(function(){note.remove();},3000);});
     s.on('gameChatReportStatus',function(){var note=el('div','sv-game-chat-notice','Report sent to match host');root.insertBefore(note,list);setTimeout(function(){note.remove();},2400);});
+    s.on('gameChatReportReceived',function(report){if(!root)return;var note=el('div','sv-game-chat-notice','Report: '+(report.reportedUser||'Player')+' · '+(report.reason||'Review message'));root.insertBefore(note,list);setTimeout(function(){note.remove();},5000);});
     s.on('serverAccessGranted',function(){if(sessionId){s.emit('gameChatLeave');sessionId=null;if(root)root.classList.remove('is-active');}});
     return true;
   }
   window.SammuGameChat={
-    create:function(gameId,gameTitle){if(!bind())return false;ensureUI();s=getSocket();s.emit('gameChatCreate',{gameId:gameId,gameTitle:gameTitle});return true;},
+    create:function(gameId,gameTitle){if(!bind())return false;ensureUI();var sock=getSocket();sock.emit('gameChatCreate',{gameId:gameId,gameTitle:gameTitle});return true;},
     join:function(id){if(!bind())return false;ensureUI();var s=getSocket();s.emit('gameChatJoin',{sessionId:id});return true;},
     leave:function(){var s=getSocket();if(s)s.emit('gameChatLeave');sessionId=null;if(root)root.classList.remove('is-active');},
     open:function(){if(!sessionId)return false;show(root&&root.querySelector('.sv-game-chat-subtitle')?.textContent);return true;},
