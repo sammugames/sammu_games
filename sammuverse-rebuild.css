@@ -510,3 +510,33 @@ body{
 @media(max-width:760px){.sv-game-chat{top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;width:min(310px,calc(100vw - 16px));height:min(42dvh,340px);min-height:210px}.sv-game-chat-launcher{top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;min-width:43px;height:41px;border-radius:13px}}
 @media(max-width:760px) and (orientation:landscape){.sv-game-chat{width:min(300px,42vw);height:min(70dvh,300px)}}
 @media(prefers-reduced-motion:reduce){.sv-game-chat,.sv-game-chat-launcher{scroll-behavior:auto;transition:none!important}}
+
+
+/* === CHAT-FIRST PORTRAIT SUPPORT ===
+   Portrait is a first-class browsing/chat orientation. Do not cover the app with
+   a rotate gate; reserve landscape requests for an explicitly started 3D match. */
+html.sv-chat-portrait-available,html.sv-chat-portrait-available body{
+  min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;
+}
+#sv-rotate-gate{display:none!important;visibility:hidden!important;pointer-events:none!important}
+@media(max-width:760px) and (orientation:portrait){
+  html,body{overflow-x:hidden!important;overflow-y:auto!important}
+  #game-screen{min-height:100dvh!important;height:auto!important;overflow:visible!important}
+  #sv-dashboard-grid{display:flex!important;flex-direction:column!important;gap:12px!important;min-height:0!important}
+  #sv-dash-center{display:flex!important;flex-direction:column!important;min-height:62dvh!important;order:1!important}
+  #sv-dash-center #chat-area{height:clamp(260px,44dvh,520px)!important;min-height:240px!important;max-height:none!important;flex:1 1 auto!important;overscroll-behavior:contain!important}
+  #sv-dash-center .sv-chat-composer{position:sticky!important;bottom:calc(env(safe-area-inset-bottom,0px) + 5px)!important;z-index:20!important;flex-wrap:nowrap!important}
+  #sv-dash-center .sv-chat-composer input[type=text],#sv-dash-center #chat-input{min-width:0!important;min-height:43px!important;font-size:16px!important}
+  #sv-dash-center .sv-chat-composer button{min-width:42px!important;min-height:42px!important}
+  #sv-dash-left,#sv-dash-right{width:100%!important;max-width:none!important;min-width:0!important}
+  #sv-dash-left{order:2!important}
+  #sv-dash-right{order:3!important}
+  #sv-topbar{position:sticky!important;top:0!important;z-index:100!important;flex-wrap:wrap!important}
+  #sv-topbar .sv-top-links{display:flex!important;flex-wrap:wrap!important}
+  .sv-game-chat{width:min(340px,calc(100vw - 16px))!important;height:min(54dvh,420px)!important;min-height:230px!important}
+  .sv-game-chat-form input{font-size:16px!important}
+}
+@media(max-width:760px) and (orientation:landscape){
+  #sv-dash-center #chat-area{min-height:170px!important}
+  #sv-dash-center .sv-chat-composer{z-index:20!important}
+}
