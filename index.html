@@ -982,7 +982,7 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
 @media(prefers-reduced-motion:reduce){body,#sv-topbar:after,html.sv-disco-mode #sv-topbar,html.sv-disco-mode .sv-dash-panel,html.sv-disco-mode #sv-mascot-hero{animation:none!important}}
 </style>
 
-  <link rel="stylesheet" href="/sammuverse-rebuild.css?v=8">
+  <link rel="stylesheet" href="/sammuverse-rebuild.css?v=9">
 <style id="sv-server-gateway-styles">
 /* SAMMUVERSE SERVER GATEWAY — opening experience */
 #login-screen{display:none!important}
@@ -14192,7 +14192,7 @@ setInterval(()=>{
     var hub=document.createElement('section');
     hub.id='sv-music-hub';hub.className='sv-live-card sv-music-hub';
     hub.innerHTML='<div class="sv-mhub-head"><div><span class="sv-mhub-kicker">SAMMUVERSE CREATIVE ZONE</span><strong>🎧 Music &amp; Jam Hub</strong><small>Make sounds together · live in this server</small></div><span class="sv-mhub-live"><i></i> LIVE</span></div><div class="sv-mhub-actions"><button type="button" data-mhub="songs"><span>🎵</span><b>Songs</b><small>DJ club</small></button><button type="button" data-mhub="jam"><span>🎸</span><b>Jam</b><small>Open studio</small></button><button type="button" data-mhub="piano"><span>🎹</span><b>Piano</b><small>Play keys</small></button><button type="button" data-mhub="drums"><span>🥁</span><b>Drums</b><small>Beat pads</small></button><button type="button" data-mhub="draw"><span>🎨</span><b>ProDrawPad</b><small>Create art</small></button><button type="button" data-mhub="disco"><span>🪩</span><b>Disco</b><small>Visual mode</small></button></div><div class="sv-mhub-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sv-mhub-studio-slot" id="sv-mhub-studio-slot"></div>';
-    right.appendChild(hub);
+    var chatComposer=document.getElementById('chat-input');chatComposer=chatComposer&&chatComposer.parentElement;if(chatComposer&&chatComposer.parentElement)chatComposer.insertAdjacentElement('afterend',hub);else right.appendChild(hub);
     var studio=document.getElementById('music-studio'),slot=hub.querySelector('#sv-mhub-studio-slot');
     if(studio&&slot)slot.appendChild(studio);
     function openSongs(){
@@ -14359,6 +14359,80 @@ setInterval(()=>{
 @media(max-width:600px){.sv-instrument-head{align-items:flex-start;flex-direction:column;gap:4px}.sv-instrument-head small{text-align:left}.sv-drum-pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sv-drum-pad{min-height:98px}.sv-piano-stage,.sv-drum-stage{padding:10px}.sv-piano-keys{height:132px!important}}
 @media(prefers-reduced-motion:reduce){.sv-drum-pad,.sv-drum-pad-icon{transition:none!important}}
 </style>
+<script id="sv-game-chat-client">
+(function(){
+  if(window.SammuGameChat)return;
+  var socketRef=null,sessionId=null,root=null,list=null,input=null,roster=null,unread=0,isHost=false,mutedUsers=new Set();
+  function getSocket(){try{return typeof socket!=='undefined'?socket:null;}catch(e){return null;}}
+  function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+  function ensureUI(){
+    if(root)return root;
+    root=el('section','sv-game-chat');root.id='sv-game-chat';root.setAttribute('aria-label','In-game player chat');
+    var head=el('header','sv-game-chat-head');
+    var title=el('div','sv-game-chat-title');title.append(el('b','', '💬 GAME CHAT'),el('small','sv-game-chat-subtitle','Match lobby'));
+    var count=el('span','sv-game-chat-count','0 ONLINE');count.id='sv-game-chat-count';
+    var minimize=el('button','sv-game-chat-icon','—');minimize.type='button';minimize.setAttribute('aria-label','Minimize game chat');
+    head.append(title,count,minimize);
+    roster=el('div','sv-game-chat-roster');roster.id='sv-game-chat-roster';
+    list=el('div','sv-game-chat-messages');list.id='sv-game-chat-messages';
+    var form=el('form','sv-game-chat-form');input=el('input','');input.maxLength=160;input.autocomplete='off';input.placeholder='Chat with this match…';input.setAttribute('aria-label','Game chat message');
+    var send=el('button','sv-game-chat-send','➤');send.type='submit';form.append(input,send);
+    var foot=el('footer','sv-game-chat-foot');var hint=el('span','','Only players in this match');var leave=el('button','sv-game-chat-leave','Leave match');leave.type='button';foot.append(hint,leave);
+    root.append(head,roster,list,form,foot);document.body.appendChild(root);
+    var launcher=el('button','sv-game-chat-launcher','💬');launcher.id='sv-game-chat-launcher';launcher.type='button';launcher.setAttribute('aria-label','Open game chat');document.body.appendChild(launcher);
+    launcher.addEventListener('click',function(){root.classList.remove('is-minimized');launcher.hidden=true;unread=0;updateUnread();input.focus();});
+    minimize.addEventListener('click',function(){root.classList.add('is-minimized');launcher.hidden=false;});
+    form.addEventListener('submit',function(e){e.preventDefault();var text=input.value.trim();if(!text||!sessionId)return;var s=getSocket();if(s)s.emit('gameChatSend',{text:text});input.value='';});
+    leave.addEventListener('click',function(){var s=getSocket();if(s)s.emit('gameChatLeave');sessionId=null;root.classList.remove('is-active');launcher.hidden=true;});
+    list.addEventListener('click',function(e){var mute=e.target.closest('[data-mute]');if(mute){var sock=getSocket();if(sock)sock.emit('gameChatMute',{playerId:mute.dataset.mute});mute.disabled=true;mute.textContent='Muted';return;}var b=e.target.closest('[data-report]');if(!b)return;var sock=getSocket();if(sock)sock.emit('gameChatReport',{messageId:b.dataset.report,reason:'Inappropriate chat'});b.disabled=true;b.textContent='Reported';});
+    return root;
+  }
+  function updateUnread(){var launcher=document.getElementById('sv-game-chat-launcher');if(launcher)launcher.textContent=unread?'💬 '+Math.min(unread,99):'💬';}
+  function appendMessage(m){
+    if(!list||!m||mutedUsers.has(m.senderId))return;
+    var row=el('article','sv-game-chat-message'+(m.senderId===((getSocket()||{}).id)?' is-self':''));
+    var avatar=el('span','sv-game-chat-avatar',m.avatar||'🎮');
+    var body=el('div','sv-game-chat-body');
+    var meta=el('div','sv-game-chat-meta');meta.append(el('b','',m.username||'Player'));
+    var time=el('time','',new Date(m.timestamp||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));meta.append(time);
+    var text=el('p','',m.text||'');
+    body.append(meta,text);row.append(avatar,body);
+    if(m.senderId&&m.senderId!==((getSocket()||{}).id)){var action=el('button','sv-game-chat-report',isHost?'Mute':'⋯');action.type='button';if(isHost){action.dataset.mute=m.senderId;action.title='Mute player in this match';}else{action.dataset.report=m.id;action.title='Report this message';}row.append(action);}
+    list.appendChild(row);while(list.children.length>40)list.firstChild.remove();
+    list.scrollTop=list.scrollHeight;
+    if(root&&root.classList.contains('is-minimized')){unread++;updateUnread();}
+  }
+  function setRoster(players){
+    if(!roster)return;roster.replaceChildren();
+    (players||[]).slice(0,20).forEach(function(p){var chip=el('span','sv-game-chat-player',(p.avatar||'🎮')+' '+(p.username||'Player'));chip.title=p.username||'Player';roster.appendChild(chip);});
+    var count=document.getElementById('sv-game-chat-count');if(count)count.textContent=(players||[]).length+' ONLINE';
+  }
+  function show(title){ensureUI();root.classList.add('is-active');root.classList.remove('is-minimized');var sub=root.querySelector('.sv-game-chat-subtitle');if(sub)sub.textContent=title||'Match lobby';var launcher=document.getElementById('sv-game-chat-launcher');if(launcher)launcher.hidden=true;}
+  function bind(){
+    var s=getSocket();if(!s||socketRef===s)return false;socketRef=s;
+    s.on('gameChatJoined',function(data){sessionId=data.sessionId;isHost=Boolean(data.isHost);show(data.gameTitle);list.replaceChildren();(data.history||[]).forEach(appendMessage);});
+    s.on('gameChatSessionCreated',function(data){if(data&&data.sessionId)sessionId=data.sessionId;});
+    s.on('gameChatMessage',appendMessage);
+    s.on('gameChatRoster',function(data){if(data&&data.sessionId===sessionId){isHost=data.hostId===s.id;setRoster(data.players);}});
+    s.on('gameChatError',function(data){ensureUI();var note=el('div','sv-game-chat-notice',data&&data.message||'Chat unavailable');root.insertBefore(note,list);setTimeout(function(){note.remove();},3000);});
+    s.on('gameChatReportStatus',function(){var note=el('div','sv-game-chat-notice','Report sent to match host');root.insertBefore(note,list);setTimeout(function(){note.remove();},2400);});
+    s.on('gameChatReportReceived',function(report){if(!root)return;var note=el('div','sv-game-chat-notice','Report: '+(report.reportedUser||'Player')+' · '+(report.reason||'Review message'));root.insertBefore(note,list);setTimeout(function(){note.remove();},5000);});
+    s.on('serverAccessGranted',function(){if(sessionId){s.emit('gameChatLeave');sessionId=null;if(root)root.classList.remove('is-active');}});
+    return true;
+  }
+  window.SammuGameChat={
+    create:function(gameId,gameTitle){if(!bind())return false;ensureUI();var sock=getSocket();sock.emit('gameChatCreate',{gameId:gameId,gameTitle:gameTitle});return true;},
+    join:function(id){if(!bind())return false;ensureUI();var s=getSocket();s.emit('gameChatJoin',{sessionId:id});return true;},
+    leave:function(){var s=getSocket();if(s)s.emit('gameChatLeave');sessionId=null;if(root)root.classList.remove('is-active');},
+    open:function(){if(!sessionId)return false;show(root&&root.querySelector('.sv-game-chat-subtitle')?.textContent);return true;},
+    close:function(){if(root)root.classList.add('is-minimized');var b=document.getElementById('sv-game-chat-launcher');if(b)b.hidden=false;},
+    muteLocally:function(playerId){if(playerId)mutedUsers.add(playerId);},
+    getSessionId:function(){return sessionId;}
+  };
+  function wait(){if(bind())return;setTimeout(wait,300);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wait,{once:true});else wait();
+})();
+</script>
 </body>
 
 
