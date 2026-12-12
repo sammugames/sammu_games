@@ -807,6 +807,70 @@ body{padding:10px 10px 24px!important;background:radial-gradient(ellipse at 18% 
 }
 /* Keep the legacy draft/contest prompt element for game logic, but remove its banner from the interface. */
 #draft-banner{display:none!important;}
+
+/* PRO MAX visual pass */
+#sv-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px;margin:0 0 14px;border:1px solid rgba(99,102,241,.3);border-radius:18px;background:linear-gradient(100deg,rgba(8,18,48,.96),rgba(34,18,75,.86));box-shadow:0 10px 30px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06)}
+#sv-topbar .sv-top-brand{display:flex;align-items:center;gap:10px;color:#f8fafc;font-weight:1000;letter-spacing:.06em}
+#sv-topbar .sv-top-logo{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#22d3ee,#6366f1 65%,#c084fc);font-size:23px;box-shadow:0 0 22px rgba(99,102,241,.38)}
+#sv-topbar small{display:block;color:#9fb5df;font-size:9px;letter-spacing:.16em;margin-top:2px}
+#sv-topbar .sv-top-links{display:flex;gap:7px;flex-wrap:wrap}
+#sv-topbar button{width:auto;padding:8px 13px;border:1px solid rgba(129,140,248,.25);border-radius:999px;background:rgba(255,255,255,.055);color:#e0e7ff;font-size:11px;font-weight:800}
+#sv-topbar button:hover{background:rgba(99,102,241,.24);border-color:#818cf8}
+#sv-topbar .sv-top-live{font-size:11px;color:#86efac;font-weight:800;white-space:nowrap}
+#sv-mascot-hero{min-height:145px;margin-bottom:6px;border:1px solid rgba(56,189,248,.28);background:radial-gradient(ellipse at 82% 10%,rgba(129,140,248,.3),transparent 40%),linear-gradient(110deg,rgba(8,20,53,.98),rgba(32,20,76,.94) 58%,rgba(12,42,76,.92));box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08)}
+#sv-dashboard-grid{grid-template-columns:minmax(190px,235px) minmax(0,1fr) minmax(205px,260px);gap:16px;margin-top:12px}
+.sv-dash-panel{padding:15px;border-color:rgba(112,142,255,.26);background:linear-gradient(160deg,rgba(14,24,55,.96),rgba(8,15,35,.96));box-shadow:0 14px 34px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.045)}
+#sv-dash-left .sv-nav-links button{padding:11px 12px;border-radius:13px;font-size:12px}
+#sv-dash-left .player-card{min-height:48px;padding:8px 10px;border-radius:13px;font-size:12px}
+#sv-dash-left .pfp-img{width:34px;height:34px;object-fit:cover}
+#sv-dash-center{min-height:620px;padding:15px}
+#sv-dash-center .sv-chat-topline{padding:3px 2px 12px;border-bottom:1px solid rgba(148,163,184,.14);margin-bottom:12px}
+#sv-dash-center .sv-chat-topline strong{font-size:15px;letter-spacing:.01em}
+#sv-dash-center .sv-chat-topline span{padding:5px 9px;border-radius:999px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2)}
+#game-screen #sv-dash-center #chat-area{height:clamp(430px,62vh,720px)!important;min-height:430px!important;max-height:720px!important;padding:15px!important;gap:12px!important;border-radius:17px!important;background:radial-gradient(ellipse at 80% 0%,rgba(49,46,129,.2),transparent 45%),rgba(3,9,25,.9)!important;border:1px solid rgba(99,139,255,.22)!important;box-shadow:inset 0 2px 24px rgba(0,0,0,.35)!important}
+#sv-dash-center .bubble-container{margin:5px 0!important;gap:4px}
+#sv-dash-center .msg-sender-title{font-size:11px;color:#a5b4fc;gap:7px}
+#sv-dash-center .msg-sender-title .pfp-img{width:28px;height:28px}
+#sv-dash-center .msg-bubble{max-width:min(88%,620px);padding:11px 15px;border-radius:17px;font-size:14px;line-height:1.5;box-shadow:0 7px 18px rgba(0,0,0,.18)}
+#sv-dash-center .msg-container-outgoing .msg-bubble{background:linear-gradient(135deg,#4338ca,#6d28d9);border:1px solid rgba(196,181,253,.24)}
+#sv-dash-center .msg-container-incoming .msg-bubble{background:linear-gradient(145deg,rgba(27,39,76,.96),rgba(20,27,55,.96));border:1px solid rgba(129,140,248,.2)}
+#sv-dash-center .chat-shared-img{display:block;width:min(100%,520px)!important;max-width:100%!important;max-height:420px!important;height:auto!important;object-fit:contain!important;margin-top:9px;border-radius:15px;border:1px solid rgba(129,140,248,.38);background:rgba(2,6,23,.7);box-shadow:0 12px 30px rgba(0,0,0,.28);cursor:zoom-in}
+#sv-dash-center .chat-shared-img:hover{transform:translateY(-2px) scale(1.005)}
+#sv-dash-center .sv-chat-composer{padding:10px;border-radius:18px;background:linear-gradient(145deg,rgba(9,15,37,.98),rgba(24,20,58,.96));border:1px solid rgba(129,140,248,.34);box-shadow:0 10px 28px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.06)}
+#sv-dash-center .sv-chat-composer>div{gap:9px!important}
+#sv-dash-center #chat-input{height:46px;padding:0 15px!important;border-radius:14px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(129,140,248,.22)!important;color:#fff!important;font-size:14px!important}
+#sv-dash-center #chat-input::placeholder{color:#8998bd}
+#sv-dash-center .sv-chat-composer label{height:44px;min-width:44px;display:grid;place-items:center;border-radius:14px!important;background:linear-gradient(135deg,rgba(14,165,233,.2),rgba(99,102,241,.24))!important;border:1px solid rgba(56,189,248,.32)!important}
+#sv-dash-center .sv-chat-composer button{height:44px;min-width:48px;border-radius:14px!important;font-weight:900}
+#sv-chat-quickbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+#sv-chat-quickbar button{width:auto;padding:6px 10px;border-radius:999px;background:rgba(99,102,241,.12);border:1px solid rgba(129,140,248,.2);font-size:12px}
+#sv-chat-quickbar button:active{transform:scale(.94)}
+#sv-dash-right .sv-live-card{padding:13px;border-radius:16px;background:linear-gradient(145deg,rgba(27,39,78,.55),rgba(12,18,40,.75));border:1px solid rgba(129,140,248,.2)}
+#sv-dash-right .sv-live-card h3{font-size:12px}
+#img-preview-modal{backdrop-filter:blur(12px);background:rgba(2,5,18,.94)!important}
+#img-preview-modal img{max-width:96vw!important;max-height:92vh!important;object-fit:contain;box-shadow:0 18px 60px rgba(0,0,0,.55);border:1px solid rgba(129,140,248,.3)}
+@media(max-width:980px){
+ #sv-dashboard-grid{grid-template-columns:minmax(155px,205px) minmax(0,1fr)}
+}
+@media(max-width:640px){
+ body{padding:5px!important}
+ #game-screen.page-card{width:100%;margin:4px auto;padding:9px!important;border-radius:17px}
+ #sv-topbar{padding:8px 10px;margin-bottom:9px;gap:7px}
+ #sv-topbar .sv-top-logo{width:34px;height:34px;font-size:19px}
+ #sv-topbar .sv-top-links{gap:4px}
+ #sv-topbar button{padding:7px 9px;font-size:10px}
+ #sv-topbar .sv-top-live{display:none}
+ #sv-mascot-hero{min-height:105px;padding:10px 12px}
+ #sv-dashboard-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ #sv-dash-center{grid-row:1;min-height:0;padding:10px}
+ #game-screen #sv-dash-center #chat-area{height:54vh!important;min-height:330px!important;max-height:560px!important;padding:10px!important}
+ #sv-dash-center .msg-bubble{max-width:94%;font-size:13px}
+ #sv-dash-center .chat-shared-img{width:100%!important;max-height:360px!important}
+ #sv-dash-center .sv-chat-composer{padding:7px}
+ #sv-dash-left{grid-row:2}
+ #sv-dash-right{grid-row:3}
+}
+@media(prefers-reduced-motion:reduce){#sv-topbar *,#sv-dash-center .chat-shared-img{transition:none!important}}
 </style>
 
 </head>
@@ -1314,46 +1378,57 @@ body{padding:10px 10px 24px!important;background:radial-gradient(ellipse at 18% 
 
 <script id="sammuverse-dashboard-init">
 (function(){
+  if(window._sammuVerseProMaxInit)return;
+  window._sammuVerseProMaxInit=true;
   function buildSammuDashboard(){
     const game=document.getElementById("game-screen");
-    if(!game || document.getElementById("sv-dashboard-grid")) return !!document.getElementById("sv-dashboard-grid");
+    if(!game)return false;
+    if(document.getElementById("sv-dashboard-grid"))return true;
     const chat=game.querySelector("#chat-area");
     const input=game.querySelector("#chat-input");
-    const composer=input && input.parentElement;
-    if(!chat || !composer) return false;
-
+    const composer=input&&input.parentElement;
+    if(!chat||!composer)return false;
     const hero=game.querySelector("#sv-mascot-hero");
     const score=game.querySelector(".score-board");
     const mvp=document.getElementById("mvp-bar");
     const hall=document.getElementById("legendary-hall");
     const teams=game.querySelector(".team-arena");
-    const playerHeading=[...game.querySelectorAll("h3")].find(x=>x.textContent.toLowerCase().includes("lobby players"));
+    const playerHeading=[...game.querySelectorAll("h3")].find(x=>(x.textContent||"").toLowerCase().includes("lobby players"));
     const players=game.querySelector("#player-list");
     const reactions=game.querySelector(".react-box");
     const host=document.getElementById("host-panel");
     const arena=document.getElementById("arena-container");
 
-    const grid=document.createElement("div");
-    grid.id="sv-dashboard-grid";
+    const top=document.createElement("header");
+    top.id="sv-topbar";
+    top.innerHTML='<div class="sv-top-brand"><span class="sv-top-logo">🦖</span><span>SAMMUVERSE<small>PLAY • CHAT • EXPLORE</small></span></div><nav class="sv-top-links"><button type="button" data-sv-go="sv-dash-center">💬 Chat</button><button type="button" data-sv-go="sv-dash-left">👥 Players</button><button type="button" data-sv-go="sv-dash-right">🏆 Arena</button></nav><div class="sv-top-live">● LIVE LOBBY</div>';
+    if(hero)game.insertBefore(top,hero);else game.insertBefore(top,game.firstChild);
+
+    const grid=document.createElement("div");grid.id="sv-dashboard-grid";
     const left=document.createElement("aside");left.id="sv-dash-left";left.className="sv-dash-panel";
     const center=document.createElement("main");center.id="sv-dash-center";center.className="sv-dash-panel";
     const right=document.createElement("aside");right.id="sv-dash-right";right.className="sv-dash-panel";
-    left.innerHTML='<div class="sv-nav-brand"><span class="sv-nav-mark">🦖</span><span>SAMMUVERSE<br><small style="font-size:9px;color:#94a3b8;font-weight:700">PLAYER HUB</small></span></div><div class="sv-nav-links"><button type="button" data-sv-scroll="sv-dash-center">💬 Chat</button><button type="button" data-sv-scroll="sv-dash-left">👥 Players</button><button type="button" data-sv-scroll="sv-dash-right">🏆 Arena</button></div><div class="sv-dash-heading">ONLINE LOBBY</div>';
-    center.innerHTML='<div class="sv-chat-topline"><strong>💬 LIVE COMMUNITY CHAT</strong><span>● ROOM CHAT</span></div>';
-    right.innerHTML='<div class="sv-dash-heading">⚡ LIVE ARENA</div><div class="sv-live-card"><div class="sv-mini-label">Players in lobby</div><div style="font-size:23px;font-weight:1000;color:#e0e7ff;margin-top:3px"><span id="sv-dash-player-count">0</span><span style="font-size:10px;color:#94a3b8;font-weight:700"> PLAYERS</span></div></div>';
+    left.innerHTML='<div class="sv-nav-brand"><span class="sv-nav-mark">🦖</span><span>SAMMUVERSE<br><small style="font-size:9px;color:#94a3b8;font-weight:700">PLAYER HUB</small></span></div><div class="sv-nav-links"><button type="button" data-sv-go="sv-dash-center">💬 Open Chat</button><button type="button" data-sv-go="sv-dash-left">👥 Community</button><button type="button" data-sv-go="sv-dash-right">🏆 Game Arena</button></div><div class="sv-dash-heading">ONLINE COMMUNITY</div>';
+    center.innerHTML='<div class="sv-chat-topline"><strong>💬 SAMMUVERSE COMMUNITY</strong><span>● LIVE CHAT</span></div>';
+    right.innerHTML='<div class="sv-dash-heading">⚡ LIVE ARENA</div><div class="sv-live-card"><div class="sv-mini-label">Players in this lobby</div><div style="font-size:25px;font-weight:1000;color:#e0e7ff;margin-top:4px"><span id="sv-dash-player-count">0</span><span style="font-size:10px;color:#94a3b8;font-weight:700"> PLAYERS</span></div></div>';
 
-    const anchor=hero || game.firstElementChild;
-    game.insertBefore(grid,anchor ? anchor.nextSibling : game.firstChild);
+    const anchor=hero||top;
+    game.insertBefore(grid,anchor.nextSibling);
     grid.append(left,center,right);
     [playerHeading,players,reactions].filter(Boolean).forEach(n=>left.appendChild(n));
     center.appendChild(chat);
+    const quick=document.createElement("div");
+    quick.id="sv-chat-quickbar";
+    quick.innerHTML='<span style="font-size:10px;color:#91a4ce;font-weight:900;letter-spacing:.08em;margin-right:2px">QUICK REACT</span><button type="button" data-sv-react="🔥">🔥 Fire</button><button type="button" data-sv-react="😂">😂 LOL</button><button type="button" data-sv-react="❤️">❤️ Love</button><button type="button" data-sv-react="👑">👑 Legend</button>';
+    center.appendChild(quick);
     const wrap=document.createElement("div");wrap.className="sv-chat-composer";wrap.appendChild(composer);center.appendChild(wrap);
     [score,mvp,hall,teams,host,arena].filter(Boolean).forEach(n=>{const card=document.createElement("section");card.className="sv-live-card";card.appendChild(n);right.appendChild(card);});
 
-    const count=document.getElementById("player-count"), mirror=right.querySelector("#sv-dash-player-count");
+    const count=document.getElementById("player-count"),mirror=right.querySelector("#sv-dash-player-count");
     const syncCount=()=>{if(count&&mirror)mirror.textContent=count.textContent||"0";};
     if(count&&mirror){new MutationObserver(syncCount).observe(count,{childList:true,characterData:true,subtree:true});syncCount();}
-    left.querySelectorAll("[data-sv-scroll]").forEach(btn=>btn.addEventListener("click",()=>document.getElementById(btn.dataset.svScroll)?.scrollIntoView({behavior:"smooth",block:"start"})));
+    game.querySelectorAll("[data-sv-go]").forEach(btn=>btn.addEventListener("click",()=>document.getElementById(btn.dataset.svGo)?.scrollIntoView({behavior:"smooth",block:"start"})));
+    quick.querySelectorAll("[data-sv-react]").forEach(btn=>btn.addEventListener("click",()=>{if(typeof sendReaction==="function")sendReaction(btn.dataset.svReact);}));
     return true;
   }
   let tries=0;
@@ -1718,14 +1793,14 @@ body{padding:10px 10px 24px!important;background:radial-gradient(ellipse at 18% 
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxW = 420;
+                    const maxW = 1100;
                     const scale = Math.min(1, maxW / img.width);
                     const canvas = document.createElement('canvas');
                     canvas.width = img.width * scale;
                     canvas.height = img.height * scale;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.72);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.80);
                     socket.emit('chatImage', { image: compressed, caption: '', username: myUsername, avatar: myAvatar });
                 };
                 img.src = e.target.result;
