@@ -11603,7 +11603,7 @@ document.addEventListener('click', function(e) {
 
 
 
-<script id="ecHudBoot">(function(){var t=setInterval(function(){if(typeof socket==="undefined")return;clearInterval(t);socket.on("ecDeliverHud",function(h){if(document.getElementById("ecTopHudBar"))return;var d=document.createElement("div");d.innerHTML=h;while(d.firstChild){var n=d.firstChild;if(n.tagName==="SCRIPT"){var sc=document.createElement("script");sc.textContent=n.textContent;document.body.appendChild(sc);d.removeChild(n);}else{document.body.appendChild(n);}}});},400);})();</script>
+
 
 
 <button id="tsTermFab" onclick="document.getElementById('topSecretTermModal').style.display='flex'" style="display:none;position:fixed;bottom:76px;right:14px;z-index:9999998;background:#0f172a;border:2px solid #4ade80;color:#4ade80;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 0 18px rgba(74,222,128,0.5);">💻 Termux</button>
