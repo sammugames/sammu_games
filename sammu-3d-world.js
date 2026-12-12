@@ -11,7 +11,7 @@
   }
   return true;
  }
- let overlay,renderer,scene,camera,player,raf,clock,keys={},stick={x:0,y:0},jumpQueued=false,coins=0,coinMeshes=[],worldReady=false,cleanup=[];
+ let overlay,renderer,scene,camera,player,raf,drawFrame,keys={},stick={x:0,y:0},jumpQueued=false,coins=0,coinMeshes=[],worldReady=false,cleanup=[];
  function openGame(){
   if(!overlay){overlay=document.createElement('section');overlay.id='sv3d-overlay';overlay.innerHTML='<canvas id="sv3d-canvas"></canvas><div class="sv3d-top"><div class="sv3d-pill">🦖 SAMMUVERSE · NEON OBBY <span id="sv3d-score">💎 0 / 12</span></div><button class="sv3d-close" id="sv3d-close">✕ EXIT</button></div><div class="sv3d-toast" id="sv3d-toast">Reach the portal and collect the crystals!</div><div class="sv3d-bottom"><div><div class="sv3d-stick" id="sv3d-stick" aria-label="Move avatar"></div><div class="sv3d-help">Drag the pad to move · Tap JUMP to leap · Collect all crystals and reach the portal.</div></div><button class="sv3d-jump" id="sv3d-jump">JUMP<br>⬆</button></div>';
    document.body.appendChild(overlay);$('#sv3d-close').onclick=closeGame;$('#sv3d-jump').onpointerdown=e=>{e.preventDefault();jumpQueued=true;};
@@ -22,11 +22,11 @@
    window.addEventListener('keydown',onKeyDown);window.addEventListener('keyup',onKeyUp);cleanup.push(()=>{window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);});
   }
   overlay.classList.add('open');document.documentElement.style.overflow='hidden';
-  if(!worldReady)boot3D();else if(renderer)renderer.setAnimationLoop(animate);
+  if(!worldReady)boot3D();else if(drawFrame)raf=requestAnimationFrame(drawFrame);
  }
  function onKeyDown(e){keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space')jumpQueued=true;}
  function onKeyUp(e){keys[e.code]=false;}
- function closeGame(){if(overlay)overlay.classList.remove('open');document.documentElement.style.overflow='';if(renderer)renderer.setAnimationLoop(null);}
+ function closeGame(){if(overlay)overlay.classList.remove('open');document.documentElement.style.overflow='';if(raf)cancelAnimationFrame(raf);}
  async function boot3D(){
   const toast=$('#sv3d-toast');try{
    const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js');
@@ -70,7 +70,7 @@
     const target=new THREE.Vector3(player.position.x*.55,player.position.y+2.6,player.position.z+6.5);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.15,player.position.z-3.5);
     renderer.render(scene,camera);
    }
-   renderer.setAnimationLoop(animate);worldReady=true;toast.textContent='🏃 GO! Find the 12 glowing crystals.';
+   drawFrame=animate;raf=requestAnimationFrame(animate);worldReady=true;toast.textContent='🏃 GO! Find the 12 glowing crystals.';
    addEventListener('resize',resize);
    cleanup.push(()=>removeEventListener('resize',resize));
    function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
