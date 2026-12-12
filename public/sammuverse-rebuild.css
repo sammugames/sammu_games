@@ -87,3 +87,60 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 #host-panel>div:nth-of-type(6),#host-panel>div:nth-of-type(7){display:none!important}
 #host-panel>label:has(+div button[onclick*="socket.emit('launch"]){display:none!important}
 #host-panel>button:last-child{display:none!important}
+
+/* Landscape-first phone experience */
+.sv-rotate-screen{display:none}
+@media (max-width:900px) and (orientation:portrait){
+ body{overflow:hidden!important}
+ body>#login-screen,body>#game-screen{visibility:hidden!important}
+ .sv-rotate-screen:not(.is-dismissed){display:grid;position:fixed;z-index:999999;inset:0;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#312e81,#070b20 68%);color:#fff;text-align:center}
+ .sv-rotate-card{max-width:390px;padding:28px 22px;border:1px solid #67e8f9;border-radius:26px;background:linear-gradient(145deg,#111b45,#260d49);box-shadow:0 0 45px #22d3ee44}
+ .sv-rotate-icon{font-size:56px;filter:drop-shadow(0 0 15px #22d3ee);margin-bottom:10px}
+ .sv-rotate-title{font-size:24px;font-weight:1000;line-height:1.1}
+ .sv-rotate-card p{color:#c7d2fe;font-size:14px;line-height:1.5}
+ .sv-rotate-card button{width:100%;margin:12px 0;padding:13px;border:0;border-radius:14px;background:linear-gradient(90deg,#0891b2,#6d28d9);color:white;font-weight:900}
+ .sv-rotate-card small{color:#9fb0da;font-size:10px}
+ .sv-rotate-screen.is-dismissed{display:none!important}
+}
+@media (max-width:900px) and (orientation:landscape){
+ #game-screen.page-card{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;overflow:auto!important;padding:6px 9px!important}
+ .sv-topbar{min-height:52px;padding:2px 4px 7px;gap:8px}
+ .sv-brand-mark{width:40px;height:40px;border-radius:12px;font-size:25px}
+ .sv-brand-name{font-size:22px}.sv-brand-tag{font-size:7px;margin-top:3px}
+ .sv-nav button{padding:6px 10px!important;font-size:10px!important}
+ .sv-online-pill{font-size:9px;padding:7px 10px}
+ #sv-mascot-hero{min-height:75px;margin-bottom:8px!important;padding:8px 16px!important}
+ .sv-hero-title{font-size:23px}.sv-hero-sub{font-size:9px}.sv-hero-status{margin-top:4px;padding:3px 7px;font-size:8px}
+ #sv-dino-mascot{width:82px;min-width:70px}
+ #sv-rebuild-grid{display:grid!important;grid-template-columns:minmax(175px,22fr) minmax(0,52fr) minmax(190px,26fr)!important;gap:8px!important;align-items:stretch}
+ .sv-panel{padding:8px!important;border-radius:14px!important}
+ .sv-panel h2{font-size:13px;margin-bottom:7px}
+ #sv-rebuild-left .sv-profile{padding:6px;margin-bottom:6px}
+ .sv-profile-avatar{width:34px;height:34px;font-size:20px}
+ .sv-profile-name{font-size:10px}.sv-profile-level{font-size:8px}
+ .sv-section-kicker{font-size:8px;margin:7px 0 5px}
+ .sv-quick-grid{gap:4px}.sv-quick-grid button,.sv-game-tile{padding:7px 5px!important;font-size:9px!important}
+ .sv-task-card{padding:7px;margin-bottom:6px}.sv-task-card p{font-size:9px}
+ #sv-rebuild-center{min-height:0}
+ .sv-chat-head{padding-bottom:6px;margin-bottom:5px}
+ .sv-chat-title{font-size:14px}.sv-live-tag{font-size:8px}
+ .sv-chat-tools{gap:4px;margin-bottom:5px}
+ .sv-chat-tools button{padding:5px 7px!important;font-size:8px!important}
+ #sv-rebuild-center #chat-area{height:calc(100dvh - 190px)!important;min-height:180px!important;max-height:none!important;margin-bottom:6px!important;padding:8px!important}
+ .sv-composer-wrap{padding:5px}
+ .sv-composer-wrap #chat-input{padding:8px 12px!important;font-size:12px!important}
+ .sv-composer-wrap button{padding:7px 12px!important;min-width:38px}
+ .sv-game-grid{gap:5px}.sv-game-tile{min-height:52px}
+ .sv-game-tile span{font-size:16px;margin-bottom:2px}
+ .sv-arena-cta{padding:7px;font-size:10px}
+ .sv-stat-grid{margin-top:5px;gap:4px}.sv-stat{padding:5px}.sv-stat b{font-size:12px}.sv-stat small{font-size:7px}
+ .sv-footer{padding:6px;font-size:8px}
+}
+@media (min-width:901px){
+ #game-screen.page-card{min-height:100vh}
+ #sv-rebuild-grid{grid-template-columns:minmax(240px,.86fr) minmax(450px,2.2fr) minmax(270px,1fr)}
+ #sv-rebuild-center #chat-area{height:calc(100vh - 330px)!important;min-height:420px!important;max-height:760px!important}
+}
+.sv-chat-stage{display:flex;flex-direction:column;min-width:0}
+#sv-rebuild-center #chat-area{flex:1;min-height:0}
+@media(max-width:680px) and (orientation:portrait){.sv-rotate-screen:not(.is-dismissed){display:grid!important}}
