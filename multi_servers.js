@@ -2339,11 +2339,14 @@ module.exports = function initMultiServers(app, io) {
           btn.id = 'btnLaunchMafia';
           btn.removeAttribute('onclick');
           btn.textContent = '26. 🔪 Mafia Party';
-          btn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('chatMessage', '!royale'); };
+          btn.onclick = () => { if (typeof socket !== 'undefined') socket.emit('chatMessage', '!mafia'); };
           targetBtn.parentElement.appendChild(btn);
         }
       }
-      setInterval(injectMafiaHostBtn, 2000);
+      const mafiaInjectTimer = setInterval(() => {
+        injectMafiaHostBtn();
+        if (document.getElementById('btnLaunchMafia')) clearInterval(mafiaInjectTimer);
+      }, 2000);
 
       function bindMafia() {
         if (typeof socket === 'undefined' || window._mafiaBound) return;
@@ -2379,7 +2382,10 @@ module.exports = function initMultiServers(app, io) {
           document.getElementById('reopenMafiaBtn').style.display = 'none';
         });
       }
-      setInterval(bindMafia, 1200);
+      const mafiaBindTimer = setInterval(() => {
+        bindMafia();
+        if (window._mafiaBound) clearInterval(mafiaBindTimer);
+      }, 1200);
     })();
     </script>`;
   
@@ -2392,9 +2398,10 @@ module.exports = function initMultiServers(app, io) {
         socket.on('chatMessage', (payload) => {
             const txt = (typeof payload === 'object' && payload) ? payload.text : payload;
             const srvId = socket.activeServerId;
-            if (typeof txt === 'string' && txt.trim().toLowerCase() === '!royale' && srvId) {
+            if (typeof txt === 'string' && txt.trim().toLowerCase() === '!mafia' && srvId) {
                 syncArenaPlayers(srvId);
                 const arena = getArena(srvId);
+                if (mafiaByServer.has(srvId)) return;
                 if (arena.players.length < 3) {
                     io.to(srvId).emit('message', { username: "Sammu's Bot", text: '⚠️ Need at least **3 players in this server** to start **🔪 Mafia Party**!', _serverId: srvId });
                     return;
@@ -2466,7 +2473,10 @@ module.exports = function initMultiServers(app, io) {
           targetBtn.parentElement.appendChild(btn);
         }
       }
-      setInterval(injectRoyaleHostBtn, 2000);
+      const royaleInjectTimer = setInterval(() => {
+        injectRoyaleHostBtn();
+        if (document.getElementById('btnLaunchRoyale')) clearInterval(royaleInjectTimer);
+      }, 2000);
 
       function bindRoyale() {
         if (typeof socket === 'undefined' || window._royaleBound) return;
@@ -2486,7 +2496,10 @@ module.exports = function initMultiServers(app, io) {
           document.getElementById('royaleBar').style.display = 'none';
         });
       }
-      setInterval(bindRoyale, 1200);
+      const royaleBindTimer = setInterval(() => {
+        bindRoyale();
+        if (window._royaleBound) clearInterval(royaleBindTimer);
+      }, 1200);
     })();
     </script>`;
 
@@ -3503,7 +3516,7 @@ const initSammuverseVoice = function initSammuVerseVoice(app, io, helpers) {
             return { text: `⏰ Abhi India mein ${t} IST baj rahe hain`, speak: `Abhi India mein ${t} baj rahe hain, ${sender}` };
         }
         if (low.includes('imposter')) { launchServerWordImposter(srvId); return { text: `🕵️ Starting WORD UNSCRAMBLE`, speak: `Starting WORD UNSCRAMBLE!` }; }
-        if (low.includes('mafia')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!royale'] }); return { text: `🔪 Starting Mafia Party`, speak: `Starting Mafia Party!` }; }
+        if (low.includes('mafia')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!mafia'] }); return { text: `🔪 Starting Mafia Party`, speak: `Starting Mafia Party!` }; }
         if (low.includes('dragon') || low.includes('boss')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!boss'] }); return { text: `🐉 Summoning Dragon Raid`, speak: `Summoning Shadow Dragon Raid!` }; }
         if (low.includes('heist') || low.includes('bank')) { socket.onevent({ type: 2, nsp: '/', data: ['chatMessage', '!heist'] }); return { text: `🏦 Starting Bank Heist`, speak: `Starting Mega Bank Heist!` }; }
 
