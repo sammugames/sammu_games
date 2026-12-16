@@ -35,6 +35,112 @@
   }
   window.initSammuJamInstruments = mount;
 })();
+  function synthesizeInstrument(type, freq) {
+    const bridge=window.SammuJamBridge;
+    if(!bridge || !bridge.isAudioEnabled()) return;
+    try {
+      const ctx=bridge.getAudioCtx();
+                const now = ctx.currentTime;
+                if (type === 'piano') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(now); osc.stop(now + 0.55);
+                } else if (type === 'guitar') {
+                    const osc = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(freq * 6, now);
+                    filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 0.65);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+                    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+                    osc.start(now); osc.stop(now + 0.75);
+                } else if (type === 'chord') {
+                    [1, 1.498, 2].forEach((ratio, idx) => {
+                        const osc = ctx.createOscillator();
+                        const filter = ctx.createBiquadFilter();
+                        const gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq * ratio, now + idx * 0.025);
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(1800, now);
+                        filter.frequency.exponentialRampToValueAtTime(350, now + 0.8);
+                        gain.gain.setValueAtTime(0.14, now + idx * 0.025);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+                        osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.025); osc.stop(now + 0.85);
+                    });
+                } else if (type === 'bass') {
+                    const osc = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, now);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(320, now);
+                    gain.gain.setValueAtTime(0.26, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+                    osc.start(now); osc.stop(now + 0.45);
+                } else if (type === 'kick') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.exponentialRampToValueAtTime(38, now + 0.25);
+                    gain.gain.setValueAtTime(0.42, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(now); osc.stop(now + 0.28);
+                } else if (type === 'snare' || type === 'hihat') {
+                    const bufferSize = ctx.sampleRate * (type === 'snare' ? 0.18 : 0.07);
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = type === 'snare' ? 'bandpass' : 'highpass';
+                    filter.frequency.value = type === 'snare' ? 1200 : 6000;
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0.28, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'snare' ? 0.18 : 0.07));
+                    noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+                    noise.start(now);
+                } else if (type === 'tom') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(now); osc.stop(now + 0.24);
+                }
+            } catch (e) {}
+        }
+
+  window.triggerNote=function(type,freq,label){
+    synthesizeInstrument(type,freq);
+    const identity=window.SammuJamBridge.getIdentity();
+    window.SammuJamBridge.emitNote({type,freq,label,username:identity.username,avatar:identity.avatar});
+  };
+  window.SammuJamBridge.onIncomingNote(function(data){
+    const identity=window.SammuJamBridge.getIdentity();
+    if(data.player!==identity.username) synthesizeInstrument(data.type,data.freq);
+    const tag=document.getElementById('jam-live-tag');
+    if(tag)tag.textContent='• '+data.player+': '+data.label;
+  });
+
   function loadStyles(){if(document.querySelector('link[data-sammu-jam-css]'))return;const link=document.createElement('link');link.rel='stylesheet';link.href='/css/jam.css?v=1';link.dataset.sammuJamCss='1';document.head.appendChild(link);}
   window.openSammuJamStudio=function(){
     loadStyles();let studio=document.getElementById('music-studio');
