@@ -38,6 +38,7 @@
  function redoAction(){restore(redo,history);say('Redo');}
  function button(parent,label,fn,cls=''){const b=$('button',{type:'button',text:label,class:cls},parent);b.addEventListener('click',fn);return b;}
  const toolButtons={};
+ function syncTools(){Object.entries(toolButtons).forEach(([k,b])=>b.classList.toggle('active',k===tool));}
  toolsDef.forEach(([id,label])=>toolButtons[id]=button(tools,label,()=>{tool=id;syncTools();say(label+' selected');}));
  button(tools,'↶ Undo',undo);button(tools,'↷ Redo',redoAction);
  button(tools,'Mirror',()=>{symmetry=!symmetry;say('Mirror '+(symmetry?'on':'off'));});
