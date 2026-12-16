@@ -6,8 +6,6 @@
  window.__sammuArtStudioXPlus=true;
  const W=2048,H=2048,MAX_LAYERS=12,MAX_HISTORY=12;
  const $=(tag,attrs={},parent)=>{const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==='text')n.textContent=v;else if(k==='class')n.className=v;else if(k==='style')Object.assign(n.style,v);else n.setAttribute(k,v)});if(parent)parent.append(n);return n};
- const old=document.getElementById('sv-art-workspace'); if(old)old.remove();
- const oldCanvas=document.getElementById('draw-canvas'); if(oldCanvas)oldCanvas.remove();
  const header=modal.querySelector('.sv-art-header');
  const workspace=$('section',{id:'sv-art-x-workspace'},modal);
  const top=$('div',{class:'svx-top'},workspace);
