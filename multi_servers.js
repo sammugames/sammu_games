@@ -683,7 +683,7 @@ module.exports = function initMultiServers(app, io) {
         socket.onevent = function(packet) {
           const ev = packet && packet.data && packet.data.at(0);
           const payload = packet && packet.data && packet.data.at(1);
-          const isolated = ['incomingMusicNote', 'playMemeSfx', 'message', 'syncGame', 'spinnerTick', 'announceWinner', 'openSkincareClinic'];
+          const isolated = ['incomingMusicNote', 'airDrawStroke', 'playMemeSfx', 'message', 'syncGame', 'spinnerTick', 'announceWinner', 'openSkincareClinic'];
 
           if (!window.selectedServerId && isolated.includes(ev)) return;
           if (isolated.includes(ev) && payload && typeof payload === 'object') {
