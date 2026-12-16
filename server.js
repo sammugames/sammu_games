@@ -272,10 +272,8 @@ io.use((socket, next) => {
 
 
 require('./multi_servers')(app, io);
-require('./game_chat')(io);
 require('./event_cycle')(app, io);
 require('./daily_contest')(app, io);
-require('./elemental_rpg')(app, io, { setCoins: (u, c) => { try { if (typeof playerWallet !== 'undefined') playerWallet.set(u.toLowerCase(), c); } catch(e){} } });
 const MAKEUP_STUDIO_WIDGET = `
 <style>
   #makeupModal { display:none; position:fixed; inset:0; background:rgba(10,10,20,0.9); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(10px); font-family:inherit; }
