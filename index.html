@@ -1915,48 +1915,60 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
             if (tag) tag.textContent = `• ${data.player}: ${data.label}`;
         });
         async function handleChatPhoto(event) {
-            const file = event.target.files && event.target.files[0];
+            const picker = event && event.target;
+            const file = picker && picker.files && picker.files[0];
             if (!file) return;
-            const picker = event.target;
             const label = picker.previousElementSibling;
             const oldLabel = label ? label.textContent : '';
             if (label) { label.textContent = '⏳'; label.style.pointerEvents = 'none'; }
             picker.disabled = true;
+            let bitmap = null;
             try {
-                if (!file.type.startsWith('image/')) throw new Error('Please select an image file.');
-                const source = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(reader.result);
-                    reader.onerror = () => reject(new Error('Could not read that photo.'));
-                    reader.readAsDataURL(file);
-                });
-                const image = await new Promise((resolve, reject) => {
-                    const img = new Image();
-                    img.onload = () => resolve(img);
-                    img.onerror = () => reject(new Error('That image could not be opened.'));
-                    img.src = source;
-                });
-                const maxSide = 1600;
-                const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+                if (!file.type || !file.type.startsWith('image/')) throw new Error('Please select an image file.');
+                if (typeof createImageBitmap !== 'function') throw new Error('This browser cannot process the selected photo. Please try another browser.');
+                bitmap = await createImageBitmap(file);
+                if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 40000000) {
+                    throw new Error('This photo is too large to process. Please choose a smaller photo.');
+                }
+                const maxSide = 1440;
+                const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
                 const canvas = document.createElement('canvas');
-                canvas.width = Math.max(1, Math.round(image.width * scale));
-                canvas.height = Math.max(1, Math.round(image.height * scale));
+                canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                canvas.height = Math.max(1, Math.round(bitmap.height * scale));
                 const ctx = canvas.getContext('2d', { alpha: false });
+                if (!ctx) throw new Error('Could not prepare this photo.');
                 ctx.fillStyle = '#fff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-                const compressed = canvas.toDataURL('image/jpeg', 0.84);
+                ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                bitmap.close();
+                bitmap = null;
+
+                let compressed = null;
+                for (const quality of [0.82, 0.72, 0.62, 0.52]) {
+                    compressed = await new Promise((resolve, reject) => {
+                        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Photo compression failed.')), 'image/jpeg', quality);
+                    });
+                    if (compressed.size <= 4.5 * 1024 * 1024) break;
+                }
+                if (!compressed || compressed.size > 4.5 * 1024 * 1024) {
+                    throw new Error('Photo is still too large after compression. Please choose a smaller image.');
+                }
+
                 const response = await fetch('/api/chat-image', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ image: compressed })
+                    headers: { 'Content-Type': 'image/jpeg' },
+                    body: compressed
                 });
-                const result = await response.json();
-                if (!response.ok || !result.ok || !result.url) throw new Error(result.error || 'Photo upload failed.');
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.ok || !result.url) {
+                    throw new Error(result.error || 'Photo upload failed. Please try again.');
+                }
+                if (!socket || !socket.connected) throw new Error('Chat disconnected before the photo could be sent. Please reconnect and try again.');
                 socket.emit('chatImage', { imageUrl: result.url, caption: '', username: myUsername, avatar: myAvatar });
             } catch (err) {
                 alert('📷 ' + (err && err.message ? err.message : 'Photo could not be sent.'));
             } finally {
+                if (bitmap && typeof bitmap.close === 'function') bitmap.close();
                 picker.value = '';
                 picker.disabled = false;
                 if (label) { label.textContent = oldLabel || '📷'; label.style.pointerEvents = ''; }
