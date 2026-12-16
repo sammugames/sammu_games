@@ -272,7 +272,6 @@ io.use((socket, next) => {
 
 
 require('./multi_servers')(app, io);
-require('./event_cycle')(app, io);
 require('./daily_contest')(app, io);
 const MAKEUP_STUDIO_WIDGET = `
 <style>
@@ -1051,21 +1050,21 @@ app.use((req, res, next) => {
 });
 
 
-/* Chat photos are uploaded once over HTTP; only their short URL is broadcast over Socket.IO. */
-app.post('/api/chat-image', express.json({ limit: '8mb' }), (req, res) => {
+/* Chat photos use a small binary HTTP upload so base64 JSON never blocks chat. */
+app.post('/api/chat-image', express.raw({ type: 'image/jpeg', limit: '5mb' }), async (req, res) => {
     try {
-        const data = req.body && typeof req.body.image === 'string' ? req.body.image : '';
-        const match = data.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
-        if (!match) return res.status(400).json({ ok: false, error: 'Unsupported image format.' });
-        const buffer = Buffer.from(match[2], 'base64');
-        if (!buffer.length || buffer.length > 5 * 1024 * 1024) {
-            return res.status(413).json({ ok: false, error: 'Image is too large. Please choose a smaller photo.' });
+        const buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+        if (buffer.length < 4 || buffer.length > 5 * 1024 * 1024) {
+            return res.status(413).json({ ok: false, error: 'Photo is too large. Please try a smaller image.' });
+        }
+        // Accept only JPEG output from the browser-side image compressor.
+        if (buffer[0] !== 0xff || buffer[1] !== 0xd8 || buffer[buffer.length - 2] !== 0xff || buffer[buffer.length - 1] !== 0xd9) {
+            return res.status(415).json({ ok: false, error: 'Unsupported image data. Please choose another photo.' });
         }
         const dir = path.join(__dirname, 'public', 'chat_uploads');
-        fs.mkdirSync(dir, { recursive: true });
-        const ext = match[1].toLowerCase() === 'jpg' ? 'jpg' : match[1].toLowerCase();
-        const filename = require('crypto').randomBytes(16).toString('hex') + '.' + ext;
-        fs.writeFileSync(path.join(dir, filename), buffer, { flag: 'wx' });
+        await fs.promises.mkdir(dir, { recursive: true });
+        const filename = require('crypto').randomBytes(16).toString('hex') + '.jpg';
+        await fs.promises.writeFile(path.join(dir, filename), buffer, { flag: 'wx' });
         res.set('Cache-Control', 'public, max-age=604800, immutable');
         return res.json({ ok: true, url: '/chat_uploads/' + filename });
     } catch (err) {
@@ -1073,7 +1072,6 @@ app.post('/api/chat-image', express.json({ limit: '8mb' }), (req, res) => {
         return res.status(500).json({ ok: false, error: 'Photo upload failed. Please try again.' });
     }
 });
-
 app.use(express.static(__dirname));
 app.use(express.static(path.join(__dirname, 'public')));
 io.engine.pingTimeout = 60000;
