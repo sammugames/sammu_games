@@ -3178,7 +3178,7 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
   let bakeTimer = null, heatPct = 0, currentFlavor = '', myBakeryPts = 0;
 
   // Add button inside Moon's Galaxy server
-  setInterval(() => {
+  const moonBakeryInjectTimer = setInterval(() => {
     if (window.selectedServerId !== 'srv_moon') return;
     const anchor = Array.from(document.querySelectorAll('button')).find(b => /castaway island|bluff master|hoop shootout/i.test(b.textContent || ''));
     if (anchor && anchor.parentElement && !document.getElementById('btnMoonBakery')) {
@@ -3190,6 +3190,7 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
       };
       anchor.parentElement.appendChild(btn);
     }
+    if (document.getElementById('btnMoonBakery')) clearInterval(moonBakeryInjectTimer);
   }, 2500);
 
   window.closeMoonBakery = function() {
@@ -3260,7 +3261,8 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
       });
     }
   }, 600);
-})
+})();
+</script>
 <!-- === ⚔️ SAMMUVERSE CLIENT SCRIPT — PIECE 1/5 (POWERS & PETS) === -->
 <script>
 (function() {
@@ -3472,6 +3474,7 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
   setInterval(injectHeroBanner, 1200);
 
 
+  window.openSammuVerseModal = function() {
     document.getElementById('svModal').style.display = 'flex';
     renderSvPowers(); renderDojoShop(); refreshOpponentDropdown();
     if (typeof socket !== 'undefined') { socket.emit('svGetStats'); socket.emit('svRequestLogs'); }
@@ -5678,8 +5681,7 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
               '<b style="color:' + (unlocked ? '#fde047' : '#94a3b8') + ';">' + c.title + '</b>' +
               '<span style="color:#4ade80;font-weight:bold;">' + c.reward + '</span>' +
             '</div>' +
-            (unlocked ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">' + stageBtns + '</div>' : '<div style="font-size:10px;color:#94a3b8;">?? Clear Chapter ' + (c.ch - 1) + ' first</
-div>') +
+            (unlocked ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">' + stageBtns + '</div>' : '<div style="font-size:10px;color:#94a3b8;">?? Clear Chapter ' + (c.ch - 1) + ' first</div>') +
           '</div>';
         }).join('');
       };
@@ -12629,9 +12631,9 @@ document.addEventListener('click', function(e) {
           bar.innerHTML =
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
               '<span>🎛️ Filter Sweep</span>' +
-              '<button id="proBoostBtn" onclick="window._phonkBoost=!window._phonkBoost;this.textContent=window._phonkBoost?'🔊 808 BOOST: ON':'🔉 808 BOOST: OFF'" style="background:#f59e0b;border:none;color:#111;border-radius:8px;padding:3px 8px;font-weight:900;font-size:10px;cursor:pointer;">🔊 808 BOOST: ON</button>' +
+              '<button id="proBoostBtn" onclick="window._phonkBoost=!window._phonkBoost;this.textContent=window._phonkBoost?&#39;🔊 808 BOOST: ON&#39;:&#39;🔉 808 BOOST: OFF&#39;" style="background:#f59e0b;border:none;color:#111;border-radius:8px;padding:3px 8px;font-weight:900;font-size:10px;cursor:pointer;">🔊 808 BOOST: ON</button>' +
             '</div>' +
-            '<input type="range" min="350" max="16000" value="16000" oninput="window._phonkFilterFreq=Number(this.value);if(typeof proFilter!=='undefined'&&proFilter)proFilter.frequency.value=window._phonkFilterFreq;" style="width:100%;accent-color:#e879f9;">';
+            '<input type="range" min="350" max="16000" value="16000" oninput="window._phonkFilterFreq=Number(this.value);if(typeof proFilter!==&#39;undefined&#39;&&proFilter)proFilter.frequency.value=window._phonkFilterFreq;" style="width:100%;accent-color:#e879f9;">';
           const pads = card.querySelector('.dj-pads');
           if (pads) card.insertBefore(bar, pads);
         }
