@@ -683,7 +683,7 @@ module.exports = function initMultiServers(app, io) {
         socket.onevent = function(packet) {
           const ev = packet && packet.data && packet.data.at(0);
           const payload = packet && packet.data && packet.data.at(1);
-          const isolated = ['incomingMusicNote', 'playMemeSfx', 'message', 'syncGame', 'spinnerTick', 'announceWinner', 'openSkincareClinic'];
+          const isolated = ['incomingMusicNote', 'airDrawStroke', 'playMemeSfx', 'message', 'syncGame', 'spinnerTick', 'announceWinner', 'openSkincareClinic'];
 
           if (!window.selectedServerId && isolated.includes(ev)) return;
           if (isolated.includes(ev) && payload && typeof payload === 'object') {
@@ -1230,6 +1230,24 @@ module.exports = function initMultiServers(app, io) {
         });
 
         
+        // Air Draw: only relay validated strokes to the sender's active server.
+        socket.on('airDrawStroke', (data) => {
+            const room = socket.activeServerId;
+            if (!room || !data || typeof data !== 'object') return;
+            const values = [data.x1, data.y1, data.x2, data.y2];
+            if (!values.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) return;
+            if (!socket.username) return;
+            const now = Date.now();
+            if (socket._lastAirDrawAt && now - socket._lastAirDrawAt < 25) return;
+            socket._lastAirDrawAt = now;
+            io.to(room).emit('airDrawStroke', {
+                x1: data.x1, y1: data.y1, x2: data.x2, y2: data.y2,
+                color: '#fbbf24', width: 0.009,
+                player: socket.username,
+                _serverId: room
+            });
+        });
+
         socket.on('postArenaMeme', (data) => {
             if (!socket.activeServerId || !data || !data.image) return;
             const senderName = socket.username || 'Player';

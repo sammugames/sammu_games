@@ -145,6 +145,23 @@
   window.openSammuJamStudio=function(){
     loadStyles();let studio=document.getElementById('music-studio');
     if(!studio){const template=document.createElement('template');template.innerHTML=JAM_MARKUP;studio=template.content.firstElementChild;const slot=document.getElementById('sv-mhub-studio-slot');const chat=document.getElementById('chat-area');if(slot)slot.appendChild(studio);else if(chat&&chat.parentNode)chat.parentNode.insertBefore(studio,chat);else document.body.appendChild(studio);}
-    studio.style.display='block';if(typeof window.initSammuJamInstruments==='function')window.initSammuJamInstruments();return studio;
+    studio.style.display='block';
+    if(!studio.querySelector('[data-air-touch-launcher]')){
+      const head=studio.querySelector('div[style*="justify-content:space-between"]');
+      const button=document.createElement('button');
+      button.type='button';button.dataset.airTouchLauncher='1';
+      button.textContent='✋ Air Touch';
+      button.style.cssText='width:auto;padding:5px 10px;margin-left:8px;border-radius:9px;background:linear-gradient(135deg,#0891b2,#7c3aed);font-size:.72rem;';
+      button.addEventListener('click',function(){
+        if(window.SammuAirTouch){window.SammuAirTouch.open();return;}
+        button.disabled=true;button.textContent='Loading…';
+        const script=document.createElement('script');script.src='/js/air-touch/air-touch.js?v=1';
+        script.onload=function(){button.disabled=false;button.textContent='✋ Air Touch';if(window.SammuAirTouch)window.SammuAirTouch.open();};
+        script.onerror=function(){button.disabled=false;button.textContent='Air Touch unavailable';};
+        document.body.appendChild(script);
+      });
+      if(head)head.insertBefore(button,head.children[1]||null);else studio.insertBefore(button,studio.firstChild);
+    }
+    if(typeof window.initSammuJamInstruments==='function')window.initSammuJamInstruments();return studio;
   };
 })();
