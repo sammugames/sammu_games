@@ -1,0 +1,47 @@
+name: Sammu Games 2.0 smoke checks
+
+on:
+  push:
+    branches:
+      - sammu-games-2.0
+    paths:
+      - "server.js"
+      - "multi_servers.js"
+      - "v2/**"
+      - ".github/workflows/v2-smoke.yml"
+  pull_request:
+    paths:
+      - "server.js"
+      - "multi_servers.js"
+      - "v2/**"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check multi_servers.js
+          node --check v2/live.js
+          node --check v2/ai-service.js
+      - name: Verify V2 Socket.IO wiring
+        run: |
+          grep -q '/socket.io/socket.io.js' v2/index.html
+          grep -q '/v2/live.js' v2/index.html
+          grep -q 'verifyServerAccess' v2/live.js
+          grep -q 'chatMessage' v2/live.js
+          ! grep -q 'runSecretTermCmd' server.js
+          ! grep -q 'unlockSecretTerminal' server.js
+          grep -q 'hashServerPassword' multi_servers.js
+          grep -q 'passwordHash' multi_servers.js
+          grep -q 'sammuAiChat' v2/ai-service.js
+          grep -q 'sammuAiImage' v2/ai-service.js
+          grep -q 'CLOUDFLARE_API_TOKEN' v2/ai-service.js
+          ! grep -q 'CLOUDFLARE_API_TOKEN' v2/live.js

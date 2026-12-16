@@ -2,6 +2,7 @@ const BAKED_SITE_BRAIN = require('fs').existsSync('./site_brain.txt') ? require(
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 try {
     const envPath = path.join(__dirname, '.env');
     if (fs.existsSync(envPath)) {
@@ -16,6 +17,25 @@ require('events').EventEmitter.defaultMaxListeners = 100;
 
 module.exports = function initMultiServers(app, io) {
     const DB_FILE = path.join(__dirname, 'servers_db.json');
+
+    function hashServerPassword(password) {
+        const salt = crypto.randomBytes(16);
+        const derived = crypto.scryptSync(password, salt, 64);
+        return salt.toString('hex') + ':' + derived.toString('hex');
+    }
+
+    function verifyServerPassword(password, stored) {
+        try {
+            const [saltHex, hashHex] = String(stored || '').split(':');
+            const salt = Buffer.from(saltHex, 'hex');
+            const expected = Buffer.from(hashHex, 'hex');
+            if (salt.length !== 16 || expected.length !== 64) return false;
+            const actual = crypto.scryptSync(String(password || ''), salt, 64);
+            return crypto.timingSafeEqual(actual, expected);
+        } catch (e) {
+            return false;
+        }
+    }
 
     const defaultServers = {
         srv_samaksh: { id: 'srv_samaksh', name: "💎 Diamond Nexus",   owner: "samaksh", theme: "diamond", max: 20, type: "official" },
@@ -280,7 +300,7 @@ module.exports = function initMultiServers(app, io) {
             return {
                 id: s.id, name: s.name, owner: s.owner, theme: s.theme,
                 max: s.max || 20, count: (io.sockets.adapter.rooms.get(s.id) ? io.sockets.adapter.rooms.get(s.id).size : 0), type: s.type,
-                locked: s.type === 'secret' || Boolean(s.password), expired, permanent: Boolean(s.permanent),
+                locked: s.type === 'secret' || Boolean(s.password || s.passwordHash), expired, permanent: Boolean(s.permanent),
                 daysLeft, refCount
             };
         });
@@ -1142,7 +1162,10 @@ module.exports = function initMultiServers(app, io) {
             if (!isHostBypass && (io.sockets.adapter.rooms.get(serverId)?.size || 0) >= (srv.max || 20)) {
                 return socket.emit('serverAccessDenied', 'Server is full (20/20)! Pick another server.');
             }
-            if ((srv.type === 'secret' || srv.password) && !isHostBypass && password !== srv.password) {
+            const passwordMatches = srv.passwordHash
+                ? verifyServerPassword(password, srv.passwordHash)
+                : password === srv.password;
+            if ((srv.type === 'secret' || srv.password || srv.passwordHash) && !isHostBypass && !passwordMatches) {
                 return socket.emit('serverAccessDenied', '❌ Wrong Password for Private Server!');
             }
             if (srv.type === 'custom' && !srv.permanent && !isHostBypass && Date.now() > srv.expiresAt) {
@@ -1161,12 +1184,21 @@ module.exports = function initMultiServers(app, io) {
             socket.join(serverId);
             activeCounts[serverId] = (activeCounts[serverId] || 0) + 1;
             origIoEmit('serverListUpdate', getPublicServerList());
-            socket.emit('serverAccessGranted', { ...srv, millyPromoOn });
+            const { password: _password, passwordHash: _passwordHash, ...safeServer } = srv;
+            socket.emit('serverAccessGranted', { ...safeServer, millyPromoOn });
         });
 
         socket.on('createCustomServer', (data) => {
-            const { name, owner, theme } = data || {};
+            const { name, owner, theme, password } = data || {};
             attachTracking(socket, data);
+            if (typeof name !== 'string' || !name.trim() || name.trim().length > 28 ||
+                typeof owner !== 'string' || !owner.trim() || owner.trim().length > 18) {
+                return socket.emit('serverAccessDenied', 'Enter a valid server name and owner name.');
+            }
+            const cleanPassword = typeof password === 'string' ? password.trim() : '';
+            if (cleanPassword && (cleanPassword.length < 6 || cleanPassword.length > 64)) {
+                return socket.emit('serverAccessDenied', 'Server password must be 6–64 characters.');
+            }
             const cleanId = 'custom_' + Date.now();
             const cleanOwner = owner.trim().toLowerCase();
 
@@ -1178,6 +1210,7 @@ module.exports = function initMultiServers(app, io) {
                 id: cleanId, name: '✨ ' + name.trim(), owner: cleanOwner,
                 ownerSig: { deviceId: socket.trackedDeviceId, ip: socket.trackedIP, browser: socket.trackedBrowser },
                 theme: theme || 'cyber', max: 20, type: 'custom',
+                ...(cleanPassword ? { passwordHash: hashServerPassword(cleanPassword) } : {}),
                 createdAt: Date.now(), expiresAt: Date.now() + (7 * 24 * 60 * 60 * 1000),
                 permanent: false, referrals: [], allTimeDevices: []
             };
