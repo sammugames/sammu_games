@@ -54,7 +54,7 @@
     ctx = canvas.getContext('2d');
     statusEl = overlay.querySelector('.sat-status');
     modeEl = overlay.querySelector('.sat-mode');
-    modeEl.addEventListener('change', () => { mode = modeEl.value; pinchWasOn = false; lastDrawPoint = null; });
+    modeEl.addEventListener('change', () => { mode = modeEl.value; pinchWasOn = false; lastDrawPoint = null; if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height); });
     overlay.querySelector('.sat-close').addEventListener('click', close);
     overlay.querySelector('.sat-start').addEventListener('click', () => running ? stopCamera() : startCamera());
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
