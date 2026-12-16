@@ -1,0 +1,52 @@
+/* SAMMU ART STUDIO X+ */
+#sv-art-x-workspace{width:100%;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.svx-top,.svx-tools,.svx-card,.svx-footer{background:linear-gradient(145deg,#111b35f5,#0b1023f5);border:1px solid #91a4d533;border-radius:15px;padding:9px;box-shadow:0 12px 32px #0005}
+.svx-top,.svx-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.svx-top button,.svx-tools button,.svx-actions button{min-height:36px;padding:8px 11px;border-radius:10px;border:1px solid #8b9acb55;background:#202b49;color:#f8fbff;font-weight:850;font-size:11px}
+.svx-tools button:focus-visible,.svx-top button:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.svx-tools button.active{background:linear-gradient(120deg,#0891b2,#7c3aed);border-color:#a5f3fc;box-shadow:0 0 16px #38bdf855}
+.svx-main{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px;align-items:start;min-height:0}
+.svx-stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:auto;min-width:0;max-height:68dvh;min-height:260px;padding:8px;background:radial-gradient(ellipse,#1e293b,#080d1d 75%);border:1px solid #8b5cf566;border-radius:16px;overscroll-behavior:contain}
+.svx-stage.svx-grid{background-image:linear-gradient(#94a3b822 1px,transparent 1px),linear-gradient(90deg,#94a3b822 1px,transparent 1px),radial-gradient(ellipse,#1e293b,#080d1d 75%);background-size:24px 24px,24px 24px,auto}
+#draw-modal #draw-canvas{display:block;width:min(100%,min(68dvh,780px))!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:1/1;flex:0 0 auto;border:1px solid #c7d2fe!important;border-radius:4px!important;background:transparent!important;touch-action:none;box-shadow:0 12px 42px #0009!important;transform-origin:center center}
+.svx-side{display:flex;flex-direction:column;gap:9px;min-width:0}
+.svx-card{display:flex;flex-direction:column;gap:9px;color:#dbeafe}
+.svx-card>strong,.svx-card-head strong{font-size:11px;letter-spacing:.12em;color:#c4b5fd}
+.svx-card-head{display:flex;justify-content:space-between;align-items:center}
+.svx-actions{display:flex;flex-wrap:wrap;gap:5px}
+.svx-actions button{font-size:10px;min-height:31px;padding:6px 8px}
+.svx-layer-list{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow:auto}
+.svx-layer-row{display:grid;grid-template-columns:34px minmax(0,1fr) 30px;gap:5px;align-items:center;padding:5px;border:1px solid #94a3b822;border-radius:9px;background:#ffffff08}
+.svx-layer-row.active{border-color:#67e8f9;background:#0e749033}
+.svx-layer-row button{min-height:29px;border:0;border-radius:7px;background:#263354;color:#e0f2fe;font-size:11px}
+.svx-layer-row .svx-layer-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:0 8px}
+.svx-layer-row .svx-eye{font-size:15px}
+.svx-settings{display:grid;gap:7px}
+.svx-settings label{font-size:10px;color:#bfdbfe;font-weight:800}
+.svx-settings input[type=range]{width:100%;accent-color:#67e8f9}
+.svx-settings input[type=color]{width:100%;height:35px;padding:2px;border:1px solid #8b9acb66;border-radius:8px;background:#101827}
+.svx-palette{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.svx-palette button{height:24px;border:1px solid #ffffff88;border-radius:7px}
+.svx-footer{display:flex;justify-content:space-between;color:#a5b4fc;font-size:10px;font-weight:800}
+@media(max-width:760px){
+ #draw-modal{padding:calc(env(safe-area-inset-top,0px) + 7px) 7px calc(env(safe-area-inset-bottom,0px) + 8px)!important;overflow:auto!important}
+ #draw-modal .sv-art-header{gap:6px;padding:7px!important;flex-wrap:wrap}
+ #draw-modal .sv-art-header span{display:none}
+ #sv-art-x-workspace{gap:7px}
+ .svx-main{grid-template-columns:minmax(0,1fr);gap:7px}
+ .svx-stage{min-height:220px;max-height:53dvh;padding:5px}
+ #draw-modal #draw-canvas{width:min(88vw,50dvh)!important}
+ .svx-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .svx-card{padding:8px;gap:7px}
+ .svx-top,.svx-tools{padding:7px;gap:5px}
+ .svx-top button,.svx-tools button{min-height:34px;padding:7px 9px;font-size:10px}
+ .svx-layer-list{max-height:150px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #draw-modal{flex-direction:column!important;overflow:auto!important}
+ .svx-main{grid-template-columns:minmax(0,1fr) 230px}
+ .svx-stage{max-height:calc(100dvh - 190px);min-height:180px}
+ #draw-modal #draw-canvas{width:min(55vh,calc(100vw - 290px))!important}
+ .svx-side{display:flex}
+}
+@media(prefers-reduced-motion:reduce){.svx-top button,.svx-tools button{transition:none!important}}
