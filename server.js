@@ -2303,7 +2303,7 @@ io.on('connection', (socket) => {
         if (!rawText || typeof rawText !== 'string') return;
 
         const { name: senderName, avatar: senderAvatar } = resolvePlayerIdentity(socket, payload);
-        const msg = rawText;
+        const msg = rawText.replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
         const cleanMsg = msg.trim(), lowerMsg = cleanMsg.toLowerCase();
 
         const muteUntil = mutedUsers.get(senderName.toLowerCase());
