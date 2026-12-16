@@ -111,7 +111,7 @@
     if (socketBound || typeof socket === 'undefined' || !socket || typeof socket.on !== 'function') return;
     socketBound = true;
     socket.on('airDrawStroke', function(data) {
-      if (!running || mode !== 'draw' || !data || data._serverId !== window.selectedServerId) return;
+      if (!overlay || mode !== 'draw' || !data || data._serverId !== window.selectedServerId) return;
       drawSegment(data.x1, data.y1, data.x2, data.y2, data.color || '#fbbf24', data.width || 0.009);
     });
   }
