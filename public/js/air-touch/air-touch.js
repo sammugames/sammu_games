@@ -11,7 +11,7 @@
   const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
 
   let overlay, video, canvas, ctx, statusEl, modeEl, handLandmarker;
-  let stream, raf = 0, running = false, pinchWasOn = false, lastX = null, lastY = null;
+  let stream, raf = 0, running = false, pinchWasOn = false, lastX = null, lastY = null, shareToggle;\n  let lastSharedAt = 0, socketBound = false;
   let lastSwipeAt = 0, lastFrameAt = 0, mode = 'piano', lastDrawPoint = null;
 
   function loadScriptStyle() {
@@ -39,7 +39,7 @@
         </header>
         <div class="sat-controls">
           <label>MODE <select class="sat-mode"><option value="piano">Air Piano</option><option value="guitar">Air Guitar</option><option value="drums">Air Drums</option><option value="draw">Air Draw</option></select></label>
-          <button class="sat-start" type="button">Enable camera</button>
+          <label class="sat-share"><input class="sat-share-toggle" type="checkbox"> <span>Share live with this server</span></label><button class="sat-start" type="button">Enable camera</button>
         </div>
         <div class="sat-stage">
           <video class="sat-video" playsinline muted></video>
@@ -53,7 +53,7 @@
     canvas = overlay.querySelector('canvas');
     ctx = canvas.getContext('2d');
     statusEl = overlay.querySelector('.sat-status');
-    modeEl = overlay.querySelector('.sat-mode');
+    modeEl = overlay.querySelector('.sat-mode');\n    shareToggle = overlay.querySelector('.sat-share-toggle');\n    if (shareToggle) shareToggle.addEventListener('change', function(){ setStatus(shareToggle.checked ? 'Live Share enabled for this server' : 'Solo Draw · nothing is shared'); });\n    bindRoomDrawing();
     modeEl.addEventListener('change', () => { mode = modeEl.value; pinchWasOn = false; lastDrawPoint = null; if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height); });
     overlay.querySelector('.sat-close').addEventListener('click', close);
     overlay.querySelector('.sat-start').addEventListener('click', () => running ? stopCamera() : startCamera());
@@ -107,6 +107,26 @@
     }
   }
 
+  function bindRoomDrawing() {
+    if (socketBound || typeof socket === 'undefined' || !socket || typeof socket.on !== 'function') return;
+    socketBound = true;
+    socket.on('airDrawStroke', function(data) {
+      if (!running || mode !== 'draw' || !data || data._serverId !== window.selectedServerId) return;
+      drawSegment(data.x1, data.y1, data.x2, data.y2, data.color || '#fbbf24', data.width || 0.009);
+    });
+  }
+
+  function drawSegment(x1, y1, x2, y2, color, width) {
+    if (!ctx || !canvas) return;
+    ctx.beginPath();
+    ctx.moveTo(x1 * canvas.width, y1 * canvas.height);
+    ctx.lineTo(x2 * canvas.width, y2 * canvas.height);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, width * canvas.width);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
   function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
   function playNote(x) {
@@ -151,7 +171,7 @@
         }
         lastDrawPoint = { x: px, y: py };
       } else lastDrawPoint = null;
-      setStatus(pinch ? 'Drawing · pinch and move your finger' : 'Pinch thumb + index to draw');
+      setStatus(pinch ? ((shareToggle && shareToggle.checked) ? 'Drawing · sharing live with this server' : 'Drawing · Solo mode') : 'Pinch thumb + index to draw');
     } else if (mode === 'piano') {
       if (pinch && !pinchWasOn) playNote(x);
       setStatus(pinch ? 'Playing · move left or right for notes' : 'Pinch thumb + index to play a note');
