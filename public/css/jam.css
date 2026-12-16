@@ -1,0 +1,28 @@
+/* Visual instrument deck */
+#music-studio{background:radial-gradient(ellipse at 0 0,rgba(34,211,238,.12),transparent 44%),radial-gradient(ellipse at 100% 100%,rgba(168,85,247,.14),transparent 48%),linear-gradient(145deg,#080f25,#100d2b)!important;border:1px solid rgba(103,232,249,.28)!important;border-radius:22px!important;padding:14px!important;box-shadow:0 18px 48px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.08)!important}
+.sv-piano-stage,.sv-drum-stage{position:relative;margin:10px 0 16px;padding:13px;border:1px solid rgba(125,211,252,.25);border-radius:18px;background:linear-gradient(145deg,rgba(13,26,54,.98),rgba(20,13,46,.98));box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07);overflow:hidden}
+.sv-piano-stage:before,.sv-drum-stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 0,rgba(34,211,238,.12),transparent 38%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.12),transparent 40%)}
+.sv-instrument-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;color:#eaf7ff;font-size:11px;font-weight:1000;letter-spacing:.09em}
+.sv-instrument-head small{color:#9db4d8;font-size:9px;font-weight:700;letter-spacing:0;text-align:right}
+.sv-piano-keys{height:clamp(142px,25vw,205px)!important;border:1px solid #475569;border-radius:11px!important;box-shadow:0 8px 20px #02061788;background:#030817!important;touch-action:pan-y}
+.sv-piano-white{font-size:clamp(7px,1vw,11px)!important;letter-spacing:-.04em}
+.sv-piano-black{font-size:clamp(6px,.75vw,9px)!important}
+.sv-instrument-foot{position:relative;display:flex;justify-content:space-between;gap:5px;margin-top:9px;color:#8ea6cf;font-size:8px;font-weight:900;letter-spacing:.12em}
+.sv-drum-topline{position:relative;display:flex;align-items:center;justify-content:space-between;margin:-2px 0 10px}
+.sv-drum-live{display:flex;align-items:center;gap:6px;color:#a7f3d0;font-size:8px;font-weight:1000;letter-spacing:.14em}
+.sv-drum-live i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+.sv-drum-hint{color:#8198c0;font-size:8px;font-weight:900;letter-spacing:.13em}
+.sv-drum-pads{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.sv-drum-pad{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0!important;min-height:112px;padding:12px 5px!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:17px!important;color:#fff!important;overflow:hidden;touch-action:manipulation;box-shadow:inset 0 1px rgba(255,255,255,.2),0 9px 18px rgba(0,0,0,.28)!important;transition:transform .1s,filter .1s,box-shadow .1s!important}
+.sv-drum-pad:before{content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.18);border-radius:12px;pointer-events:none}
+.sv-drum-pad-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);font-size:23px;font-weight:1000;box-shadow:inset 0 1px rgba(255,255,255,.22),0 0 18px rgba(255,255,255,.1)}
+.sv-drum-pad b{font-size:10px;font-weight:1000;letter-spacing:.1em}
+.sv-drum-pad small{font-size:7px;font-weight:900;letter-spacing:.15em;opacity:.72}
+.sv-drum-kick{background:radial-gradient(circle at 50% 0,#fb7185,#9f1239 75%)!important}
+.sv-drum-snare{background:radial-gradient(circle at 50% 0,#fbbf24,#92400e 75%)!important;color:#fff!important}
+.sv-drum-hat{background:radial-gradient(circle at 50% 0,#5eead4,#065f46 75%)!important}
+.sv-drum-tom{background:radial-gradient(circle at 50% 0,#c4b5fd,#5b21b6 75%)!important}
+.sv-drum-pad.is-hit{transform:translateY(3px) scale(.96)!important;filter:brightness(1.35)!important;box-shadow:0 0 0 3px rgba(103,232,249,.24),0 0 28px rgba(103,232,249,.3),inset 0 3px 12px rgba(0,0,0,.28)!important}
+.sv-drum-pad.is-hit .sv-drum-pad-icon{transform:scale(1.12);box-shadow:0 0 22px rgba(255,255,255,.38)}
+@media(max-width:600px){.sv-instrument-head{align-items:flex-start;flex-direction:column;gap:4px}.sv-instrument-head small{text-align:left}.sv-drum-pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sv-drum-pad{min-height:98px}.sv-piano-stage,.sv-drum-stage{padding:10px}.sv-piano-keys{height:132px!important}}
+@media(prefers-reduced-motion:reduce){.sv-drum-pad,.sv-drum-pad-icon{transition:none!important}}
