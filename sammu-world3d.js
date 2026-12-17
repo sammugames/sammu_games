@@ -15,6 +15,28 @@
   shell.id = 'sv-world3d';
   shell.innerHTML = '<div class="sv3d-top"><div><b>🌌 SAMMUVERSE</b><small>THE SKY ISLANDS · EARLY ACCESS</small></div><button id="sv3d-exit" type="button">✕ EXIT</button></div><div class="sv3d-hud"><span id="sv3d-status">Loading your world…</span><span>WASD / ARROWS · DRAG TO LOOK</span></div><div id="sv3d-canvas"></div><div class="sv3d-controls"><div class="sv3d-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div><button id="sv3d-jump">⬆ JUMP</button></div><div class="sv3d-tip">Explore the island · Find the glowing portal · More multiplayer quests coming soon</div>';
   document.body.appendChild(shell);
+  async function bootstrapSupabaseProfile(){
+    try {
+      const status=await fetch('/api/sammu/status').then(r=>r.json());
+      if(!status.configured)return;
+      let token=localStorage.getItem('sammu_supabase_access_token');
+      if(!token){
+        const auth=await fetch('/api/sammu/auth/anonymous',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json());
+        if(!auth.ok||!auth.access_token)throw new Error(auth.error||'Supabase sign-in unavailable');
+        token=auth.access_token;localStorage.setItem('sammu_supabase_access_token',token);
+      }
+      const username=(document.getElementById('username-input')?.value||'').trim();
+      const avatar=window.myAvatar||'🥷';
+      if(username.length>=3){
+        const saved=await fetch('/api/sammu/profile',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({username,avatar})}).then(r=>r.json());
+        if(!saved.ok)console.warn('[Sammu Supabase profile]',saved.error);
+      }
+    } catch(err){console.warn('[Sammu Supabase] Profile sync skipped:',err.message);}
+  }
+  const originalEnterLobby=window.enterLobby;
+  if(typeof originalEnterLobby==='function'){
+    window.enterLobby=function(...args){const run=()=>originalEnterLobby.apply(this,args);bootstrapSupabaseProfile().finally(run);};
+  }
   let renderer, scene, camera, avatar, frame=0, active=false, last=0, yaw=0, pitch=.18, keys={}, touchMove={x:0,z:0}, jumpV=0, groundY=1;
   const cleanup=()=>{active=false;if(frame)cancelAnimationFrame(frame);frame=0;if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}};
   function status(t){const el=document.getElementById('sv3d-status');if(el)el.textContent=t;}
