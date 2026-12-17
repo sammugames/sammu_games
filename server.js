@@ -16,7 +16,7 @@ global.OG_HOSTS = OG_HOSTS;
 
 // === ANTI-OVERLOAD & ANTI-SPAM SHIELD ===
 const ipConnections = new Map();
-const MAX_CONNS_PER_IP = 12; // Supports a private group of 8–10 players behind the same Wi-Fi/NAT, with a little reconnect headroom.
+const MAX_CONNS_PER_IP = 4; // Per-IP safeguard; players joining from different locations can each connect independently.
 
 io.use((socket, next) => {
     const fwd = socket.handshake.headers['x-forwarded-for'];
