@@ -1193,6 +1193,7 @@ module.exports = function initMultiServers(app, io) {
             const uname = (data && data.username) ? data.username.trim() : '';
             const cleanU = uname.toLowerCase();
             if (cleanU && socket.activeServerId) {
+                socket.username = uname;
                 playerServerMap.set(cleanU, socket.activeServerId);
                 const arena = getArena(socket.activeServerId);
                 arena.players = arena.players.filter(p => p.id !== socket.id && p.username.toLowerCase() !== cleanU);
