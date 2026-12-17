@@ -47,7 +47,7 @@
       if(!data.ok)return;area.dataset.svHistoryRoom=room;
       if(!data.messages?.length)return;
       const marker=document.createElement('div');marker.className='bubble-container msg-container-system';const mb=document.createElement('div');mb.className='msg-bubble';mb.textContent='↻ Previous messages';marker.appendChild(mb);area.prepend(marker);
-      data.messages.forEach(msg=>{const row=document.createElement('div');row.className='bubble-container msg-container-incoming';row.dataset.svHistoryId=String(msg.id);const sender=document.createElement('div');sender.className='msg-sender-title';sender.textContent=msg.username||'Player';const bubble=document.createElement('div');bubble.className='msg-bubble';bubble.textContent=msg.body||'';row.append(sender,bubble);area.insertBefore(row,marker.nextSibling);});
+      [...data.messages].reverse().forEach(msg=>{const row=document.createElement('div');row.className='bubble-container msg-container-incoming';row.dataset.svHistoryId=String(msg.id);const sender=document.createElement('div');sender.className='msg-sender-title';sender.textContent=msg.username||'Player';const bubble=document.createElement('div');bubble.className='msg-bubble';bubble.textContent=msg.body||'';row.append(sender,bubble);area.insertBefore(row,marker.nextSibling);});
     }catch(err){console.warn('[Sammu Supabase] History load skipped:',err.message);}
   }
   async function saveChat(payload){
