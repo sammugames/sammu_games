@@ -10,6 +10,7 @@ const io = require('socket.io')(http, { maxHttpBufferSize: 5e6 });
 const path = require('path');
 const fs = require('fs');
 const zlib = require('zlib');
+const { askShai } = require('./sammu_brain');
 
 const OG_HOSTS = new Set(["sammu", "samaksh", "zoro", "milly", "moon", "heer", "izzan", "ishika", "sus", "sarah", "advait", "ruwii", "zaira", "shubhi", "sid"]);
 global.OG_HOSTS = OG_HOSTS;
@@ -1072,6 +1073,30 @@ app.post('/api/chat-image', express.raw({ type: 'image/jpeg', limit: '5mb' }), a
         return res.status(500).json({ ok: false, error: 'Photo upload failed. Please try again.' });
     }
 });
+
+/* SHAI assistant API: keep model credentials server-side and rate-limit requests. */
+const shaiRequestWindows = new Map();
+app.post('/api/shai/chat', express.json({ limit: '16kb' }), async (req, res) => {
+    const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
+    const now = Date.now();
+    const windowState = shaiRequestWindows.get(ip) || { started: now, count: 0 };
+    if (now - windowState.started > 60000) { windowState.started = now; windowState.count = 0; }
+    windowState.count += 1;
+    shaiRequestWindows.set(ip, windowState);
+    if (windowState.count > 12) return res.status(429).json({ ok: false, error: 'Too many messages. Please wait a minute and try again.' });
+
+    const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 4000) : '';
+    if (!message) return res.status(400).json({ ok: false, error: 'Write a message first.' });
+    const session = typeof req.body?.session === 'string' ? req.body.session.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) : 'guest';
+    try {
+        const reply = await askShai(session || 'guest', message);
+        return res.json({ ok: true, reply });
+    } catch (error) {
+        console.error('[SHAI] Request failed:', error.message);
+        return res.status(503).json({ ok: false, error: 'SHAI is temporarily unavailable. Please try again.' });
+    }
+});
+
 app.use(express.static(__dirname));
 app.use(express.static(path.join(__dirname, 'public')));
 io.engine.pingTimeout = 60000;
