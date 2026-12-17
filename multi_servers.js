@@ -3350,7 +3350,7 @@ module.exports = function initMultiServers(app, io) {
         socket.on('unoCallShout', () => {
             const st = unoByServer.get(socket.activeServerId);
             const me = st && st.players.find(p => p.id === socket.id);
-            if (me && me.hand.length <= 2) { me.saidUno = true; broadcastUno(socket.activeServerId); }
+            if (me && me.hand.length === 1) { me.saidUno = true; broadcastUno(socket.activeServerId); }
         });
 
         socket.on('unoPlayCard', ({ idx, chosenColor }) => {
@@ -3378,6 +3378,33 @@ module.exports = function initMultiServers(app, io) {
             else if (card.v === '+2' && np) { np.hand.push(...drawUnoCards(st, 2)); step = 2; }
             else if (card.v === '+4' && np) { np.hand.push(...drawUnoCards(st, 4)); step = 2; }
             advanceUnoTurn(srvId, step);
+        });
+
+        // A dropped connection must free its UNO seat just like the Leave Table button.
+        socket.on('disconnect', () => {
+            const srvId = socket.activeServerId;
+            const st = srvId && unoByServer.get(srvId);
+            if (!st) return;
+            const index = st.players.findIndex(p => p.id === socket.id);
+            if (index < 0) return;
+            st.players.splice(index, 1);
+            if (index < st.turnIdx) st.turnIdx--;
+            if (!st.players.some(p => !p.isBot)) {
+                if (st.interval) clearInterval(st.interval);
+                unoByServer.delete(srvId);
+                io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                return;
+            }
+            if (st.players.length && st.turnIdx >= st.players.length) st.turnIdx = 0;
+            if (st.phase === 'play' && st.players.length === 1) {
+                const n = st.players.filter(p => p.isBot).length + 1;
+                st.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+            }
+            broadcastUno(srvId);
+            if (st.phase === 'play') {
+                const current = st.players[st.turnIdx];
+                if (current && current.isBot) advanceUnoTurn(srvId, 0);
+            }
         });
     });
       
