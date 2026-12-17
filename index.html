@@ -4442,8 +4442,8 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
       👑 VIP MONTE CARLO LOUNGE
       <button id="vipJazzBtn" onclick="toggleVipJazz(this)" style="margin-left:6px;background:#0f172a;border:1px solid #facc15;color:#fde047;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:900;cursor:pointer;">🔇 Jazz: OFF</button>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-      <button onclick="socket.emit('chatMessage','!uno')" style="background:linear-gradient(135deg,#ef4444,#b91c1c);border:1px solid rgba(255,255,255,0.6);color:#fff;padding:8px 2px;border-radius:11px;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,0.4);">🃏 UNO Royale</button>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+      <button onclick="window.openUnoLounge&&window.openUnoLounge('start')" style="background:linear-gradient(135deg,#f59e0b,#b45309);border:1px solid rgba(255,255,255,0.65);color:#fff;padding:8px 2px;border-radius:11px;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 12px rgba(245,158,11,0.4);">🃏 Start UNO</button><button onclick="window.openUnoLounge&&window.openUnoLounge('join')" style="background:linear-gradient(135deg,#059669,#065f46);border:1px solid rgba(255,255,255,0.65);color:#fff;padding:8px 2px;border-radius:11px;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,0.35);">Join Table</button>
       <button onclick="socket.emit('loungeStartChess')" style="background:linear-gradient(135deg,#0284c7,#1e3a8a);border:1px solid rgba(255,255,255,0.6);color:#fff;padding:8px 2px;border-radius:11px;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 12px rgba(56,189,248,0.4);">♟️ Pro Chess</button>
       <button onclick="socket.emit('loungeStartSnakes')" style="background:linear-gradient(135deg,#9333ea,#be185d);border:1px solid rgba(255,255,255,0.6);color:#fff;padding:8px 2px;border-radius:11px;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 12px rgba(192,132,252,0.4);">🐍 6P Snakes</button>
     </div>
