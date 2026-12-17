@@ -1,7 +1,7 @@
 -- SammuVerse Supabase schema
 -- Run in Supabase Dashboard > SQL Editor after creating the project.
 create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
+  id uuid primary key references auth.users(id) on delete cascade default auth.uid(),
   username text not null unique check (char_length(username) between 3 and 20),
   avatar text not null default '🥷',
   created_at timestamptz not null default now()
