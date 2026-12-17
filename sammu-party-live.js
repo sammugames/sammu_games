@@ -35,5 +35,5 @@ function render(){
 function attach(){sock=window.socket;if(!sock||!sock.on)return false;sock.on('svPartyDeckState',s=>{state=s||null;error='';render()});sock.on('svPartyDeckError',m=>{error=String(m||'Could not join live round');render()});return true}
 if(!attach()){let n=0,t=setInterval(()=>{if(attach()||++n>40)clearInterval(t)},250)}
 const root=$('#svpd-content')||document.body;new MutationObserver(render).observe(root,{childList:true,subtree:true});
-document.addEventListener('click',e=>{if(e.target.closest('#sv-party-launch'))setTimeout(render,80)});
+document.addEventListener('click',e=>{if(e.target.closest('#sv-party-launch'))setTimeout(()=>{join();render()},80)});
 })();
