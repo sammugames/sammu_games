@@ -3140,13 +3140,13 @@ module.exports = function initMultiServers(app, io) {
         if (st.phase === 'lobby') {
             return io.to(srvId).emit('unoSync', {
                 phase: 'lobby', timeLeft: st.timeLeft,
-                players: st.players.map(p => ({ id: p.id, username: p.username, count: 0 })),
+                players: st.players.map(p => ({ id: p.id, username: p.username, count: 0, isBot: !!p.isBot })),
                 _serverId: srvId
             });
         }
         const curPlayer = st.players[st.turnIdx];
         const summary = st.players.map((p, idx) => ({
-            id: p.id, username: p.username, count: p.hand.length,
+            id: p.id, username: p.username, count: p.hand.length, isBot: !!p.isBot,
             isTurn: idx === st.turnIdx, saidUno: p.saidUno
         }));
         st.players.forEach(p => {
