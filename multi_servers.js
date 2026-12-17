@@ -1514,7 +1514,7 @@ module.exports = function initMultiServers(app, io) {
                             uSt.players.splice(leftIndex, 1);
                             if (leftIndex < uSt.turnIdx) uSt.turnIdx--;
                         }
-                        if (!uSt.players.length) {
+                        if (!uSt.players.some(p => !p.isBot)) {
                             if (uSt.interval) clearInterval(uSt.interval);
                             unoByServer.delete(srvId);
                             io.to(srvId).emit('unoEnd', { _serverId: srvId });
@@ -2145,7 +2145,7 @@ module.exports = function initMultiServers(app, io) {
                             uSt.players.splice(leftIndex, 1);
                             if (leftIndex < uSt.turnIdx) uSt.turnIdx--;
                         }
-                        if (!uSt.players.length) {
+                        if (!uSt.players.some(p => !p.isBot)) {
                             if (uSt.interval) clearInterval(uSt.interval);
                             unoByServer.delete(srvId);
                             io.to(srvId).emit('unoEnd', { _serverId: srvId });
@@ -3282,7 +3282,12 @@ module.exports = function initMultiServers(app, io) {
             const srvId = socket.activeServerId;
             if (!srvId || !socket.username) return;
             let st = unoByServer.get(srvId);
-            if (st) return broadcastUno(srvId);
+            if (st) {
+                if (st.phase === 'lobby' && st.players.length < 10 && !st.players.some(p => p.id === socket.id)) {
+                    st.players.push({ id: socket.id, username: socket.username, hand: [], saidUno: false });
+                }
+                return broadcastUno(srvId);
+            }
             st = {
                 phase: 'lobby', timeLeft: 20,
                 players: [{ id: socket.id, username: socket.username, hand: [], saidUno: false }],
@@ -3308,7 +3313,7 @@ module.exports = function initMultiServers(app, io) {
             if (index < 0) return;
             st.players.splice(index, 1);
             if (index < st.turnIdx) st.turnIdx--;
-            if (!st.players.length) {
+            if (!st.players.some(p => !p.isBot)) {
                 if (st.interval) clearInterval(st.interval);
                 unoByServer.delete(srvId);
                 io.to(srvId).emit('unoEnd', { _serverId: srvId });
