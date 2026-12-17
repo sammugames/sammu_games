@@ -1506,26 +1506,22 @@ module.exports = function initMultiServers(app, io) {
                     const srvId = socket.activeServerId;
                     const uSt = (srvId && typeof unoByServer !== 'undefined') ? unoByServer.get(srvId) : null;
                     if (uSt) {
-                        const prev = uSt.players.length;
-                        uSt.players = uSt.players.filter(p => p.id !== socket.id);
-                        if (uSt.players.length !== prev) {
-                            const leftIndex = uSt.players.findIndex(p => p.id === socket.id);
+                        const leftIndex = uSt.players.findIndex(p => p.id === socket.id);
                         if (leftIndex >= 0) {
                             uSt.players.splice(leftIndex, 1);
                             if (leftIndex < uSt.turnIdx) uSt.turnIdx--;
-                        }
-                        if (!uSt.players.some(p => !p.isBot)) {
-                            if (uSt.interval) clearInterval(uSt.interval);
-                            unoByServer.delete(srvId);
-                            io.to(srvId).emit('unoEnd', { _serverId: srvId });
-                        } else {
-                            if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
-                            if (uSt.phase === 'play' && uSt.players.length === 1) {
-                                const n = uSt.players.filter(p => p.isBot).length + 1;
-                                uSt.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+                            if (!uSt.players.some(p => !p.isBot)) {
+                                if (uSt.interval) clearInterval(uSt.interval);
+                                unoByServer.delete(srvId);
+                                io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                            } else {
+                                if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
+                                if (uSt.phase === 'play' && uSt.players.length === 1) {
+                                    const n = uSt.players.filter(p => p.isBot).length + 1;
+                                    uSt.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+                                }
+                                broadcastUno(srvId);
                             }
-                            broadcastUno(srvId);
-                        }
                         }
                     }
 
@@ -2137,26 +2133,22 @@ module.exports = function initMultiServers(app, io) {
                     const srvId = socket.activeServerId;
                     const uSt = (srvId && typeof unoByServer !== 'undefined') ? unoByServer.get(srvId) : null;
                     if (uSt) {
-                        const prev = uSt.players.length;
-                        uSt.players = uSt.players.filter(p => p.id !== socket.id);
-                        if (uSt.players.length !== prev) {
-                            const leftIndex = uSt.players.findIndex(p => p.id === socket.id);
+                        const leftIndex = uSt.players.findIndex(p => p.id === socket.id);
                         if (leftIndex >= 0) {
                             uSt.players.splice(leftIndex, 1);
                             if (leftIndex < uSt.turnIdx) uSt.turnIdx--;
-                        }
-                        if (!uSt.players.some(p => !p.isBot)) {
-                            if (uSt.interval) clearInterval(uSt.interval);
-                            unoByServer.delete(srvId);
-                            io.to(srvId).emit('unoEnd', { _serverId: srvId });
-                        } else {
-                            if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
-                            if (uSt.phase === 'play' && uSt.players.length === 1) {
-                                const n = uSt.players.filter(p => p.isBot).length + 1;
-                                uSt.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+                            if (!uSt.players.some(p => !p.isBot)) {
+                                if (uSt.interval) clearInterval(uSt.interval);
+                                unoByServer.delete(srvId);
+                                io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                            } else {
+                                if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
+                                if (uSt.phase === 'play' && uSt.players.length === 1) {
+                                    const n = uSt.players.filter(p => p.isBot).length + 1;
+                                    uSt.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+                                }
+                                broadcastUno(srvId);
                             }
-                            broadcastUno(srvId);
-                        }
                         }
                     }
 
