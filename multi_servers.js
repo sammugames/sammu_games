@@ -3303,6 +3303,7 @@ module.exports = function initMultiServers(app, io) {
             if (!st) return;
             const index = st.players.findIndex(p => p.id === socket.id);
             if (index < 0) return;
+            const wasCurrentTurn = index === st.turnIdx;
             st.players.splice(index, 1);
             if (index < st.turnIdx) st.turnIdx--;
             if (!st.players.some(p => !p.isBot)) {
@@ -3317,6 +3318,10 @@ module.exports = function initMultiServers(app, io) {
                 st.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
             }
             broadcastUno(srvId);
+            if (wasCurrentTurn && st.phase === 'play') {
+                const current = st.players[st.turnIdx];
+                if (current && current.isBot) advanceUnoTurn(srvId, 0);
+            }
         });
 
         socket.on('unoJoin', () => {
@@ -3401,7 +3406,7 @@ module.exports = function initMultiServers(app, io) {
                 st.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
             }
             broadcastUno(srvId);
-            if (st.phase === 'play') {
+            if (wasCurrentTurn && st.phase === 'play') {
                 const current = st.players[st.turnIdx];
                 if (current && current.isBot) advanceUnoTurn(srvId, 0);
             }
