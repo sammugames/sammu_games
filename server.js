@@ -1078,16 +1078,17 @@ app.post('/api/chat-image', express.raw({ type: 'image/jpeg', limit: '5mb' }), a
 const shaiRequestWindows = new Map();
 app.post('/api/shai/chat', express.json({ limit: '16kb' }), async (req, res) => {
     const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
+    const session = typeof req.body?.session === 'string' ? req.body.session.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) : 'guest';
+    const rateKey = ip + ':' + (session || 'guest');
     const now = Date.now();
-    const windowState = shaiRequestWindows.get(ip) || { started: now, count: 0 };
+    const windowState = shaiRequestWindows.get(rateKey) || { started: now, count: 0 };
     if (now - windowState.started > 60000) { windowState.started = now; windowState.count = 0; }
     windowState.count += 1;
-    shaiRequestWindows.set(ip, windowState);
+    shaiRequestWindows.set(rateKey, windowState);
     if (windowState.count > 12) return res.status(429).json({ ok: false, error: 'Too many messages. Please wait a minute and try again.' });
 
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 4000) : '';
     if (!message) return res.status(400).json({ ok: false, error: 'Write a message first.' });
-    const session = typeof req.body?.session === 'string' ? req.body.session.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) : 'guest';
     try {
         const reply = await askShai(session || 'guest', message);
         return res.json({ ok: true, reply });
