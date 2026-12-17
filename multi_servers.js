@@ -1509,14 +1509,23 @@ module.exports = function initMultiServers(app, io) {
                         const prev = uSt.players.length;
                         uSt.players = uSt.players.filter(p => p.id !== socket.id);
                         if (uSt.players.length !== prev) {
-                            if (uSt.phase === 'play' && uSt.players.length < 2) {
-                                if (uSt.interval) clearInterval(uSt.interval);
-                                unoByServer.delete(srvId);
-                                io.to(srvId).emit('unoEnd', { _serverId: srvId });
-                            } else {
-                                if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
-                                broadcastUno(srvId);
+                            const leftIndex = uSt.players.findIndex(p => p.id === socket.id);
+                        if (leftIndex >= 0) {
+                            uSt.players.splice(leftIndex, 1);
+                            if (leftIndex < uSt.turnIdx) uSt.turnIdx--;
+                        }
+                        if (!uSt.players.length) {
+                            if (uSt.interval) clearInterval(uSt.interval);
+                            unoByServer.delete(srvId);
+                            io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                        } else {
+                            if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
+                            if (uSt.phase === 'play' && uSt.players.length === 1) {
+                                const n = uSt.players.filter(p => p.isBot).length + 1;
+                                uSt.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
                             }
+                            broadcastUno(srvId);
+                        }
                         }
                     }
 
@@ -2131,14 +2140,23 @@ module.exports = function initMultiServers(app, io) {
                         const prev = uSt.players.length;
                         uSt.players = uSt.players.filter(p => p.id !== socket.id);
                         if (uSt.players.length !== prev) {
-                            if (uSt.phase === 'play' && uSt.players.length < 2) {
-                                if (uSt.interval) clearInterval(uSt.interval);
-                                unoByServer.delete(srvId);
-                                io.to(srvId).emit('unoEnd', { _serverId: srvId });
-                            } else {
-                                if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
-                                broadcastUno(srvId);
+                            const leftIndex = uSt.players.findIndex(p => p.id === socket.id);
+                        if (leftIndex >= 0) {
+                            uSt.players.splice(leftIndex, 1);
+                            if (leftIndex < uSt.turnIdx) uSt.turnIdx--;
+                        }
+                        if (!uSt.players.length) {
+                            if (uSt.interval) clearInterval(uSt.interval);
+                            unoByServer.delete(srvId);
+                            io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                        } else {
+                            if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
+                            if (uSt.phase === 'play' && uSt.players.length === 1) {
+                                const n = uSt.players.filter(p => p.isBot).length + 1;
+                                uSt.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
                             }
+                            broadcastUno(srvId);
+                        }
                         }
                     }
 
@@ -3258,6 +3276,50 @@ module.exports = function initMultiServers(app, io) {
             unoByServer.delete(srvId);
             io.to(srvId).emit('unoEnd', { _serverId: srvId });
             io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🛑🃏 **UNO STOPPED** by **${socket.username || 'Player'}**! Type **!uno** to start fresh!`, _serverId: srvId });
+        });
+
+        socket.on('unoStartTable', () => {
+            const srvId = socket.activeServerId;
+            if (!srvId || !socket.username) return;
+            let st = unoByServer.get(srvId);
+            if (st) return broadcastUno(srvId);
+            st = {
+                phase: 'lobby', timeLeft: 20,
+                players: [{ id: socket.id, username: socket.username, hand: [], saidUno: false }],
+                deck: [], discard: [], activeColor: 'red', turnIdx: 0, dir: 1, interval: null
+            };
+            unoByServer.set(srvId, st);
+            st.interval = setInterval(() => {
+                const cur = unoByServer.get(srvId);
+                if (!cur) return;
+                cur.timeLeft--;
+                if (cur.timeLeft <= 0) {
+                    if (cur.phase === 'lobby') startUnoMatch(srvId);
+                    else { const afk = cur.players[cur.turnIdx]; if (afk) afk.hand.push(...drawUnoCards(cur, 1)); advanceUnoTurn(srvId, 1); }
+                } else broadcastUno(srvId);
+            }, 1000);
+            broadcastUno(srvId);
+        });
+
+        socket.on('unoLeave', () => {
+            const srvId = socket.activeServerId, st = srvId && unoByServer.get(srvId);
+            if (!st) return;
+            const index = st.players.findIndex(p => p.id === socket.id);
+            if (index < 0) return;
+            st.players.splice(index, 1);
+            if (index < st.turnIdx) st.turnIdx--;
+            if (!st.players.length) {
+                if (st.interval) clearInterval(st.interval);
+                unoByServer.delete(srvId);
+                io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                return;
+            }
+            if (st.turnIdx >= st.players.length) st.turnIdx = 0;
+            if (st.phase === 'play' && st.players.length === 1) {
+                const n = st.players.filter(p => p.isBot).length + 1;
+                st.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+            }
+            broadcastUno(srvId);
         });
 
         socket.on('unoJoin', () => {
