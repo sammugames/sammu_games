@@ -3392,6 +3392,7 @@ module.exports = function initMultiServers(app, io) {
             if (!st) return;
             const index = st.players.findIndex(p => p.id === socket.id);
             if (index < 0) return;
+            const wasCurrentTurn = index === st.turnIdx;
             st.players.splice(index, 1);
             if (index < st.turnIdx) st.turnIdx--;
             if (!st.players.some(p => !p.isBot)) {
