@@ -1079,7 +1079,7 @@ mountSammuSupabase(app);
 app.get('/', (req, res, next) => {
     fs.readFile(path.join(__dirname, 'index.html'), 'utf8', (err, html) => {
         if (err) return next(err);
-        const inject = '<script defer src="/sammu-world3d.js?v=1"></script>\\n</body>';
+        const inject = '<script defer src="/sammu-world3d.js?v=1"></script>' + String.fromCharCode(10) + '</body>';
         res.type('html').send(html.replace('</body>', inject));
     });
 });
