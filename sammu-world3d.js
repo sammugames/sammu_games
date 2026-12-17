@@ -37,6 +37,39 @@
   if(typeof originalEnterLobby==='function'){
     window.enterLobby=function(...args){const run=()=>originalEnterLobby.apply(this,args);bootstrapSupabaseProfile().finally(run);};
   }
+  function supabaseRoom(){return String(window.selectedServerId||localStorage.getItem('sammu_selected_server')||'global').slice(0,80);}
+  function supabaseToken(){return localStorage.getItem('sammu_supabase_access_token')||'';}
+  async function loadSavedChat(){
+    const token=supabaseToken(),area=document.getElementById('chat-area');if(!token||!area)return;
+    const room=supabaseRoom();if(area.dataset.svHistoryRoom===room)return;
+    try{
+      const data=await fetch('/api/sammu/messages?room='+encodeURIComponent(room),{headers:{Authorization:'Bearer '+token}}).then(r=>r.json());
+      if(!data.ok)return;area.dataset.svHistoryRoom=room;
+      if(!data.messages?.length)return;
+      const marker=document.createElement('div');marker.className='bubble-container msg-container-system';const mb=document.createElement('div');mb.className='msg-bubble';mb.textContent='↻ Previous messages';marker.appendChild(mb);area.prepend(marker);
+      data.messages.forEach(msg=>{const row=document.createElement('div');row.className='bubble-container msg-container-incoming';row.dataset.svHistoryId=String(msg.id);const sender=document.createElement('div');sender.className='msg-sender-title';sender.textContent=msg.username||'Player';const bubble=document.createElement('div');bubble.className='msg-bubble';bubble.textContent=msg.body||'';row.append(sender,bubble);area.insertBefore(row,marker.nextSibling);});
+    }catch(err){console.warn('[Sammu Supabase] History load skipped:',err.message);}
+  }
+  async function saveChat(payload){
+    const token=supabaseToken();if(!token)return;
+    const body=typeof payload==='string'?payload:payload?.text;
+    const username=(typeof payload==='object'&&payload?.username)||window._savedUname||localStorage.getItem('sammu_username')||'Player';
+    if(typeof body!=='string'||!body.trim()||/^[!/]/.test(body.trim()))return;
+    try{await fetch('/api/sammu/messages',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({room_id:supabaseRoom(),username,body:body.trim()})});}
+    catch(err){console.warn('[Sammu Supabase] Message save skipped:',err.message);}
+  }
+  const liveSocket=window.socket;
+  if(liveSocket&&!liveSocket.__svSupabaseBound){
+    liveSocket.__svSupabaseBound=true;
+    const originalEmit=liveSocket.emit.bind(liveSocket);
+    liveSocket.emit=function(event,payload,...args){
+      if(event==='chatMessage')saveChat(payload);
+      const result=originalEmit(event,payload,...args);
+      if(event==='joinRoom')setTimeout(loadSavedChat,1400);
+      return result;
+    };
+    liveSocket.on('connect',()=>setTimeout(loadSavedChat,1600));
+  }
   let renderer, scene, camera, avatar, frame=0, active=false, last=0, yaw=0, pitch=.18, keys={}, touchMove={x:0,z:0}, jumpV=0, groundY=1;
   const cleanup=()=>{active=false;if(frame)cancelAnimationFrame(frame);frame=0;if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}};
   function status(t){const el=document.getElementById('sv3d-status');if(el)el.textContent=t;}
