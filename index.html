@@ -205,8 +205,6 @@
         .chat-shared-img { display:block; width:auto; max-width:min(100%,560px); max-height:440px; height:auto; object-fit:contain; border-radius:14px; margin-top:8px; cursor:zoom-in; border:1px solid rgba(129,140,248,.35); background:rgba(2,6,23,.7); }
         #img-preview-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
         #img-preview-modal img { max-width: 95%; max-height: 85vh; border-radius: 16px; }
-        #draw-modal { display: none; position: fixed; inset: 0; background: rgba(10,10,16,0.96); z-index: 9998; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
-        #draw-canvas { background: #ffffff; border-radius: 16px; touch-action: none; border: 2px solid #8b5cf6; max-width: 100%; }
         #stk-screen { display: none; position: fixed; inset: 0; background: #0f172a; z-index: 9995; flex-direction: column; }
         #stk-canvas-wrap { flex: 1; position: relative; width: 100%; height: 100%; overflow: hidden; }
         .stk-hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 10; pointer-events: none; }
@@ -1052,7 +1050,7 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
 @media(prefers-reduced-motion:reduce){#sv-rotate-gate .sv-rotate-orbit{animation:none}}
 </style>
   <link rel="stylesheet" href="/sammu-max-ui.css?v=2">
-  <link rel="stylesheet" href="/sammu-art-studio.css?v=3">
+
 
 <style id="sammuverse-chat-lounge-refresh">
 /* Chat Lounge refresh — visual-only layer; existing chat events and controls remain untouched. */
@@ -1175,6 +1173,7 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
 }
 </style>
 
+  <link rel="stylesheet" href="/sammu-art-studio-x-plus.css?v=2">
 </head>
 <body>
     <div id="floating-container"></div>
@@ -1189,7 +1188,6 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
             <span style="color:#a5b4fc;font-size:12px;">2048 × 2048 · Pro Creative Workspace</span>
             <button type="button" style="width:auto;padding:8px 13px;background:#ef4444;" onclick="closeDrawPad()">✕ Close</button>
         </div>
-        <canvas id="draw-canvas" width="2048" height="2048" aria-label="Drawing canvas"></canvas>
     </div>
 
     <div id="login-screen" class="page-card">
@@ -2102,134 +2100,6 @@ html.sv-disco-mode #sv-disco-toggle{animation:svDiscoHue 2.5s linear infinite}
             document.getElementById('img-preview-modal').style.display = 'flex';
         }
 
-        const drawCanvas = document.getElementById('draw-canvas');
-        const drawCtx = drawCanvas.getContext('2d');
-        let isDrawing = false, brushColor = '#000000', brushSize = 5, drawTool = 'brush';
-        let undoStack = [], redoStack = [];
-
-        function saveUndoState() {
-            undoStack.push(drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
-            if (undoStack.length > 20) undoStack.shift();
-            redoStack = [];
-        }
-
-        function undoDraw() {
-            if (undoStack.length === 0) return;
-            redoStack.push(drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
-            drawCtx.putImageData(undoStack.pop(), 0, 0);
-        }
-
-        function redoDraw() {
-            if (redoStack.length === 0) return;
-            undoStack.push(drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
-            drawCtx.putImageData(redoStack.pop(), 0, 0);
-        }
-
-        function clearDrawCanvas() {
-            saveUndoState();
-            drawCtx.fillStyle = '#ffffff';
-            drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
-        }
-        drawCtx.fillStyle = '#ffffff';
-        drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
-
-        function openDrawPad() { document.getElementById('draw-modal').style.display = 'flex'; }
-        function closeDrawPad() { document.getElementById('draw-modal').style.display = 'none'; }
-        function setBrushColor(c) {
-            brushColor = c;
-            if (c === '#ffffff') setDrawTool('brush');
-        }
-        function setBrushSize(s) { brushSize = s; }
-        function setDrawTool(t) {
-            drawTool = t;
-            document.getElementById('tool-brush-btn').style.background = (t === 'brush') ? '#6366f1' : 'rgba(255,255,255,0.08)';
-            document.getElementById('tool-bucket-btn').style.background = (t === 'bucket') ? '#f59e0b' : 'rgba(255,255,255,0.08)';
-        }
-
-        function getDrawCoords(e) {
-            const rect = drawCanvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return {
-                x: (clientX - rect.left) * (drawCanvas.width / rect.width),
-                y: (clientY - rect.top) * (drawCanvas.height / rect.height)
-            };
-        }
-
-        function hexToRgb(hex) {
-            const clean = hex.replace('#', '');
-            return [
-                parseInt(clean.substring(0, 2), 16),
-                parseInt(clean.substring(2, 4), 16),
-                parseInt(clean.substring(4, 6), 16)
-            ];
-        }
-
-        function floodFillCanvas(startX, startY, fillHex) {
-            const x0 = Math.floor(startX), y0 = Math.floor(startY);
-            const w = drawCanvas.width, h = drawCanvas.height;
-            if (x0 < 0 || x0 >= w || y0 < 0 || y0 >= h) return;
-
-            const imgData = drawCtx.getImageData(0, 0, w, h);
-            const data = imgData.data;
-            const startIdx = (y0 * w + x0) * 4;
-            const sr = data[startIdx], sg = data[startIdx + 1], sb = data[startIdx + 2];
-            const [fr, fg, fb] = hexToRgb(fillHex);
-
-            if (Math.abs(sr - fr) < 10 && Math.abs(sg - fg) < 10 && Math.abs(sb - fb) < 10) return;
-
-            const stack = [[x0, y0]];
-            const visited = new Uint8Array(w * h);
-
-            while (stack.length) {
-                const [cx, cy] = stack.pop();
-                if (cx < 0 || cx >= w || cy < 0 || cy >= h) continue;
-                const pos = cy * w + cx;
-                if (visited[pos]) continue;
-                const idx = pos * 4;
-                if (Math.abs(data[idx] - sr) < 28 && Math.abs(data[idx + 1] - sg) < 28 && Math.abs(data[idx + 2] - sb) < 28) {
-                    visited[pos] = 1;
-                    data[idx] = fr; data[idx + 1] = fg; data[idx + 2] = fb; data[idx + 3] = 255;
-                    stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
-                }
-            }
-            drawCtx.putImageData(imgData, 0, 0);
-        }
-
-        drawCanvas.addEventListener('pointerdown', (e) => {
-            const pos = getDrawCoords(e);
-            saveUndoState();
-            if (drawTool === 'bucket') {
-                floodFillCanvas(pos.x, pos.y, brushColor);
-                return;
-            }
-            isDrawing = true;
-            drawCtx.beginPath();
-            drawCtx.moveTo(pos.x, pos.y);
-        });
-        drawCanvas.addEventListener('pointermove', (e) => {
-            if (!isDrawing || drawTool !== 'brush') return;
-            const pos = getDrawCoords(e);
-            drawCtx.lineWidth = brushColor === '#ffffff' ? 20 : brushSize;
-            drawCtx.lineCap = 'round';
-            drawCtx.strokeStyle = brushColor;
-            drawCtx.lineTo(pos.x, pos.y);
-            drawCtx.stroke();
-        });
-        window.addEventListener('pointerup', () => { isDrawing = false; });
-
-        function saveDrawingToPhone() {
-            const link = document.createElement('a');
-            link.download = 'sammu-drawing-' + Date.now() + '.png';
-            link.href = drawCanvas.toDataURL('image/png');
-            link.click();
-        }
-
-        function sendDrawingToChat() {
-            const imgData = drawCanvas.toDataURL('image/jpeg', 0.8);
-            socket.emit('chatImage', { image: imgData, caption: '🎨 Artwork by ' + myUsername, username: myUsername, avatar: myAvatar });
-            closeDrawPad();
-        }
         function launchConfetti() {
             const colors = ['#ef4444', '#3b82f6', '#10b981', '#facc15', '#a855f7', '#ec4899'];
             for (let i = 0; i < 42; i++) {
@@ -13131,7 +13001,6 @@ setInterval(()=>{
  html.sv-chat-portrait-available .sv-game-chat-form button{min-width:44px!important;min-height:42px!important}
 }
 </style>
-  <script defer src="/sammu-art-studio.js?v=3"></script>
 
 <style id="sammu-chat-direction-stability">
   #chat-area .msg-bubble {
@@ -13141,6 +13010,7 @@ setInterval(()=>{
     overflow-wrap: anywhere;
   }
 </style>
+  <script defer src="/sammu-art-studio-x-plus.js?v=2"></script>
 </body>
 
 
