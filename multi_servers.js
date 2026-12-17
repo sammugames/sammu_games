@@ -16,6 +16,8 @@ require('events').EventEmitter.defaultMaxListeners = 100;
 
 module.exports = function initMultiServers(app, io) {
     const DB_FILE = path.join(__dirname, 'servers_db.json');
+    const partyDeckStateByRoom = new Map();
+    const partyDeckGames = new Set(['daily','mystery','emoji','quiz','word','math','choice','caption','reaction','story']);
 
     const defaultServers = {
         srv_samaksh: { id: 'srv_samaksh', name: "💎 Diamond Nexus",   owner: "samaksh", theme: "diamond", max: 20, type: "official" },
@@ -1230,6 +1232,79 @@ module.exports = function initMultiServers(app, io) {
         });
 
         
+        // Party Deck: small server-scoped shared activity state (no global room leakage).
+        socket.on('svPartyDeckJoin', () => {
+            const room = socket.activeServerId;
+            if (!room || !socket.username) return socket.emit('svPartyDeckError', 'Join a server and set your username first.');
+            const state = partyDeckStateByRoom.get(room);
+            socket.emit('svPartyDeckState', state ? { ...state, players: [...state.players], entries: [...state.entries], votes: { ...state.votes } } : null);
+        });
+
+        socket.on('svPartyDeckStart', (data) => {
+            const room = socket.activeServerId;
+            if (!room || !socket.username || !data || !partyDeckGames.has(data.gameId)) return;
+            const clean = value => String(value || '').replace(/[<>]/g, '').trim().slice(0, 180);
+            const options = Array.isArray(data.options) ? data.options.slice(0, 4).map(clean).filter(Boolean) : [];
+            const state = {
+                gameId: data.gameId,
+                title: clean(data.title) || 'Party Deck Round',
+                prompt: clean(data.prompt),
+                options,
+                startLetter: /^[a-z]$/i.test(data.startLetter || '') ? data.startLetter.toUpperCase() : '',
+                startedBy: String(socket.username).slice(0, 24),
+                startedAt: Date.now(),
+                version: 1,
+                players: [String(socket.username).slice(0, 24)],
+                entries: [],
+                votes: {},
+                lastWord: ''
+            };
+            partyDeckStateByRoom.set(room, state);
+            io.to(room).emit('svPartyDeckState', state);
+        });
+
+        socket.on('svPartyDeckAction', (data) => {
+            const room = socket.activeServerId;
+            const state = room && partyDeckStateByRoom.get(room);
+            if (!state || !socket.username || !data || data.gameId !== state.gameId) return;
+            const now = Date.now();
+            if (socket._lastPartyDeckActionAt && now - socket._lastPartyDeckActionAt < 350) return;
+            socket._lastPartyDeckActionAt = now;
+            const username = String(socket.username).replace(/[<>]/g, '').slice(0, 24);
+            if (!state.players.includes(username)) state.players.push(username);
+            if (data.type === 'vote') {
+                const index = Number(data.index);
+                if (!Number.isInteger(index) || index < 0 || index >= state.options.length) return;
+                state.votes[username] = index;
+            } else if (data.type === 'entry') {
+                const text = String(data.text || '').replace(/[<>]/g, '').trim().slice(0, 150);
+                if (!text) return;
+                if (state.gameId === 'word') {
+                    const expected = state.lastWord ? state.lastWord.slice(-1).toLowerCase() : state.startLetter.toLowerCase();
+                    if (expected && text[0].toLowerCase() !== expected) {
+                        return socket.emit('svPartyDeckError', 'Word must start with "' + expected.toUpperCase() + '".');
+                    }
+                    state.lastWord = text;
+                }
+                state.entries.push({ username, text, at: now });
+                if (state.entries.length > 20) state.entries.shift();
+            } else if (data.type === 'ready') {
+                state.votes[username] = 'ready';
+            } else {
+                return;
+            }
+            state.version += 1;
+            io.to(room).emit('svPartyDeckState', state);
+        });
+
+        socket.on('svPartyDeckEnd', () => {
+            const room = socket.activeServerId;
+            const state = room && partyDeckStateByRoom.get(room);
+            if (!state || String(state.startedBy).toLowerCase() !== String(socket.username || '').toLowerCase()) return;
+            partyDeckStateByRoom.delete(room);
+            io.to(room).emit('svPartyDeckState', null);
+        });
+
         // Air Draw: only relay validated strokes to the sender's active server.
         socket.on('airDrawStroke', (data) => {
             const room = socket.activeServerId;
