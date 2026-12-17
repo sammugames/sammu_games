@@ -10,7 +10,6 @@ const io = require('socket.io')(http, { maxHttpBufferSize: 5e6 });
 const path = require('path');
 const fs = require('fs');
 const zlib = require('zlib');
-const mountSammuSupabase = require('./sammu-supabase-api');
 
 const OG_HOSTS = new Set(["sammu", "samaksh", "zoro", "milly", "moon", "heer", "izzan", "ishika", "sus", "sarah", "advait", "ruwii", "zaira", "shubhi", "sid"]);
 global.OG_HOSTS = OG_HOSTS;
@@ -1075,7 +1074,6 @@ app.post('/api/chat-image', express.raw({ type: 'image/jpeg', limit: '5mb' }), a
 });
 
 
-mountSammuSupabase(app);
 app.get('/', (req, res, next) => {
     fs.readFile(path.join(__dirname, 'index.html'), 'utf8', (err, html) => {
         if (err) return next(err);
