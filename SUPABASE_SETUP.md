@@ -12,4 +12,4 @@ Endpoints:
 - `GET/POST /api/sammu/profile`
 - `GET/POST /api/sammu/messages?room=global`
 
-**Important:** this is the secure persistence API foundation. The username-first lobby now attempts anonymous Supabase sign-in and profile upsert when Supabase is configured. Persistent chat history is not yet wired to the live Socket.IO message stream; existing realtime chat remains unchanged. Existing Socket.IO multiplayer remains independent.
+**Important:** this is the secure persistence API foundation. The username-first lobby attempts anonymous Supabase sign-in and profile upsert when Supabase is configured. The client also saves ordinary outgoing chat messages and restores the latest 50 room messages. Existing Socket.IO realtime chat remains unchanged. If anonymous sign-in is disabled or the project is not configured, the lobby continues without database sync. Existing Socket.IO multiplayer remains independent.
