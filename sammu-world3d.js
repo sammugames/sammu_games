@@ -38,7 +38,33 @@
         const under=new THREE.Mesh(new THREE.ConeGeometry(r*.68,h*2.8,9),rock);under.position.set(x,-h*1.55,z);under.rotation.y=.25;under.castShadow=true;scene.add(under);
         const ring=new THREE.Mesh(new THREE.TorusGeometry(r*.9,.11,8,64),gold);ring.rotation.x=Math.PI/2;ring.position.set(x,.16,z);scene.add(ring);
       }
-      island(0,0,14,2.1); island(-24,-23,7,1.4); island(25,-30,8,1.6); island(30,20,6,1.2);
+      const worldIslands=[{x:0,z:0,r:14},{x:-24,z:-23,r:7},{x:25,z:-30,r:8},{x:30,z:20,r:6}];
+      worldIslands.forEach(p=>island(p.x,p.z,p.r,p.r===14?2.1:1.4));
+      const bridges=[];
+      function skyBridge(from,to){
+        const dx=to.x-from.x,dz=to.z-from.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
+        const sx=from.x+ux*11.7,sz=from.z+uz*11.7,ex=to.x-ux*(to.r*.82),ez=to.z-uz*(to.r*.82);
+        const bx=(sx+ex)/2,bz=(sz+ez)/2,bl=Math.hypot(ex-sx,ez-sz),angle=Math.atan2(ex-sx,ez-sz);
+        const deck=new THREE.Mesh(new THREE.BoxGeometry(2.7,.22,bl),mat(0x98734c,.72));
+        deck.position.set(bx,.88,bz);deck.rotation.y=angle;deck.receiveShadow=true;deck.castShadow=true;scene.add(deck);
+        const railMat=mat(0xd9b56d,.5);
+        for(const side of [-1,1]){
+          const px=Math.cos(angle)*side*1.28,pz=-Math.sin(angle)*side*1.28;
+          const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,bl),railMat);
+          rail.position.set(bx+px,1.18,bz+pz);rail.rotation.y=angle;scene.add(rail);
+        }
+        bridges.push({ax:sx,az:sz,bx:ex,bz:ez});
+      }
+      worldIslands.slice(1).forEach(p=>skyBridge({x:0,z:0},p));
+      function nearSegment(x,z,s){
+        const dx=s.bx-s.ax,dz=s.bz-s.az,den=dx*dx+dz*dz||1;
+        const t=Math.max(0,Math.min(1,((x-s.ax)*dx+(z-s.az)*dz)/den));
+        return Math.hypot(x-(s.ax+t*dx),z-(s.az+t*dz))<=1.55;
+      }
+      function walkable(x,z){
+        if(worldIslands.some(p=>Math.hypot(x-p.x,z-p.z)<=p.r*.82))return true;
+        return bridges.some(s=>nearSegment(x,z,s));
+      }
       // Main island meadow and paths
       const pathMat=mat(0xcbb58a);const path=new THREE.Mesh(new THREE.RingGeometry(3.4,4.6,48),pathMat);path.rotation.x=-Math.PI/2;path.position.y=1.08;scene.add(path);
       for(let i=0;i<17;i++){const a=i*2.399,r=5+Math.random()*7;const x=Math.cos(a)*r,z=Math.sin(a)*r;box(x,1.2,z,.22,.12,.22,mat(0x7cba80));}
@@ -67,7 +93,7 @@
       document.querySelectorAll('[data-move]').forEach(b=>{const dir=b.dataset.move;const set=v=>{if(dir==='forward')touchMove.z=v;if(dir==='back')touchMove.z=-v;if(dir==='left')touchMove.x=-v;if(dir==='right')touchMove.x=v;};b.addEventListener('pointerdown',e=>{e.preventDefault();set(1);b.setPointerCapture(e.pointerId);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>set(0)));});
       document.getElementById('sv3d-jump').onclick=()=>{if(avatar.position.y<=1.13)jumpV=.19;};
       const clock=new THREE.Clock();active=true;status('Welcome, Explorer! Find the glowing portal ✨');
-      function animate(){if(!active)return;frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+touchMove.z;const side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+touchMove.x;const len=Math.hypot(f,side)||1;const speed=8*dt;avatar.position.x+=((Math.sin(yaw)*f+Math.cos(yaw)*side)/len)*speed;avatar.position.z+=((Math.cos(yaw)*f-Math.sin(yaw)*side)/len)*speed;avatar.position.x=Math.max(-12,Math.min(12,avatar.position.x));avatar.position.z=Math.max(-12,Math.min(12,avatar.position.z));if(f||side)avatar.rotation.y=Math.atan2(side,f)+yaw;avatar.position.y+=jumpV;jumpV-=.012;if(avatar.position.y<1.12){avatar.position.y=1.12;jumpV=0;}portal.rotation.y+=dt*.25;portal.children[0].rotation.z+=dt*.7;const target=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*8,avatar.position.y+5+pitch*4,avatar.position.z+Math.cos(yaw)*8);camera.position.lerp(target,.09);camera.lookAt(avatar.position.x,avatar.position.y+1,avatar.position.z);renderer.render(scene,camera);}
+      function animate(){if(!active)return;frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+touchMove.z;const side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+touchMove.x;const len=Math.hypot(f,side)||1;const speed=8*dt;avatar.position.x+=((Math.sin(yaw)*f+Math.cos(yaw)*side)/len)*speed;avatar.position.z+=((Math.cos(yaw)*f-Math.sin(yaw)*side)/len)*speed;const nextX=avatar.position.x+((Math.sin(yaw)*f+Math.cos(yaw)*side)/len)*speed;const nextZ=avatar.position.z+((Math.cos(yaw)*f-Math.sin(yaw)*side)/len)*speed;if(walkable(nextX,nextZ)){avatar.position.x=nextX;avatar.position.z=nextZ;}if(f||side)avatar.rotation.y=Math.atan2(side,f)+yaw;avatar.position.y+=jumpV;jumpV-=.012;if(avatar.position.y<1.12){avatar.position.y=1.12;jumpV=0;}portal.rotation.y+=dt*.25;portal.children[0].rotation.z+=dt*.7;const target=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*8,avatar.position.y+5+pitch*4,avatar.position.z+Math.cos(yaw)*8);camera.position.lerp(target,.09);camera.lookAt(avatar.position.x,avatar.position.y+1,avatar.position.z);renderer.render(scene,camera);}
       animate();
       shell.__cleanup=()=>{cleanup();window.removeEventListener('resize',resize);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);};
     } catch(err){console.error('[Sammu 3D]',err);status('3D engine could not load. Check that Three.js is installed with npm install.');}
