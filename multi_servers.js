@@ -16,6 +16,8 @@ require('events').EventEmitter.defaultMaxListeners = 100;
 
 module.exports = function initMultiServers(app, io) {
     const DB_FILE = path.join(__dirname, 'servers_db.json');
+    const partyDeckStateByRoom = new Map();
+    const partyDeckGames = new Set(['daily','mystery','emoji','quiz','word','math','choice','caption','reaction','story']);
 
     const defaultServers = {
         srv_samaksh: { id: 'srv_samaksh', name: "💎 Diamond Nexus",   owner: "samaksh", theme: "diamond", max: 20, type: "official" },
@@ -1191,6 +1193,7 @@ module.exports = function initMultiServers(app, io) {
             const uname = (data && data.username) ? data.username.trim() : '';
             const cleanU = uname.toLowerCase();
             if (cleanU && socket.activeServerId) {
+                socket.username = uname;
                 playerServerMap.set(cleanU, socket.activeServerId);
                 const arena = getArena(socket.activeServerId);
                 arena.players = arena.players.filter(p => p.id !== socket.id && p.username.toLowerCase() !== cleanU);
@@ -1230,6 +1233,79 @@ module.exports = function initMultiServers(app, io) {
         });
 
         
+        // Party Deck: small server-scoped shared activity state (no global room leakage).
+        socket.on('svPartyDeckJoin', () => {
+            const room = socket.activeServerId;
+            if (!room || !socket.username) return socket.emit('svPartyDeckError', 'Join a server and set your username first.');
+            const state = partyDeckStateByRoom.get(room);
+            socket.emit('svPartyDeckState', state ? { ...state, players: [...state.players], entries: [...state.entries], votes: { ...state.votes } } : null);
+        });
+
+        socket.on('svPartyDeckStart', (data) => {
+            const room = socket.activeServerId;
+            if (!room || !socket.username || !data || !partyDeckGames.has(data.gameId)) return;
+            const clean = value => String(value || '').replace(/[<>]/g, '').trim().slice(0, 180);
+            const options = Array.isArray(data.options) ? data.options.slice(0, 4).map(clean).filter(Boolean) : [];
+            const state = {
+                gameId: data.gameId,
+                title: clean(data.title) || 'Party Deck Round',
+                prompt: clean(data.prompt),
+                options,
+                startLetter: /^[a-z]$/i.test(data.startLetter || '') ? data.startLetter.toUpperCase() : '',
+                startedBy: String(socket.username).slice(0, 24),
+                startedAt: Date.now(),
+                version: 1,
+                players: [String(socket.username).slice(0, 24)],
+                entries: [],
+                votes: {},
+                lastWord: ''
+            };
+            partyDeckStateByRoom.set(room, state);
+            io.to(room).emit('svPartyDeckState', state);
+        });
+
+        socket.on('svPartyDeckAction', (data) => {
+            const room = socket.activeServerId;
+            const state = room && partyDeckStateByRoom.get(room);
+            if (!state || !socket.username || !data || data.gameId !== state.gameId) return;
+            const now = Date.now();
+            if (socket._lastPartyDeckActionAt && now - socket._lastPartyDeckActionAt < 350) return;
+            socket._lastPartyDeckActionAt = now;
+            const username = String(socket.username).replace(/[<>]/g, '').slice(0, 24);
+            if (!state.players.includes(username)) state.players.push(username);
+            if (data.type === 'vote') {
+                const index = Number(data.index);
+                if (!Number.isInteger(index) || index < 0 || index >= state.options.length) return;
+                state.votes[username] = index;
+            } else if (data.type === 'entry') {
+                const text = String(data.text || '').replace(/[<>]/g, '').trim().slice(0, 150);
+                if (!text) return;
+                if (state.gameId === 'word') {
+                    const expected = state.lastWord ? state.lastWord.slice(-1).toLowerCase() : state.startLetter.toLowerCase();
+                    if (expected && text[0].toLowerCase() !== expected) {
+                        return socket.emit('svPartyDeckError', 'Word must start with "' + expected.toUpperCase() + '".');
+                    }
+                    state.lastWord = text;
+                }
+                state.entries.push({ username, text, at: now });
+                if (state.entries.length > 20) state.entries.shift();
+            } else if (data.type === 'ready') {
+                state.votes[username] = 'ready';
+            } else {
+                return;
+            }
+            state.version += 1;
+            io.to(room).emit('svPartyDeckState', state);
+        });
+
+        socket.on('svPartyDeckEnd', () => {
+            const room = socket.activeServerId;
+            const state = room && partyDeckStateByRoom.get(room);
+            if (!state || String(state.startedBy).toLowerCase() !== String(socket.username || '').toLowerCase()) return;
+            partyDeckStateByRoom.delete(room);
+            io.to(room).emit('svPartyDeckState', null);
+        });
+
         // Air Draw: only relay validated strokes to the sender's active server.
         socket.on('airDrawStroke', (data) => {
             const room = socket.activeServerId;
@@ -1430,15 +1506,20 @@ module.exports = function initMultiServers(app, io) {
                     const srvId = socket.activeServerId;
                     const uSt = (srvId && typeof unoByServer !== 'undefined') ? unoByServer.get(srvId) : null;
                     if (uSt) {
-                        const prev = uSt.players.length;
-                        uSt.players = uSt.players.filter(p => p.id !== socket.id);
-                        if (uSt.players.length !== prev) {
-                            if (uSt.phase === 'play' && uSt.players.length < 2) {
+                        const leftIndex = uSt.players.findIndex(p => p.id === socket.id);
+                        if (leftIndex >= 0) {
+                            uSt.players.splice(leftIndex, 1);
+                            if (leftIndex < uSt.turnIdx) uSt.turnIdx--;
+                            if (!uSt.players.some(p => !p.isBot)) {
                                 if (uSt.interval) clearInterval(uSt.interval);
                                 unoByServer.delete(srvId);
                                 io.to(srvId).emit('unoEnd', { _serverId: srvId });
                             } else {
                                 if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
+                                if (uSt.phase === 'play' && uSt.players.length === 1) {
+                                    const n = uSt.players.filter(p => p.isBot).length + 1;
+                                    uSt.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+                                }
                                 broadcastUno(srvId);
                             }
                         }
@@ -2052,15 +2133,20 @@ module.exports = function initMultiServers(app, io) {
                     const srvId = socket.activeServerId;
                     const uSt = (srvId && typeof unoByServer !== 'undefined') ? unoByServer.get(srvId) : null;
                     if (uSt) {
-                        const prev = uSt.players.length;
-                        uSt.players = uSt.players.filter(p => p.id !== socket.id);
-                        if (uSt.players.length !== prev) {
-                            if (uSt.phase === 'play' && uSt.players.length < 2) {
+                        const leftIndex = uSt.players.findIndex(p => p.id === socket.id);
+                        if (leftIndex >= 0) {
+                            uSt.players.splice(leftIndex, 1);
+                            if (leftIndex < uSt.turnIdx) uSt.turnIdx--;
+                            if (!uSt.players.some(p => !p.isBot)) {
                                 if (uSt.interval) clearInterval(uSt.interval);
                                 unoByServer.delete(srvId);
                                 io.to(srvId).emit('unoEnd', { _serverId: srvId });
                             } else {
                                 if (uSt.turnIdx >= uSt.players.length) uSt.turnIdx = 0;
+                                if (uSt.phase === 'play' && uSt.players.length === 1) {
+                                    const n = uSt.players.filter(p => p.isBot).length + 1;
+                                    uSt.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+                                }
                                 broadcastUno(srvId);
                             }
                         }
@@ -3046,13 +3132,13 @@ module.exports = function initMultiServers(app, io) {
         if (st.phase === 'lobby') {
             return io.to(srvId).emit('unoSync', {
                 phase: 'lobby', timeLeft: st.timeLeft,
-                players: st.players.map(p => ({ id: p.id, username: p.username, count: 0 })),
+                players: st.players.map(p => ({ id: p.id, username: p.username, count: 0, isBot: !!p.isBot })),
                 _serverId: srvId
             });
         }
         const curPlayer = st.players[st.turnIdx];
         const summary = st.players.map((p, idx) => ({
-            id: p.id, username: p.username, count: p.hand.length,
+            id: p.id, username: p.username, count: p.hand.length, isBot: !!p.isBot,
             isTurn: idx === st.turnIdx, saidUno: p.saidUno
         }));
         st.players.forEach(p => {
@@ -3184,6 +3270,60 @@ module.exports = function initMultiServers(app, io) {
             io.to(srvId).emit('message', { username: "Sammu's Bot", text: `🛑🃏 **UNO STOPPED** by **${socket.username || 'Player'}**! Type **!uno** to start fresh!`, _serverId: srvId });
         });
 
+        socket.on('unoStartTable', () => {
+            const srvId = socket.activeServerId;
+            if (!srvId || !socket.username) return;
+            let st = unoByServer.get(srvId);
+            if (st) {
+                if (st.phase === 'lobby' && st.players.length < 10 && !st.players.some(p => p.id === socket.id)) {
+                    st.players.push({ id: socket.id, username: socket.username, hand: [], saidUno: false });
+                }
+                return broadcastUno(srvId);
+            }
+            st = {
+                phase: 'lobby', timeLeft: 20,
+                players: [{ id: socket.id, username: socket.username, hand: [], saidUno: false }],
+                deck: [], discard: [], activeColor: 'red', turnIdx: 0, dir: 1, interval: null
+            };
+            unoByServer.set(srvId, st);
+            st.interval = setInterval(() => {
+                const cur = unoByServer.get(srvId);
+                if (!cur) return;
+                cur.timeLeft--;
+                if (cur.timeLeft <= 0) {
+                    if (cur.phase === 'lobby') startUnoMatch(srvId);
+                    else { const afk = cur.players[cur.turnIdx]; if (afk) afk.hand.push(...drawUnoCards(cur, 1)); advanceUnoTurn(srvId, 1); }
+                } else broadcastUno(srvId);
+            }, 1000);
+            broadcastUno(srvId);
+        });
+
+        socket.on('unoLeave', () => {
+            const srvId = socket.activeServerId, st = srvId && unoByServer.get(srvId);
+            if (!st) return;
+            const index = st.players.findIndex(p => p.id === socket.id);
+            if (index < 0) return;
+            const wasCurrentTurn = index === st.turnIdx;
+            st.players.splice(index, 1);
+            if (index < st.turnIdx) st.turnIdx--;
+            if (!st.players.some(p => !p.isBot)) {
+                if (st.interval) clearInterval(st.interval);
+                unoByServer.delete(srvId);
+                io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                return;
+            }
+            if (st.turnIdx >= st.players.length) st.turnIdx = 0;
+            if (st.phase === 'play' && st.players.length === 1) {
+                const n = st.players.filter(p => p.isBot).length + 1;
+                st.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+            }
+            broadcastUno(srvId);
+            if (wasCurrentTurn && st.phase === 'play') {
+                const current = st.players[st.turnIdx];
+                if (current && current.isBot) advanceUnoTurn(srvId, 0);
+            }
+        });
+
         socket.on('unoJoin', () => {
             const st = unoByServer.get(socket.activeServerId);
             if (st && st.phase === 'lobby' && st.players.length < 10 && !st.players.some(p => p.id === socket.id)) {
@@ -3215,7 +3355,7 @@ module.exports = function initMultiServers(app, io) {
         socket.on('unoCallShout', () => {
             const st = unoByServer.get(socket.activeServerId);
             const me = st && st.players.find(p => p.id === socket.id);
-            if (me && me.hand.length <= 2) { me.saidUno = true; broadcastUno(socket.activeServerId); }
+            if (me && me.hand.length === 1) { me.saidUno = true; broadcastUno(socket.activeServerId); }
         });
 
         socket.on('unoPlayCard', ({ idx, chosenColor }) => {
@@ -3243,6 +3383,34 @@ module.exports = function initMultiServers(app, io) {
             else if (card.v === '+2' && np) { np.hand.push(...drawUnoCards(st, 2)); step = 2; }
             else if (card.v === '+4' && np) { np.hand.push(...drawUnoCards(st, 4)); step = 2; }
             advanceUnoTurn(srvId, step);
+        });
+
+        // A dropped connection must free its UNO seat just like the Leave Table button.
+        socket.on('disconnect', () => {
+            const srvId = socket.activeServerId;
+            const st = srvId && unoByServer.get(srvId);
+            if (!st) return;
+            const index = st.players.findIndex(p => p.id === socket.id);
+            if (index < 0) return;
+            const wasCurrentTurn = index === st.turnIdx;
+            st.players.splice(index, 1);
+            if (index < st.turnIdx) st.turnIdx--;
+            if (!st.players.some(p => !p.isBot)) {
+                if (st.interval) clearInterval(st.interval);
+                unoByServer.delete(srvId);
+                io.to(srvId).emit('unoEnd', { _serverId: srvId });
+                return;
+            }
+            if (st.players.length && st.turnIdx >= st.players.length) st.turnIdx = 0;
+            if (st.phase === 'play' && st.players.length === 1) {
+                const n = st.players.filter(p => p.isBot).length + 1;
+                st.players.push({ id: 'BOT_' + n + '_' + Date.now(), username: '🤖 UNO Bot #' + n, hand: [], saidUno: false, isBot: true });
+            }
+            broadcastUno(srvId);
+            if (wasCurrentTurn && st.phase === 'play') {
+                const current = st.players[st.turnIdx];
+                if (current && current.isBot) advanceUnoTurn(srvId, 0);
+            }
         });
     });
       

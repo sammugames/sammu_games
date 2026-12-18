@@ -16,7 +16,7 @@ global.OG_HOSTS = OG_HOSTS;
 
 // === ANTI-OVERLOAD & ANTI-SPAM SHIELD ===
 const ipConnections = new Map();
-const MAX_CONNS_PER_IP = 4;
+const MAX_CONNS_PER_IP = 4; // Per-IP safeguard; players joining from different locations can each connect independently.
 
 io.use((socket, next) => {
     const fwd = socket.handshake.headers['x-forwarded-for'];
@@ -1072,6 +1072,16 @@ app.post('/api/chat-image', express.raw({ type: 'image/jpeg', limit: '5mb' }), a
         return res.status(500).json({ ok: false, error: 'Photo upload failed. Please try again.' });
     }
 });
+
+
+app.get('/', (req, res, next) => {
+    fs.readFile(path.join(__dirname, 'index.html'), 'utf8', (err, html) => {
+        if (err) return next(err);
+        const inject = '<script defer src="/sammu-world3d.js?v=1"></script>' + String.fromCharCode(10) + '</body>';
+        res.type('html').send(html.replace('</body>', inject));
+    });
+});
+
 app.use(express.static(__dirname));
 app.use(express.static(path.join(__dirname, 'public')));
 io.engine.pingTimeout = 60000;
