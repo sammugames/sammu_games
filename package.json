@@ -18,7 +18,7 @@
     "three": "^0.187.0"
   },
   "nodemonConfig": {
-    "watch": ["."] ,
+    "watch": ["."],
     "ext": "js,json,html,css",
     "ignore": [
       "node_modules/**",
