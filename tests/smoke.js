@@ -24,7 +24,7 @@ for (const dependency of ['express', 'socket.io', 'three']) {
 
 const dependencyNames = Object.keys(pkg.dependencies || {}).map(name => name.toLowerCase());
 const cloudDatabasePackages = dependencyNames.filter(name =>
-  /^(firebase|@supabase\/|supabase|mongoose|@prisma\/|prisma)$/.test(name)
+  /^(firebase|supabase|mongoose|prisma)(-|$)/.test(name) || /^@(supabase|prisma)\//.test(name)
 );
 assert.deepEqual(cloudDatabasePackages, [], 'Cloud database/ORM dependency found; this project is configured to run database-free.');
 process.stdout.write('✓ required runtime dependencies present\n');
