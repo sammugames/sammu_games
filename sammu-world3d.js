@@ -16,7 +16,23 @@
   shell.innerHTML = '<div class="sv3d-top"><div><b>🌌 SAMMUVERSE</b><small>THE SKY ISLANDS · EARLY ACCESS</small></div><button id="sv3d-exit" type="button">✕ EXIT</button></div><div class="sv3d-hud"><span id="sv3d-status">Loading your world…</span><span>WASD / ARROWS · DRAG TO LOOK</span></div><div id="sv3d-canvas"></div><div class="sv3d-controls"><div class="sv3d-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div><button id="sv3d-jump">⬆ JUMP</button></div><div class="sv3d-tip">Explore the island · Find the glowing portal · More multiplayer quests coming soon</div>';
   document.body.appendChild(shell);
   let renderer, scene, camera, avatar, frame=0, active=false, last=0, yaw=0, pitch=.18, keys={}, touchMove={x:0,z:0}, jumpV=0, groundY=1;
-  const cleanup=()=>{active=false;if(frame)cancelAnimationFrame(frame);frame=0;if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}};
+  const cleanup=()=>{
+    active=false;
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;
+    if(scene){
+      scene.traverse(obj=>{
+        if(obj.geometry)obj.geometry.dispose();
+        if(obj.material){
+          const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+          materials.forEach(material=>material.dispose());
+        }
+      });
+      scene.clear();scene=null;
+    }
+    if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}
+    camera=null;avatar=null;keys={};touchMove={x:0,z:0};jumpV=0;
+  };
   function status(t){const el=document.getElementById('sv3d-status');if(el)el.textContent=t;}
   async function start(){
     shell.classList.add('open'); launch.style.display='none';
